@@ -199,6 +199,44 @@
 .confirm-dialog__body p { color: var(--ink-soft); }
 .confirm-dialog__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 28px; }
 
+.subject-dialog {
+  width: min(600px, calc(100% - 28px));
+  max-height: min(90vh, 820px);
+  padding: 0;
+  overflow-y: auto;
+  border: 1.5px solid var(--line);
+  border-radius: 24px;
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: 5px 5px 0 color-mix(in srgb, var(--ink) 14%, transparent);
+}
+
+.subject-dialog::backdrop { background: rgb(26 22 20 / 55%); backdrop-filter: blur(3px); }
+.subject-form { display: grid; gap: 20px; padding: clamp(22px, 5vw, 38px); }
+.subject-form__heading h2 { margin: 8px 0 0; font-size: clamp(2rem, 7vw, 3rem); }
+.subject-form__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.subject-form__field { display: grid; min-width: 0; align-content: start; gap: 7px; }
+.subject-form__field label { color: var(--ink); font-size: 0.88rem; font-weight: 700; }
+.subject-form__field label span { color: var(--ink-soft); font-size: 0.8rem; font-weight: 400; }
+.subject-form__field input,
+.subject-form__field select {
+  width: 100%;
+  min-height: 48px;
+  padding: 9px 12px;
+  border: 1px solid color-mix(in srgb, var(--line) 45%, transparent);
+  border-radius: 12px;
+  color: var(--ink);
+  background: var(--bg);
+}
+.subject-form__field input::placeholder { color: var(--ink-soft); opacity: 1; }
+.subject-form__field input[aria-invalid='true'],
+.subject-form__field select[aria-invalid='true'] { border-color: var(--red); }
+.form-error,
+.form-hint { margin: 0; font-size: 0.78rem; line-height: 1.4; }
+.form-error { color: var(--accent-ink); }
+.form-hint { color: var(--ink-soft); }
+.subject-form__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 4px; }
+
 .doodle {
   width: 72px;
   height: auto;
@@ -382,6 +420,20 @@
 .home-note-line { padding: clamp(28px, 6vw, 54px) 12px 10px; text-align: center; }
 .home-note-line p { margin: 0; font-family: var(--font-heading); font-size: clamp(1.4rem, 3vw, 2.1rem); font-style: italic; }
 
+.subject-overview { display: grid; gap: 28px; }
+.subject-overview__heading { display: flex; align-items: end; justify-content: space-between; gap: 20px; }
+.subject-overview__heading h1 { margin: 10px 0 0; }
+.subject-overview__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.subject-overview__card { display: grid; align-content: start; gap: 20px; }
+.subject-overview__title { display: flex; align-items: center; gap: 14px; }
+.subject-overview__title h2 { margin: 0 0 4px; font-size: clamp(1.5rem, 3vw, 2rem); }
+.subject-overview__title p { margin: 0; color: var(--ink-soft); font-size: 0.88rem; }
+.subject-overview__date { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin: 0; color: var(--ink-soft); }
+.subject-overview__date time { color: var(--ink); font-weight: 600; }
+.subject-overview__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.subject-overview__actions .button { min-height: 44px; padding: 9px 16px; }
+.subject-overview__actions .button:last-child { color: var(--accent-ink); border-color: var(--accent-ink); }
+
 @media (max-width: 1024px) {
   .site-header { flex-wrap: wrap; justify-content: space-between; gap: 10px 16px; }
   .pill-nav { order: 3; width: 100%; justify-content: space-between; overflow-x: auto; }
@@ -389,6 +441,7 @@
   .home-hero__copy { max-width: 760px; }
   .page-intro__card .card__content { gap: 24px; }
   .home-hero__art { min-height: 320px; }
+  .subject-overview__list { grid-template-columns: 1fr; }
   .pill-nav__link { flex: 1 0 auto; }
   .site-footer { grid-template-columns: 1fr auto; }
   .site-footer__note { grid-column: 1 / -1; justify-self: start; }
@@ -406,6 +459,9 @@
   .pill-nav { gap: 2px; padding: 3px; }
   .pill-nav__link { min-height: 44px; padding-inline: 11px; font-size: 0.78rem; }
   .home-hero { gap: 0; }
+  .subject-form__grid { grid-template-columns: 1fr; }
+  .subject-overview__heading { align-items: flex-start; flex-direction: column; }
+  .subject-overview__heading > .button { width: 100%; }
   .page-intro__card .card__content { align-items: flex-start; }
   .page-intro__doodle { width: 60px; }
   .page-intro__copy h1 { font-size: clamp(2.4rem, 12vw, 3.5rem); }

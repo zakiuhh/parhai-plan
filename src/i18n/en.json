@@ -37,7 +37,52 @@
     "noteLabel": "A little room to breathe",
     "note": "Big papers. Smaller steps.",
     "reminder": "Start where you are. The plan can meet you there.",
-    "reminderLabel": "A gentle reminder"
+    "reminderLabel": "A gentle reminder",
+    "subjectsTitle": "Your papers",
+    "addAnother": "Add another paper",
+    "edit": "Edit",
+    "delete": "Delete"
+  },
+  "subject": {
+    "formEyebrow": "One paper at a time",
+    "addTitle": "Add a paper",
+    "editTitle": "Edit this paper",
+    "name": "Subject name",
+    "namePlaceholder": "e.g. Data Structures",
+    "examType": "Exam type",
+    "chooseExamType": "Choose an exam type",
+    "examTypes": ["Quiz", "Mid", "Final", "Assignment/Viva"],
+    "examDate": "Exam date",
+    "difficulty": "How tough does it feel?",
+    "difficulties": { "asaan": "Asaan · lighter", "darmiyana": "Darmiyana · medium", "mushkil": "Mushkil · tough" },
+    "topics": "Number of topics",
+    "optional": "(optional)",
+    "topicsHint": "If you know the count, add 1 to 50 topics.",
+    "addButton": "Add paper",
+    "saveChanges": "Save changes",
+    "editAction": "Edit",
+    "deleteAction": "Delete",
+    "deleteTitle": "Remove this paper?",
+    "deleteWarning": "Deleting this subject will also remove its plan blocks and study logs.",
+    "presets": {
+      "programmingFundamentals": "Programming Fundamentals",
+      "calculus": "Calculus",
+      "islamiat": "Islamiat",
+      "pakistanStudies": "Pakistan Studies",
+      "physics": "Physics",
+      "dataStructures": "Data Structures",
+      "englishComp": "English Comp",
+      "discreteMath": "Discrete Math"
+    },
+    "errors": {
+      "name": "Add a subject name so we know which paper to plan for.",
+      "examType": "Choose the kind of exam for this subject.",
+      "examDateRequired": "Add the exam date to place this paper on your calendar.",
+      "examDateInvalid": "Choose a valid exam date.",
+      "examDatePast": "That date has already passed. Choose today or a future date.",
+      "difficulty": "Choose how tough this subject feels right now.",
+      "topics": "Topics must be a whole number from 1 to 50."
+    }
   },
   "dialog": {
     "confirm": "Confirm",

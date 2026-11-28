@@ -55,7 +55,12 @@ export function AppStateProvider({ children }) {
   const deleteSubject = useCallback((id) => {
     setStoredState((current) => {
       const normalized = normalizeState(current)
-      return { ...normalized, subjects: normalized.subjects.filter((subject) => subject.id !== id) }
+      return {
+        ...normalized,
+        subjects: normalized.subjects.filter((subject) => subject.id !== id),
+        blocks: normalized.blocks.filter((block) => block.subjectId !== id),
+        logs: normalized.logs.filter((log) => log.subjectId !== id),
+      }
     })
   }, [setStoredState])
 

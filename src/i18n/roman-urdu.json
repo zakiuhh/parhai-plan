@@ -37,7 +37,52 @@
     "noteLabel": "Saans lene ki thori jagah",
     "note": "Bare papers. Chhotay qadam.",
     "reminder": "Jahan hain, wahin se shuru karein. Plan aap ke saath chalega.",
-    "reminderLabel": "Aik narm si yaad-dihani"
+    "reminderLabel": "Aik narm si yaad-dihani",
+    "subjectsTitle": "Aap ke papers",
+    "addAnother": "Aik aur paper add karein",
+    "edit": "Tabdeel karein",
+    "delete": "Hata dein"
+  },
+  "subject": {
+    "formEyebrow": "Aik waqt mein aik paper",
+    "addTitle": "Paper add karein",
+    "editTitle": "Is paper ko tabdeel karein",
+    "name": "Subject ka naam",
+    "namePlaceholder": "Maslan Data Structures",
+    "examType": "Exam ki qisam",
+    "chooseExamType": "Exam ki qisam chunein",
+    "examTypes": ["Quiz", "Mid", "Final", "Assignment/Viva"],
+    "examDate": "Exam ki tareekh",
+    "difficulty": "Subject kitna mushkil lagta hai?",
+    "difficulties": { "asaan": "Asaan · halka", "darmiyana": "Darmiyana · theek thaak", "mushkil": "Mushkil · zara tough" },
+    "topics": "Topics ki tadaad",
+    "optional": "(ikhtiyari)",
+    "topicsHint": "Agar maloom ho to 1 se 50 topics likhein.",
+    "addButton": "Paper add karein",
+    "saveChanges": "Tabdeeliyan save karein",
+    "editAction": "Tabdeel karein",
+    "deleteAction": "Hata dein",
+    "deleteTitle": "Yeh paper hata dein?",
+    "deleteWarning": "Is subject ko hatane se is ke plan blocks aur study logs bhi delete ho jayenge.",
+    "presets": {
+      "programmingFundamentals": "Programming Fundamentals",
+      "calculus": "Calculus",
+      "islamiat": "Islamiat",
+      "pakistanStudies": "Pakistan Studies",
+      "physics": "Physics",
+      "dataStructures": "Data Structures",
+      "englishComp": "English Comp",
+      "discreteMath": "Discrete Math"
+    },
+    "errors": {
+      "name": "Subject ka naam likhein taa ke paper ko plan mein shamil kar sakein.",
+      "examType": "Is subject ke exam ki qisam chunein.",
+      "examDateRequired": "Is paper ke liye exam ki tareekh zaroori hai.",
+      "examDateInvalid": "Meherbani karke durust exam tareekh chunein.",
+      "examDatePast": "Yeh tareekh guzar chuki hai. Aaj ya aane wali tareekh chunein.",
+      "difficulty": "Batayein ke yeh subject abhi kitna mushkil lagta hai.",
+      "topics": "Topics ki tadaad 1 se 50 tak poora number honi chahiye."
+    }
   },
   "dialog": {
     "confirm": "Theek hai",

@@ -1,11 +1,63 @@
 import { t } from '../i18n'
+import { formatDate } from '../utils/dates'
 import { BooksDoodle, ChaiCupDoodle, PencilDoodle } from '../components/Doodles'
 import { Button } from '../components/Button'
 import { Card } from '../components/Card'
 import { CircledNumeral } from '../components/CircledNumeral'
 import { ScallopDivider } from '../components/ScallopDivider'
 
-export function HomePage({ language, onAddSubject, onLoadDemo }) {
+const romanNumerals = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X']
+
+export function HomePage({
+  language,
+  subjects = [],
+  onAddSubject,
+  onLoadDemo,
+  onEditSubject,
+  onDeleteSubject,
+}) {
+  if (subjects.length > 0) {
+    return (
+      <>
+        <section className="subject-overview">
+          <div className="subject-overview__heading">
+            <div>
+              <p className="eyebrow">{t('home.eyebrow', language)}</p>
+              <h1>{t('home.subjectsTitle', language)}</h1>
+            </div>
+            <Button onClick={onAddSubject}>{t('home.addAnother', language)}</Button>
+          </div>
+          <div className="subject-overview__list">
+            {subjects.map((subject, index) => (
+              <Card className="subject-overview__card" key={subject.id}>
+                <div className="subject-overview__title">
+                  <CircledNumeral>{romanNumerals[index] ?? String(index + 1)}</CircledNumeral>
+                  <div>
+                    <h2>{subject.name}</h2>
+                    <p>{subject.examType}</p>
+                  </div>
+                </div>
+                <p className="subject-overview__date">
+                  <span>{t('subject.examDate', language)}</span>
+                  <time dateTime={subject.examDate}>{formatDate(subject.examDate)}</time>
+                </p>
+                <div className="subject-overview__actions">
+                  <Button variant="outline" onClick={() => onEditSubject(subject)}>
+                    {t('subject.editAction', language)}
+                  </Button>
+                  <Button variant="outline" onClick={() => onDeleteSubject(subject)}>
+                    {t('subject.deleteAction', language)}
+                  </Button>
+                </div>
+              </Card>
+            ))}
+          </div>
+        </section>
+        <ScallopDivider />
+      </>
+    )
+  }
+
   return (
     <>
       <section className="home-hero home-hero--empty">

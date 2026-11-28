@@ -1,9 +1,12 @@
-import { useCallback, useEffect } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Route, Routes } from 'react-router-dom'
 import { useAppState } from './AppStateContext'
+import { ConfirmDialog } from './components/ConfirmDialog'
 import { Layout } from './components/Layout'
+import { SubjectFormDialog } from './components/SubjectFormDialog'
 import { useTheme } from './hooks/useTheme'
 import { t } from './i18n'
+import { createId } from './utils/ids'
 import { AboutPage } from './pages/About'
 import { HomePage } from './pages/Home'
 import { NotFoundPage } from './pages/NotFound'
@@ -14,7 +17,17 @@ import { TimerPage } from './pages/Timer'
 const supportedLanguages = new Set(['en', 'roman-urdu'])
 
 function App() {
-  const { prefs, setPrefs } = useAppState()
+  const {
+    prefs,
+    setPrefs,
+    subjects,
+    addSubject,
+    updateSubject,
+    deleteSubject,
+  } = useAppState()
+  const [subjectDialogOpen, setSubjectDialogOpen] = useState(false)
+  const [editingSubject, setEditingSubject] = useState(null)
+  const [subjectToDelete, setSubjectToDelete] = useState(null)
   const language = supportedLanguages.has(prefs.language) ? prefs.language : 'en'
   const updateTheme = useCallback((theme) => setPrefs({ theme }), [setPrefs])
   const { theme, toggleTheme } = useTheme({ theme: prefs.theme, onThemeChange: updateTheme })
@@ -56,25 +69,80 @@ function App() {
     setPrefs({ language: language === 'en' ? 'roman-urdu' : 'en' })
   }, [language, setPrefs])
 
+  const openAddSubject = useCallback(() => {
+    setEditingSubject(null)
+    setSubjectDialogOpen(true)
+  }, [])
+
+  const openEditSubject = useCallback((subject) => {
+    setEditingSubject(subject)
+    setSubjectDialogOpen(true)
+  }, [])
+
+  const closeSubjectDialog = useCallback(() => {
+    setSubjectDialogOpen(false)
+    setEditingSubject(null)
+  }, [])
+
+  const saveSubject = useCallback((subjectData) => {
+    if (editingSubject) updateSubject(editingSubject.id, subjectData)
+    else addSubject({ ...subjectData, id: createId('subject') })
+    closeSubjectDialog()
+  }, [addSubject, closeSubjectDialog, editingSubject, updateSubject])
+
+  const confirmDeleteSubject = useCallback(() => {
+    if (subjectToDelete) deleteSubject(subjectToDelete.id)
+    setSubjectToDelete(null)
+  }, [deleteSubject, subjectToDelete])
+
   return (
-    <Layout
-      language={language}
-      onLanguageToggle={toggleLanguage}
-      theme={theme}
-      onThemeToggle={toggleTheme}
-      headerLabels={headerLabels}
-      footerLabels={footerLabels}
-      chaiLabel={t('chai.break', language)}
-    >
-      <Routes>
-        <Route path="/" element={<HomePage language={language} />} />
-        <Route path="/plan" element={<PlanPage language={language} />} />
-        <Route path="/timer" element={<TimerPage language={language} />} />
-        <Route path="/report" element={<ReportPage language={language} />} />
-        <Route path="/about" element={<AboutPage language={language} />} />
-        <Route path="*" element={<NotFoundPage language={language} />} />
-      </Routes>
-    </Layout>
+    <>
+      <Layout
+        language={language}
+        onLanguageToggle={toggleLanguage}
+        theme={theme}
+        onThemeToggle={toggleTheme}
+        headerLabels={headerLabels}
+        footerLabels={footerLabels}
+        chaiLabel={t('chai.break', language)}
+      >
+        <Routes>
+          <Route
+            path="/"
+            element={(
+              <HomePage
+                language={language}
+                subjects={subjects}
+                onAddSubject={openAddSubject}
+                onEditSubject={openEditSubject}
+                onDeleteSubject={setSubjectToDelete}
+              />
+            )}
+          />
+          <Route path="/plan" element={<PlanPage language={language} />} />
+          <Route path="/timer" element={<TimerPage language={language} />} />
+          <Route path="/report" element={<ReportPage language={language} />} />
+          <Route path="/about" element={<AboutPage language={language} />} />
+          <Route path="*" element={<NotFoundPage language={language} />} />
+        </Routes>
+      </Layout>
+      <SubjectFormDialog
+        open={subjectDialogOpen}
+        subject={editingSubject}
+        language={language}
+        onSave={saveSubject}
+        onClose={closeSubjectDialog}
+      />
+      <ConfirmDialog
+        open={Boolean(subjectToDelete)}
+        title={t('subject.deleteTitle', language)}
+        message={t('subject.deleteWarning', language)}
+        confirmLabel={t('subject.deleteAction', language)}
+        cancelLabel={t('dialog.cancel', language)}
+        onConfirm={confirmDeleteSubject}
+        onCancel={() => setSubjectToDelete(null)}
+      />
+    </>
   )
 }
 

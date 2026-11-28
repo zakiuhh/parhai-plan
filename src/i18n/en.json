@@ -338,7 +338,7 @@
     "about": {
       "eyebrow": "Why this exists",
       "title": "A calmer plan for exam season",
-      "description": "Parhai Plan is a study planner made for Pakistani university students. Add your datesheet and it lays out a day-by-day plan, giving more time to the papers that need it and working around your prayers, meals and free days. Tick off blocks as you study, focus with the Chai Break Timer, and watch your Mehnat Streak grow.",
+      "description": "Parhai Plan is a study planner made for Pakistani university students. Add your datesheet and it lays out a day-by-day plan, giving more time to the papers that need it and working around your prayers, meals and free days. Tick off blocks as you study, focus with the Chai Break Timer, and watch your Mehnat Streak grow. This project is my submission to the GDGoC Lahore Hackathon.",
       "summaryTagline": "Paper aa raha hai, plan bana lo.",
       "jumpLabel": "Explore this page",
       "jumpPurpose": "Our purpose",
@@ -387,7 +387,9 @@
       },
       "ctaLabel": "Start where you are",
       "ctaTitle": "Your next step is enough.",
-      "ctaDescription": "Add your exam dates and give your study days a little more shape."
+      "ctaDescription": "Add your exam dates and give your study days a little more shape.",
+      "contactLabel": "Say hello",
+      "contactTitle": "Developer"
     }
   },
   "notFound": {

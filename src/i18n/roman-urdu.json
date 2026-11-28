@@ -338,7 +338,7 @@
     "about": {
       "eyebrow": "Yeh kyun ban raha hai",
       "title": "Exam season ka pursukoon plan",
-      "description": "Parhai Plan Pakistani university students ke liye study planner hai. Apni datesheet dalo, aur yeh har din ka plan bana deta hai: mushkil papers ko zyada waqt deta hai aur namaz, khane aur free days ka khayal rakhta hai. Parhai ke baad blocks tick karo, Chai Break Timer se focus karo, aur apni Mehnat Streak barhao.",
+      "description": "Parhai Plan Pakistani university students ke liye study planner hai. Apni datesheet dalo, aur yeh har din ka plan bana deta hai: mushkil papers ko zyada waqt deta hai aur namaz, khane aur free days ka khayal rakhta hai. Parhai ke baad blocks tick karo, Chai Break Timer se focus karo, aur apni Mehnat Streak barhao. Yeh GDGoC Lahore Hackathon ke liye meri project submission hai.",
       "summaryTagline": "Paper aa raha hai, plan bana lo.",
       "jumpLabel": "Is page par dekhein",
       "jumpPurpose": "Hamari wajah",
@@ -387,7 +387,9 @@
       },
       "ctaLabel": "Jahan hain wahin se shuru karein",
       "ctaTitle": "Agla qadam hi kaafi hai.",
-      "ctaDescription": "Exam dates add karein aur apne study days ko thora munazzam banayein."
+      "ctaDescription": "Exam dates add karein aur apne study days ko thora munazzam banayein.",
+      "contactLabel": "Raabta karein",
+      "contactTitle": "Developer"
     }
   },
   "notFound": {

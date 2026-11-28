@@ -232,6 +232,22 @@ export function AboutPage({ language }) {
           {t('pages.about.primaryCta', language)} <ArrowUpRightIcon />
         </Link>
       </motion.section>
+
+      <motion.section
+        className="about-contact"
+        {...reveal(reduceMotion)}
+        aria-labelledby="about-contact-title"
+      >
+        <div>
+          <p className="about-section-label">{t('pages.about.contactLabel', language)}</p>
+          <h2 id="about-contact-title">{t('pages.about.contactTitle', language)}</h2>
+        </div>
+        <ul className="about-contact__links">
+          <li><a href="mailto:zakiulhassan105@gmail.com">zakiulhassan105@gmail.com</a></li>
+          <li><a href="https://linkedin.com/in/zakiuh" target="_blank" rel="noreferrer">linkedin.com/in/zakiuh</a></li>
+          <li><a href="https://github.com/zakiuhh" target="_blank" rel="noreferrer">github.com/zakiuhh</a></li>
+        </ul>
+      </motion.section>
     </motion.div>
   )
 }

@@ -116,7 +116,34 @@
     "plan": {
       "eyebrow": "Your next step",
       "title": "Build your study plan",
-      "description": "The datesheet and day-by-day planning flow will be built here in the next phase."
+      "description": "Set your daily study window and block the times you want to keep free. Your plan will fit around these settings.",
+      "settingsEyebrow": "Make room for parhai",
+      "settingsTitle": "Your study hours",
+      "dailyHours": "Study time goal",
+      "hoursPerDay": "hours a day",
+      "dayStart": "Start of your day",
+      "dayEnd": "End of your day",
+      "freeDays": "Keep these weekdays free",
+      "weekdays": ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+      "blockedSlots": "Times to keep free",
+      "blockedSlotsHint": "Add manual time blocks for prayers, meals or anything else. These are not fetched from a prayer-time service.",
+      "quickAdd": "Quick-add a blocked time",
+      "slotNames": { "fajr": "Fajr", "zuhr": "Zuhr", "asr": "Asr", "maghrib": "Maghrib", "isha": "Isha", "khana": "Khana", "custom": "Custom" },
+      "slotLabel": "Label",
+      "slotTime": "Start time",
+      "slotDuration": "Duration",
+      "minutesShort": "minutes",
+      "slotOn": "Included",
+      "slotOff": "Off",
+      "removeSlot": "Remove",
+      "noBlockedSlots": "No blocked times yet. Add one above when you’re ready.",
+      "errors": {
+        "dailyHours": "Choose a whole number of study hours from 1 to 12.",
+        "dayStart": "Choose a valid start time.",
+        "dayEnd": "Choose a valid end time.",
+        "dayRange": "Your day must end after it starts.",
+        "blockedTime": "Choose a valid time and a duration from 5 to 240 minutes that fits within the day."
+      }
     },
     "timer": {
       "eyebrow": "A small pause",

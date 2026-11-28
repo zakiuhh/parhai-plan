@@ -116,7 +116,34 @@
     "plan": {
       "eyebrow": "Agla qadam",
       "title": "Apna study plan banayein",
-      "description": "Datesheet aur rozana planning ka flow aglay phase mein yahan banega."
+      "description": "Rozana parhai ka waqt set karein aur jin auqaat ko khali rakhna ho unhein block karein. Plan in settings ke mutabiq banega.",
+      "settingsEyebrow": "Parhai ke liye waqt nikalein",
+      "settingsTitle": "Aap ke study hours",
+      "dailyHours": "Rozana parhai ka hadaf",
+      "hoursPerDay": "ghantay rozana",
+      "dayStart": "Din ka aaghaz",
+      "dayEnd": "Din ka ikhtitam",
+      "freeDays": "In haftay ke dinon ko khali rakhein",
+      "weekdays": ["Itwaar", "Peer", "Mangal", "Budh", "Jumerat", "Jumma", "Hafta"],
+      "blockedSlots": "Khali rakhne ke auqaat",
+      "blockedSlotsHint": "Namaz, khanay ya kisi aur kaam ke liye waqt manually block karein. Waqt namaz ki kisi service se nahi liya jata.",
+      "quickAdd": "Jaldi se waqt add karein",
+      "slotNames": { "fajr": "Fajr", "zuhr": "Zuhr", "asr": "Asr", "maghrib": "Maghrib", "isha": "Isha", "khana": "Khana", "custom": "Apna waqt" },
+      "slotLabel": "Naam",
+      "slotTime": "Shuru ka waqt",
+      "slotDuration": "Muddat",
+      "minutesShort": "minute",
+      "slotOn": "Shamil",
+      "slotOff": "Band",
+      "removeSlot": "Hata dein",
+      "noBlockedSlots": "Abhi koi waqt block nahi. Jab chahein upar se add karein.",
+      "errors": {
+        "dailyHours": "Rozana parhai ke liye 1 se 12 tak poora number chunein.",
+        "dayStart": "Din shuru karne ka durust waqt chunein.",
+        "dayEnd": "Din khatam karne ka durust waqt chunein.",
+        "dayRange": "Din ka ikhtitam, aaghaz ke baad hona chahiye.",
+        "blockedTime": "Durust waqt aur 5 se 240 minute tak ki muddat chunein jo din mein fit ho."
+      }
     },
     "timer": {
       "eyebrow": "Chhota sa waqfa",

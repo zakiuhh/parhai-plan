@@ -11,6 +11,7 @@ export function ConfirmDialog({
   onCancel,
 }) {
   const dialogRef = useRef(null)
+  const confirmingRef = useRef(false)
 
   useEffect(() => {
     const dialog = dialogRef.current
@@ -21,10 +22,12 @@ export function ConfirmDialog({
   }, [open])
 
   function handleClose() {
-    onCancel?.()
+    if (!confirmingRef.current) onCancel?.()
+    confirmingRef.current = false
   }
 
   function handleConfirm() {
+    confirmingRef.current = true
     onConfirm?.()
     dialogRef.current?.close()
   }

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
+import { STORAGE_KEY } from './useLocalStorage'
 
-const STORAGE_KEY = 'parhai-plan:v1'
 const THEMES = new Set(['light', 'dark'])
 
 function readSavedTheme() {
@@ -32,20 +32,21 @@ function saveTheme(theme) {
   }
 }
 
-export function useTheme() {
-  const [theme, setThemeState] = useState(readSavedTheme)
+export function useTheme({ theme: controlledTheme, onThemeChange } = {}) {
+  const [internalTheme, setInternalTheme] = useState(readSavedTheme)
+  const theme = THEMES.has(controlledTheme) ? controlledTheme : internalTheme
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
-    saveTheme(theme)
-  }, [theme])
+    if (!onThemeChange) saveTheme(theme)
+  }, [theme, onThemeChange])
 
   const setTheme = useCallback((nextTheme) => {
-    setThemeState((currentTheme) => {
-      const value = typeof nextTheme === 'function' ? nextTheme(currentTheme) : nextTheme
-      return THEMES.has(value) ? value : currentTheme
-    })
-  }, [])
+    const value = typeof nextTheme === 'function' ? nextTheme(theme) : nextTheme
+    if (!THEMES.has(value)) return
+    if (onThemeChange) onThemeChange(value)
+    else setInternalTheme(value)
+  }, [theme, onThemeChange])
 
   const toggleTheme = useCallback(() => {
     setTheme((currentTheme) => (currentTheme === 'dark' ? 'light' : 'dark'))

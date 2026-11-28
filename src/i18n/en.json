@@ -1,0 +1,47 @@
+{
+  "brand": "Parhai Plan",
+  "tagline": "Paper aa raha hai, plan bana lo.",
+  "language": {
+    "english": "English",
+    "romanUrdu": "Roman Urdu"
+  },
+  "nav": {
+    "home": "Home",
+    "plan": "Plan",
+    "timer": "Timer",
+    "report": "Report",
+    "about": "About"
+  },
+  "header": {
+    "primaryNavigation": "Main navigation",
+    "switchLanguage": "Switch language",
+    "themeMode": "Raat ka mode"
+  },
+  "footer": {
+    "note": "Made for the study days ahead."
+  },
+  "chai": {
+    "break": "Chai Break"
+  },
+  "home": {
+    "eyebrow": "A calmer way to exam day",
+    "titleFirst": "Your datesheet,",
+    "titleSecond": "made doable.",
+    "description": "Turn your datesheet into a realistic day-by-day study plan in 30 seconds — built around your prayers and your hardest papers.",
+    "makePlan": "Make my plan",
+    "oneDay": "One day at a time",
+    "breaks": "Breaks belong in the plan",
+    "noteLabel": "A little room to breathe",
+    "note": "Big papers. Smaller steps.",
+    "reminder": "Start where you are. The plan can meet you there.",
+    "reminderLabel": "A gentle reminder"
+  },
+  "dialog": {
+    "confirm": "Confirm",
+    "cancel": "Cancel"
+  },
+  "notFound": {
+    "message": "Ye raasta nahi mila, wapas ghar chalo.",
+    "home": "Go home"
+  }
+}

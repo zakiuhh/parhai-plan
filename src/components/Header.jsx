@@ -29,7 +29,7 @@ export function Header({
       </nav>
       <div className="site-header__tools">
         <button className="header-tool" type="button" onClick={onLanguageToggle} aria-label={labels.switchLanguage}>
-          {language === 'en' ? 'Roman Urdu' : 'English'}
+          {labels.languageTarget}
         </button>
         <button
           className="header-tool header-tool--theme"

@@ -1,0 +1,47 @@
+{
+  "brand": "Parhai Plan",
+  "tagline": "Paper aa raha hai, plan bana lo.",
+  "language": {
+    "english": "English",
+    "romanUrdu": "Roman Urdu"
+  },
+  "nav": {
+    "home": "Ghar",
+    "plan": "Plan",
+    "timer": "Timer",
+    "report": "Report",
+    "about": "Ta'aruf"
+  },
+  "header": {
+    "primaryNavigation": "Main navigation",
+    "switchLanguage": "Zabaan badlein",
+    "themeMode": "Raat ka mode"
+  },
+  "footer": {
+    "note": "Aane wale study days ke liye."
+  },
+  "chai": {
+    "break": "Chai Break"
+  },
+  "home": {
+    "eyebrow": "Paper ke din tak thora sukoon",
+    "titleFirst": "Datesheet ko",
+    "titleSecond": "asaan banao.",
+    "description": "Apni datesheet ko 30 seconds mein rozana ke realistic study plan mein badlein — namaz ke waqton aur mushkil papers ko madde nazar rakh kar.",
+    "makePlan": "Mera plan banao",
+    "oneDay": "Aik din aik waqt par",
+    "breaks": "Break bhi plan ka hissa hai",
+    "noteLabel": "Saans lene ki thori jagah",
+    "note": "Bare papers. Chhotay qadam.",
+    "reminder": "Jahan hain, wahin se shuru karein. Plan aap ke saath chalega.",
+    "reminderLabel": "Aik narm si yaad-dihani"
+  },
+  "dialog": {
+    "confirm": "Theek hai",
+    "cancel": "Rehne dein"
+  },
+  "notFound": {
+    "message": "Ye raasta nahi mila, wapas ghar chalo.",
+    "home": "Ghar chalen"
+  }
+}

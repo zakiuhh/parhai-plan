@@ -11,7 +11,7 @@ export function Header({ language, onLanguageToggle, theme, onThemeToggle, label
 
   return (
     <header className="site-header">
-      <Link className="site-brand" to="/" aria-label={`${labels.brand} — ${labels.tagline}`}>
+      <Link className="site-brand" to="/" aria-label={`${labels.brand}, ${labels.tagline}`}>
         <span className="site-brand__name">{labels.brand}</span>
         <span className="site-brand__tagline">{labels.tagline}</span>
       </Link>

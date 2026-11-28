@@ -225,7 +225,7 @@ export function CalendarPage({ language, subjects, onAddSubject, onEditSubject, 
             </div>
 
             {view === 'month' ? (
-              <div className="calendar-month" role="group" aria-label={`${t('pages.calendar.calendarLabel', language)} — ${monthTitle}`}>
+              <div className="calendar-month" role="group" aria-label={`${t('pages.calendar.calendarLabel', language)}: ${monthTitle}`}>
                 {weekdayNames.map((weekday, index) => <div className="calendar-month__weekday" aria-hidden="true" key={`${weekday}-${index}`}>{weekday}</div>)}
                 <AnimatePresence mode="wait" initial={false}>
                   <motion.div

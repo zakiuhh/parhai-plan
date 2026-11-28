@@ -40,8 +40,32 @@
     "confirm": "Theek hai",
     "cancel": "Rehne dein"
   },
+  "pages": {
+    "plan": {
+      "eyebrow": "Agla qadam",
+      "title": "Apna study plan banayein",
+      "description": "Datesheet aur rozana planning ka flow aglay phase mein yahan banega."
+    },
+    "timer": {
+      "eyebrow": "Chhota sa waqfa",
+      "title": "Chai Break",
+      "description": "Focus timer baad ke phase mein shamil hoga. Filhaal, araam se saans lein."
+    },
+    "report": {
+      "eyebrow": "Narmi se peechay dekhein",
+      "title": "Aap ki study report",
+      "description": "Study log aur progress summary baad ke phase mein yahan banegi."
+    },
+    "about": {
+      "eyebrow": "Yeh kyun ban raha hai",
+      "title": "Exam season ka aik plan",
+      "description": "Parhai Plan Pakistani university students ke liye study planner hai, jo datesheets, namaz ke waqton aur mushkil papers ko madde nazar rakhta hai. Yeh GDG on Campus COMSATS Lahore ke Problem to Product hackathon, theme 03: Education & Future of Learning ke liye ban raha hai."
+    }
+  },
   "notFound": {
+    "eyebrow": "Yahan nahi",
     "message": "Ye raasta nahi mila, wapas ghar chalo.",
+    "description": "Yeh page yahan nahi, lekin ghar ka raasta mil jayega.",
     "home": "Ghar chalen"
   }
 }

@@ -1,13 +1,15 @@
 import { useCallback, useEffect } from 'react'
+import { Route, Routes } from 'react-router-dom'
 import { useAppState } from './AppStateContext'
-import { BooksDoodle, ChaiCupDoodle, PencilDoodle } from './components/Doodles'
-import { Card } from './components/Card'
-import { CircledNumeral } from './components/CircledNumeral'
 import { Layout } from './components/Layout'
-import { ScallopDivider } from './components/ScallopDivider'
-import { StatPill } from './components/StatPill'
 import { useTheme } from './hooks/useTheme'
 import { t } from './i18n'
+import { AboutPage } from './pages/About'
+import { HomePage } from './pages/Home'
+import { NotFoundPage } from './pages/NotFound'
+import { PlanPage } from './pages/Plan'
+import { ReportPage } from './pages/Report'
+import { TimerPage } from './pages/Timer'
 
 const supportedLanguages = new Set(['en', 'roman-urdu'])
 
@@ -64,30 +66,14 @@ function App() {
       footerLabels={footerLabels}
       chaiLabel={t('chai.break', language)}
     >
-      <section className="home-hero">
-        <div className="home-hero__copy">
-          <p className="eyebrow"><CircledNumeral>I</CircledNumeral> {t('home.eyebrow', language)}</p>
-          <h1>{t('home.titleFirst', language)}<br /><em>{t('home.titleSecond', language)}</em></h1>
-          <p className="home-hero__lead">{t('home.description', language)}</p>
-          <a className="button button--dark" href="/plan">{t('home.makePlan', language)} <span aria-hidden="true">↗</span></a>
-          <div className="home-hero__stats">
-            <StatPill icon="✦">{t('home.oneDay', language)}</StatPill>
-            <StatPill icon="☕">{t('home.breaks', language)}</StatPill>
-          </div>
-        </div>
-        <div className="home-hero__art" aria-hidden="true">
-          <Card className="home-note" eyebrow={t('home.noteLabel', language)}>
-            <BooksDoodle />
-            <p>{t('home.note', language)}</p>
-          </Card>
-          <PencilDoodle className="home-pencil" />
-          <ChaiCupDoodle className="home-chai" />
-        </div>
-      </section>
-      <ScallopDivider />
-      <section className="home-note-line" aria-label={t('home.reminderLabel', language)}>
-        <p>{t('home.reminder', language)}</p>
-      </section>
+      <Routes>
+        <Route path="/" element={<HomePage language={language} />} />
+        <Route path="/plan" element={<PlanPage language={language} />} />
+        <Route path="/timer" element={<TimerPage language={language} />} />
+        <Route path="/report" element={<ReportPage language={language} />} />
+        <Route path="/about" element={<AboutPage language={language} />} />
+        <Route path="*" element={<NotFoundPage language={language} />} />
+      </Routes>
     </Layout>
   )
 }

@@ -40,8 +40,32 @@
     "confirm": "Confirm",
     "cancel": "Cancel"
   },
+  "pages": {
+    "plan": {
+      "eyebrow": "Your next step",
+      "title": "Build your study plan",
+      "description": "The datesheet and day-by-day planning flow will be built here in the next phase."
+    },
+    "timer": {
+      "eyebrow": "A small pause",
+      "title": "Chai Break",
+      "description": "The focus timer will be added in a later phase. For now, take a proper breath."
+    },
+    "report": {
+      "eyebrow": "Look back kindly",
+      "title": "Your study report",
+      "description": "Your study log and progress summary will be built here in a later phase."
+    },
+    "about": {
+      "eyebrow": "Why this exists",
+      "title": "A plan for exam season",
+      "description": "Parhai Plan is a study planner for Pakistani university students, built around datesheets, prayer routines and the papers that need more time. It is being made for GDG on Campus COMSATS Lahore's Problem to Product hackathon, theme 03: Education & Future of Learning."
+    }
+  },
   "notFound": {
+    "eyebrow": "No match",
     "message": "Ye raasta nahi mila, wapas ghar chalo.",
+    "description": "This page is not here, but your way home is.",
     "home": "Go home"
   }
 }

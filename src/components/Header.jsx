@@ -1,30 +1,25 @@
+import { Link, NavLink } from 'react-router-dom'
+
 const navItems = ['home', 'plan', 'timer', 'report', 'about']
 const paths = { home: '/', plan: '/plan', timer: '/timer', report: '/report', about: '/about' }
 
-export function Header({
-  language,
-  onLanguageToggle,
-  theme,
-  onThemeToggle,
-  labels,
-}) {
-  const currentPath = window.location.pathname
+export function Header({ language, onLanguageToggle, theme, onThemeToggle, labels }) {
   return (
     <header className="site-header">
-      <a className="site-brand" href="/" aria-label={`${labels.brand} — ${labels.tagline}`}>
+      <Link className="site-brand" to="/" aria-label={`${labels.brand} — ${labels.tagline}`}>
         <span className="site-brand__name">{labels.brand}</span>
         <span className="site-brand__tagline">{labels.tagline}</span>
-      </a>
+      </Link>
       <nav className="pill-nav" aria-label={labels.primaryNavigation}>
         {navItems.map((item) => (
-          <a
-            className={`pill-nav__link${currentPath === paths[item] ? ' is-active' : ''}`}
-            href={paths[item]}
+          <NavLink
+            className={({ isActive }) => `pill-nav__link${isActive ? ' is-active' : ''}`}
+            end={item === 'home'}
             key={item}
-            aria-current={currentPath === paths[item] ? 'page' : undefined}
+            to={paths[item]}
           >
             {labels.nav[item]}
-          </a>
+          </NavLink>
         ))}
       </nav>
       <div className="site-header__tools">

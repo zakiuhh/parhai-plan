@@ -1,10 +1,11 @@
+import { Link } from 'react-router-dom'
 import { ChaiCupDoodle } from './Doodles'
 
 export function FloatingChaiButton({ label }) {
   return (
-    <a className="floating-chai" href="/timer" aria-label={label}>
+    <Link className="floating-chai" to="/timer" aria-label={label}>
       <ChaiCupDoodle />
       <span>{label}</span>
-    </a>
+    </Link>
   )
 }

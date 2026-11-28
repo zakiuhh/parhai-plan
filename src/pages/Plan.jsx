@@ -1,12 +1,16 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { useAppState } from '../AppStateContext'
+import { Badge } from '../components/Badge'
+import { BooksDoodle } from '../components/Doodles'
 import { Button } from '../components/Button'
 import { Card } from '../components/Card'
-
-import { useAppState } from '../AppStateContext'
+import { ConfirmDialog } from '../components/ConfirmDialog'
+import { PageIntro } from './PageIntro'
 import { t } from '../i18n'
 import { createId } from '../utils/ids'
-import { BooksDoodle } from '../components/Doodles'
-import { PageIntro } from './PageIntro'
+import { formatDate, parseLocalDate, todayLocal } from '../utils/dates'
+import { generatePlan } from '../utils/planner'
 
 const defaultSettings = {
   dailyHours: 4,
@@ -26,6 +30,7 @@ const slotPresets = [
   { key: 'khana', start: '13:00' },
   { key: 'custom', start: '15:00' },
 ]
+const pastelColors = ['mint', 'peach', 'sky', 'butter']
 
 function timeToMinutes(value) {
   if (typeof value !== 'string' || !/^([01]\d|2[0-3]):[0-5]\d$/.test(value)) return null
@@ -51,8 +56,25 @@ function getSettingsErrors(settings) {
   return errors
 }
 
+function interpolate(key, values, language) {
+  return Object.entries(values).reduce((text, [name, value]) => (
+    text.replace(`{${name}}`, String(value))
+  ), t(key, language))
+}
+
 export function PlanPage({ language }) {
-  const { settings, setSettings } = useAppState()
+  const {
+    subjects,
+    settings,
+    setSettings,
+    blocks,
+    setBlocks,
+    logs,
+    addLog,
+    removeLog,
+  } = useAppState()
+  const [regenerateConfirmationOpen, setRegenerateConfirmationOpen] = useState(false)
+  const today = todayLocal()
   const values = useMemo(() => ({
     ...defaultSettings,
     ...settings,
@@ -60,16 +82,27 @@ export function PlanPage({ language }) {
     blockedSlots: Array.isArray(settings.blockedSlots) ? settings.blockedSlots : [],
   }), [settings])
   const errors = getSettingsErrors(values)
+  const planningResult = useMemo(() => generatePlan({
+    subjects,
+    settings: values,
+    today,
+    blocks,
+  }), [subjects, values, today, blocks])
+
+  useEffect(() => {
+    if (subjects.length > 0 && blocks.length === 0 && planningResult.blocks.length > 0) {
+      setBlocks(planningResult.blocks)
+    }
+  }, [blocks.length, planningResult.blocks, setBlocks, subjects.length])
 
   function updateSettings(changes) {
     setSettings((current) => ({ ...defaultSettings, ...current, ...changes }))
   }
 
   function addBlockedSlot(preset) {
-    const key = `pages.plan.slotNames.${preset.key}`
     const slot = {
       id: createId('slot'),
-      label: t(key, language),
+      label: t(`pages.plan.slotNames.${preset.key}`, language),
       start: preset.start,
       duration: 20,
       enabled: true,
@@ -96,6 +129,53 @@ export function PlanPage({ language }) {
     updateSettings({ freeWeekdays })
   }
 
+  function toggleBlock(block, done) {
+    setBlocks((current) => {
+      let found = false
+      const updated = current.map((savedBlock) => {
+        if (savedBlock.id !== block.id) return savedBlock
+        found = true
+        return { ...savedBlock, done }
+      })
+      return found ? updated : [...updated, { ...block, done }]
+    })
+
+    if (done) {
+      addLog({
+        id: createId('log'),
+        blockId: block.id,
+        subjectId: block.subjectId,
+        date: block.date,
+        minutes: 25,
+        source: 'plan-checkbox',
+      })
+    } else {
+      logs.filter((log) => log.blockId === block.id).forEach((log) => removeLog(log.id))
+    }
+  }
+
+  function confirmRegenerate() {
+    setBlocks(planningResult.blocks)
+    setRegenerateConfirmationOpen(false)
+  }
+
+  const subjectIndexes = new Map([...subjects]
+    .sort((left, right) => left.examDate.localeCompare(right.examDate) || left.name.localeCompare(right.name))
+    .map((subject, index) => [subject.id, index]))
+  const displayBlocks = blocks.length === 0 ? planningResult.blocks : blocks
+  const dayMap = new Map(planningResult.days.map((day) => [day.date, day]))
+  for (const block of displayBlocks) {
+    if (!dayMap.has(block.date)) {
+      const parsedDate = parseLocalDate(block.date)
+      dayMap.set(block.date, {
+        date: block.date,
+        isFree: parsedDate ? values.freeWeekdays.includes(parsedDate.getDay()) : false,
+        exams: subjects.filter((subject) => subject.examDate === block.date),
+      })
+    }
+  }
+  const displayDays = [...dayMap.values()].sort((left, right) => left.date.localeCompare(right.date))
+
   return (
     <>
       <PageIntro
@@ -105,6 +185,109 @@ export function PlanPage({ language }) {
         doodle={BooksDoodle}
         numeral="II"
       />
+
+      {subjects.length === 0 ? (
+        <Card className="planner-empty">
+          <h2>{t('pages.plan.emptyTitle', language)}</h2>
+          <p>{t('pages.plan.emptyDescription', language)}</p>
+          <Link className="button button--dark" to="/">{t('pages.plan.addSubjectLink', language)}</Link>
+        </Card>
+      ) : (
+        <section className="planner-schedule" aria-labelledby="planner-schedule-title">
+          <div className="planner-section-heading planner-schedule__heading">
+            <div>
+              <p className="eyebrow">{t('pages.plan.scheduleEyebrow', language)}</p>
+              <h2 id="planner-schedule-title">{t('pages.plan.scheduleTitle', language)}</h2>
+            </div>
+            <Button variant="outline" onClick={() => setRegenerateConfirmationOpen(true)}>
+              {t('pages.plan.regenerate', language)}
+            </Button>
+          </div>
+          {planningResult.warning ? (
+            <div className="planner-warning" role="status">
+              <strong>{t('pages.plan.warningTitle', language)}</strong>
+              <p>{interpolate('pages.plan.warningMessage', { hours: planningResult.warning.hoursShort.toFixed(1) }, language)}</p>
+            </div>
+          ) : null}
+          {displayDays.length > 0 ? (
+            <div className="planner-days">
+              {displayDays.map((day) => {
+                const date = parseLocalDate(day.date)
+                const weekday = date ? t(`pages.plan.weekdays.${date.getDay()}`, language) : ''
+                const dayBlocks = displayBlocks
+                  .filter((block) => block.date === day.date)
+                  .sort((left, right) => left.start.localeCompare(right.start))
+                return (
+                  <Card
+                    as="section"
+                    className={`planner-day${day.date === today ? ' planner-day--today' : ''}${day.isFree ? ' planner-day--free' : ''}`}
+                    key={day.date}
+                    aria-labelledby={`planner-day-${day.date}`}
+                  >
+                    <div className="planner-day__heading">
+                      <div>
+                        {day.date === today ? <p className="eyebrow">{t('pages.plan.today', language)}</p> : null}
+                        <h3 id={`planner-day-${day.date}`}>{weekday}, {formatDate(day.date)}</h3>
+                      </div>
+                      {day.isFree ? <Badge variant="mint">{t('pages.plan.freeDay', language)}</Badge> : null}
+                    </div>
+                    {day.exams?.length > 0 ? (
+                      <div className="planner-day__exams">
+                        {day.exams.map((subject) => (
+                          <p key={subject.id}>{interpolate('pages.plan.paperLabel', { name: subject.name, type: subject.examType }, language)}</p>
+                        ))}
+                      </div>
+                    ) : null}
+                    {dayBlocks.length > 0 ? (
+                      <div className="planner-blocks">
+                        {dayBlocks.map((block) => {
+                          const subject = subjects.find((item) => item.id === block.subjectId)
+                          if (!subject) return null
+                          const color = pastelColors[(subjectIndexes.get(subject.id) ?? 0) % pastelColors.length]
+                          return (
+                            <article className={`planner-block${block.done ? ' planner-block--done' : ''}`} key={block.id}>
+                              <label className="planner-block__check">
+                                <input
+                                  type="checkbox"
+                                  checked={Boolean(block.done)}
+                                  aria-label={interpolate('pages.plan.markDone', { name: subject.name }, language)}
+                                  onChange={(event) => toggleBlock(block, event.target.checked)}
+                                />
+                              </label>
+                              <div className="planner-block__main">
+                                <p className="planner-block__time">{block.start}–{block.end}</p>
+                                <span className={`planner-block__subject planner-block__subject--${color}`}>{subject.name}</span>
+                              </div>
+                              <div className="planner-block__actions">
+                                {block.kind === 'revision' ? <Badge variant="butter">{t('pages.plan.revision', language)}</Badge> : null}
+                                <Link className="ink-link" to={`/timer?block=${encodeURIComponent(block.id)}`}>
+                                  {t('pages.plan.startBlock', language)}
+                                </Link>
+                              </div>
+                            </article>
+                          )
+                        })}
+                      </div>
+                    ) : (
+                      <p className="planner-day__empty">
+                        {day.isFree
+                          ? t('pages.plan.noBlocksFree', language)
+                          : t(day.exams?.length ? 'pages.plan.noBlocksExam' : 'pages.plan.noBlocks', language)}
+                      </p>
+                    )}
+                  </Card>
+                )
+              })}
+            </div>
+          ) : (
+            <Card className="planner-empty planner-empty--compact">
+              <h3>{t('pages.plan.noUpcomingTitle', language)}</h3>
+              <p>{t('pages.plan.noUpcomingDescription', language)}</p>
+            </Card>
+          )}
+        </section>
+      )}
+
       <section className="planner-settings" aria-labelledby="planner-settings-title">
         <div className="planner-section-heading">
           <div>
@@ -251,6 +434,16 @@ export function PlanPage({ language }) {
           </div>
         </Card>
       </section>
+
+      <ConfirmDialog
+        open={regenerateConfirmationOpen}
+        title={t('pages.plan.regenerateTitle', language)}
+        message={t('pages.plan.regenerateMessage', language)}
+        confirmLabel={t('pages.plan.regenerateConfirm', language)}
+        cancelLabel={t('dialog.cancel', language)}
+        onConfirm={confirmRegenerate}
+        onCancel={() => setRegenerateConfirmationOpen(false)}
+      />
     </>
   )
 }

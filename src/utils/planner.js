@@ -189,7 +189,7 @@ function makeDayBlocks({ date, subjects, settings, doneBlocks, remainingNeeded }
 
   const freeSlots = makeFreeSlots(date, settings, dayDoneBlocks)
   const dailyHours = Number(settings.dailyHours)
-  const maxSlots = Number.isFinite(dailyHours) && dailyHours >= 0
+  const maxSlots = Number.isFinite(dailyHours) && dailyHours >= 1 && dailyHours <= 12
     ? Math.floor(dailyHours * 2)
     : 0
   const capacity = Math.max(0, Math.min(maxSlots, freeSlots.length) - dayDoneBlocks.length)

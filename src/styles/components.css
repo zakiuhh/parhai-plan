@@ -1,0 +1,16 @@
+.eyebrow {
+  margin: 0;
+  color: var(--ink-soft);
+  font-family: var(--font-label);
+  font-size: 0.7rem;
+  letter-spacing: 0.09em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+.display-number,
+.button-label {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+}

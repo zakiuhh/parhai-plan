@@ -8,6 +8,23 @@ Parhai Plan is a study planner for Pakistani university students. It helps turn
 exam and assessment dates into a manageable routine, with time for study,
 blocked commitments, and breaks.
 
+## Contents
+
+- [The problem and who faces it](#the-problem-and-who-faces-it)
+- [Student feedback](#student-feedback)
+- [Features](#features)
+- [Why not just Notion or Google Calendar?](#why-not-just-notion-or-google-calendar)
+- [Planner assumptions](#planner-assumptions)
+- [Demo steps for judges](#demo-steps-for-judges)
+- [Tech stack](#tech-stack)
+- [Folder structure](#folder-structure)
+- [Setup](#setup)
+- [Live app](#live-app)
+- [Design credits](#design-credits)
+- [Future improvements](#future-improvements)
+- [Data and privacy](#data-and-privacy)
+- [Contact](#contact)
+
 ## The problem and who faces it
 
 During exam season, students have to keep dates, revision, classes, and everyday

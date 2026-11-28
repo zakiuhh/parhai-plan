@@ -1578,7 +1578,14 @@ input[type='checkbox']:focus-visible {
 .calendar-day-panel__heading h2 { margin: 0; font-size: clamp(1.3rem, 2.8vw, 1.8rem); text-wrap: balance; }
 .calendar-add-icon { width: 44px; min-height: 44px; flex: 0 0 auto; padding: 5px; font-size: 1.6rem; line-height: 1; }
 .calendar-day-panel__events { display: grid; gap: 10px; }
-.calendar-event { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: 10px; padding: 13px; border: 1px solid color-mix(in srgb, var(--line) 34%, transparent); border-radius: 14px; background: color-mix(in srgb, var(--surface) 75%, var(--bg)); }
+.calendar-event { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: 10px; padding: 13px; border: 1px solid color-mix(in srgb, var(--line) 34%, transparent); border-left: 3px solid var(--accent); border-radius: 14px; background: color-mix(in srgb, var(--surface) 75%, var(--bg)); }
+.calendar-event--quiz { border-left-color: #2a9d8f; }
+.calendar-event--mid,
+.calendar-event--exam,
+.calendar-event--final { border-left-color: #e76f51; }
+.calendar-event--viva { border-left-color: #5b77b7; }
+.calendar-event--assignment,
+.calendar-event--assignment-viva { border-left-color: #c58a24; }
 .calendar-event__marker { display: grid; width: 32px; height: 32px; place-items: center; border-radius: 10px; color: var(--accent-ink); background: var(--pastel-butter); }
 .calendar-event__marker .icon { width: 20px; height: 20px; }
 .calendar-event__body { min-width: 0; }

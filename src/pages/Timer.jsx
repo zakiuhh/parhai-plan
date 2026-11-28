@@ -206,6 +206,12 @@ export function TimerPage({ language }) {
   const todaySessions = [...logs]
     .filter((log) => log.date === today)
     .sort((left, right) => (right.createdAt ?? 0) - (left.createdAt ?? 0))
+  const todayTotalMinutes = todaySessions.reduce((total, session) => total + Math.max(0, Number(session.minutes) || 0), 0)
+  const canConfigure = timer.isIdle && timer.phase === 'focus'
+  const elapsedMinutes = Math.floor((timer.durationMs - timer.remainingMs) / MINUTE)
+  const canFinish = !timer.isIdle && timer.phase === 'focus' && elapsedMinutes >= 5
+  const cycleProgress = timer.phase === 'longBreak' ? 4 : timer.timer.completedFocusCount % 4
+  const statusKey = timer.isRunning ? 'statusRunning' : timer.isPaused ? 'statusPaused' : 'statusReady'
 
   return (
     <>
@@ -217,129 +223,189 @@ export function TimerPage({ language }) {
       />
       <section className="timer-page" aria-label={t('pages.timer.title', language)}>
         <Card className={`timer-card${timerCardActive ? ' timer-card--active' : ''}`}>
-          <div className="timer-presets" aria-label={t('pages.timer.presetsLabel', language)}>
-            {presets.map((preset) => (
-              <Button
-                key={preset.id}
-                variant={selectedPreset === preset.id ? 'accent' : 'outline'}
-                disabled={!timer.isIdle}
-                onClick={() => applyPreset(preset.id)}
-              >
-                {preset.focus}/{preset.pause} {t('pages.timer.minutesShort', language)}
-              </Button>
-            ))}
-            <Button
-              variant={selectedPreset === 'custom' ? 'accent' : 'outline'}
-              disabled={!timer.isIdle}
-              onClick={() => setSelectedPreset('custom')}
-            >
-              {t('pages.timer.custom', language)}
-            </Button>
-          </div>
-
-          {selectedPreset === 'custom' ? (
-            <div className="timer-custom">
-              <label>
-                <span>{t('pages.timer.focusMinutes', language)}</span>
-                <input
-                  type="number"
-                  min="5"
-                  max="120"
-                  step="1"
-                  value={customFocus}
-                  aria-invalid={!customValuesAreValid}
-                  disabled={!timer.isIdle}
-                  onChange={(event) => setCustomFocus(event.target.value)}
-                  onBlur={applyCustom}
-                />
-              </label>
-              <label>
-                <span>{t('pages.timer.breakMinutes', language)}</span>
-                <input
-                  type="number"
-                  min="1"
-                  max="30"
-                  step="1"
-                  value={customPause}
-                  aria-invalid={!customValuesAreValid}
-                  disabled={!timer.isIdle}
-                  onChange={(event) => setCustomPause(event.target.value)}
-                  onBlur={applyCustom}
-                />
-              </label>
-              <p className={customValuesAreValid ? '' : 'form-error'}>
-                {t(customValuesAreValid ? 'pages.timer.customHint' : 'pages.timer.customError', language)}
-              </p>
-            </div>
-          ) : null}
-
-          <div className="timer-picker-row">
-            <label className="timer-subject-picker">
-              <span>{t('pages.timer.subjectLabel', language)}</span>
-              <CustomSelect
-                ariaLabel={t('pages.timer.subjectLabel', language)}
-                value={timer.timer.subjectId ?? ''}
-                disabled={timer.isRunning}
-                onChange={updateSubject}
-                options={[
-                  { value: '', label: t('pages.timer.noSubject', language) },
-                  ...subjects.map((subject) => ({ value: subject.id, label: subject.name })),
-                ]}
-              />
-            </label>
-            {savedBlock ? (
-              <div className="timer-linked-block">
-                <span>{t('pages.timer.linkedBlock', language)}</span>
-                <strong>{selectedSubject?.name}</strong>
-                <time dateTime={`${savedBlock.date}T${savedBlock.start}`}>
-                  {formatDate(savedBlock.date)} · {savedBlock.start}–{savedBlock.end}
-                </time>
+          <div className="timer-card__layout">
+            <section className={`timer-stage${isBreak ? ' timer-stage--break' : ''}`} aria-label={phaseLabel}>
+              <div className="timer-stage__heading">
+                <div>
+                  <p className="eyebrow">{t('pages.timer.workflowEyebrow', language)}</p>
+                  <h2>{phaseLabel}</h2>
+                </div>
+                <span className={`timer-stage__status timer-stage__status--${statusKey}`}>
+                  {t(`pages.timer.${statusKey}`, language)}
+                </span>
               </div>
-            ) : blockQuery && linkedBlock && prefilledBlock.current !== linkedBlock.id ? (
-              <p className="timer-linked-block__hint">{t('pages.timer.loadingBlock', language)}</p>
-            ) : null}
-          </div>
 
-          <div className={`timer-display${isBreak ? ' timer-display--break' : ''}`}>
-            <svg className="timer-ring" viewBox="0 0 200 200" role="img" aria-label={t('pages.timer.countdownLabel', language)}>
-              <circle className="timer-ring__track" cx="100" cy="100" r="86" />
-              <circle
-                className="timer-ring__progress"
-                cx="100"
-                cy="100"
-                r="86"
-                strokeDasharray={ringCircumference}
-                strokeDashoffset={ringCircumference * (1 - timer.progress)}
-              />
-            </svg>
-            <div className="timer-display__readout" role="timer" aria-live="off">
-              <span className="timer-display__phase">{phaseLabel}</span>
-              <strong>{displayTime}</strong>
-            </div>
-          </div>
+              <div className={`timer-display${isBreak ? ' timer-display--break' : ''}`}>
+                <svg className="timer-ring" viewBox="0 0 200 200" role="img" aria-label={t('pages.timer.countdownLabel', language)}>
+                  <circle className="timer-ring__track" cx="100" cy="100" r="86" />
+                  <circle
+                    className="timer-ring__progress"
+                    cx="100"
+                    cy="100"
+                    r="86"
+                    strokeDasharray={ringCircumference}
+                    strokeDashoffset={ringCircumference * (1 - timer.progress)}
+                  />
+                </svg>
+                <div className="timer-display__readout" role="timer" aria-live="off">
+                  <span className="timer-display__phase">{phaseLabel}</span>
+                  <strong>{displayTime}</strong>
+                  <small>{selectedSubject?.name ?? t('pages.timer.noSubject', language)}</small>
+                </div>
+              </div>
 
-          {isBreak ? (
-            <div className="timer-break-doodle" aria-hidden="true"><ChaiCupDoodle /></div>
-          ) : null}
+              {isBreak ? <div className="timer-break-doodle" aria-hidden="true"><ChaiCupDoodle /></div> : null}
 
-          <div className="timer-controls">
-            {timer.isRunning ? (
-              <Button variant="outline" onClick={timer.pause}>{t('pages.timer.pause', language)}</Button>
-            ) : (
-              <Button onClick={startTimer}>
-                {timer.isPaused
-                  ? t('pages.timer.resume', language)
-                  : t('pages.timer.start', language)}
-              </Button>
-            )}
-            {timer.phase === 'focus' && !timer.isIdle ? (
-              <Button variant="accent" onClick={finishTimer}>{t('pages.timer.finish', language)}</Button>
-            ) : null}
-            <Button variant="outline" onClick={timer.reset}>{t('pages.timer.reset', language)}</Button>
+              <div className="timer-cycle" role="group" aria-label={t('pages.timer.cycleProgress', language).replace('{count}', String(cycleProgress))}>
+                <div className="timer-cycle__steps" aria-hidden="true">
+                  {[0, 1, 2, 3].map((step) => (
+                    <span className={step < cycleProgress ? 'is-complete' : ''} key={step} />
+                  ))}
+                </div>
+                <p>{t('pages.timer.cycleProgress', language).replace('{count}', String(cycleProgress))}</p>
+              </div>
+
+              <div className="timer-controls">
+                {timer.isRunning ? (
+                  <Button className="timer-controls__primary" variant="outline" onClick={timer.pause}>
+                    {t('pages.timer.pause', language)}
+                  </Button>
+                ) : (
+                  <Button className="timer-controls__primary" disabled={selectedPreset === 'custom' && !customValuesAreValid} onClick={startTimer}>
+                    {timer.isPaused
+                      ? t('pages.timer.resume', language)
+                      : isBreak
+                        ? t('pages.timer.startBreak', language)
+                        : t('pages.timer.start', language)}
+                  </Button>
+                )}
+                {timer.phase === 'focus' && !timer.isIdle ? (
+                  <Button variant="accent" disabled={!canFinish} onClick={finishTimer}>
+                    {t('pages.timer.finishAndLog', language)}
+                  </Button>
+                ) : null}
+                {isBreak ? (
+                  <Button variant="outline" onClick={timer.reset}>{t('pages.timer.skipBreak', language)}</Button>
+                ) : (
+                  <Button variant="outline" onClick={timer.reset}>{t('pages.timer.reset', language)}</Button>
+                )}
+              </div>
+              {timer.phase === 'focus' && !timer.isIdle && !canFinish ? (
+                <p className="timer-stage__hint">{t('pages.timer.finishHint', language)}</p>
+              ) : null}
+            </section>
+
+            <aside className="timer-setup" aria-labelledby="timer-setup-title">
+              <div className="timer-setup__heading">
+                <p className="eyebrow">{t('pages.timer.presetsLabel', language)}</p>
+                <h2 id="timer-setup-title">{t('pages.timer.setupTitle', language)}</h2>
+                <p>{t('pages.timer.setupDescription', language)}</p>
+              </div>
+
+              <div className="timer-presets" role="group" aria-label={t('pages.timer.presetsLabel', language)}>
+                {presets.map((preset) => (
+                  <Button
+                    className="timer-preset"
+                    key={preset.id}
+                    variant={selectedPreset === preset.id ? 'accent' : 'outline'}
+                    disabled={!canConfigure}
+                    aria-pressed={selectedPreset === preset.id}
+                    onClick={() => applyPreset(preset.id)}
+                  >
+                    <span className="timer-preset__focus"><strong>{preset.focus}</strong><small>{t('pages.timer.minutesShort', language)} {t('pages.timer.phases.focus', language).toLocaleLowerCase()}</small></span>
+                    <span className="timer-preset__break"><strong>{preset.pause}</strong><small>{t('pages.timer.minutesShort', language)} {t('pages.timer.phases.shortBreak', language).toLocaleLowerCase()}</small></span>
+                  </Button>
+                ))}
+                <Button
+                  className="timer-preset timer-preset--custom"
+                  variant={selectedPreset === 'custom' ? 'accent' : 'outline'}
+                  disabled={!canConfigure}
+                  aria-pressed={selectedPreset === 'custom'}
+                  onClick={() => setSelectedPreset('custom')}
+                >
+                  <strong>{t('pages.timer.custom', language)}</strong>
+                  <small>{t('pages.timer.customHint', language)}</small>
+                </Button>
+              </div>
+
+              {selectedPreset === 'custom' ? (
+                <div className="timer-custom">
+                  <label>
+                    <span>{t('pages.timer.focusMinutes', language)}</span>
+                    <input
+                      type="number"
+                      min="5"
+                      max="120"
+                      step="1"
+                      value={customFocus}
+                      aria-invalid={!customValuesAreValid}
+                      disabled={!canConfigure}
+                      onChange={(event) => setCustomFocus(event.target.value)}
+                      onBlur={applyCustom}
+                    />
+                  </label>
+                  <label>
+                    <span>{t('pages.timer.breakMinutes', language)}</span>
+                    <input
+                      type="number"
+                      min="1"
+                      max="30"
+                      step="1"
+                      value={customPause}
+                      aria-invalid={!customValuesAreValid}
+                      disabled={!canConfigure}
+                      onChange={(event) => setCustomPause(event.target.value)}
+                      onBlur={applyCustom}
+                    />
+                  </label>
+                  <p className={customValuesAreValid ? '' : 'form-error'}>
+                    {t(customValuesAreValid ? 'pages.timer.customHint' : 'pages.timer.customError', language)}
+                  </p>
+                </div>
+              ) : null}
+
+              <div className="timer-picker-row">
+                <label className="timer-subject-picker">
+                  <span>{t('pages.timer.subjectLabel', language)}</span>
+                  <CustomSelect
+                    ariaLabel={t('pages.timer.subjectLabel', language)}
+                    value={timer.timer.subjectId ?? ''}
+                    disabled={!timer.isIdle}
+                    onChange={updateSubject}
+                    options={[
+                      { value: '', label: t('pages.timer.noSubject', language) },
+                      ...subjects.map((subject) => ({ value: subject.id, label: subject.name })),
+                    ]}
+                  />
+                </label>
+                {savedBlock ? (
+                  <div className="timer-linked-block">
+                    <span>{t('pages.timer.linkedBlock', language)}</span>
+                    <strong>{selectedSubject?.name}</strong>
+                    <time dateTime={`${savedBlock.date}T${savedBlock.start}`}>
+                      {formatDate(savedBlock.date)} · {savedBlock.start}–{savedBlock.end}
+                    </time>
+                  </div>
+                ) : blockQuery && linkedBlock && prefilledBlock.current !== linkedBlock.id ? (
+                  <p className="timer-linked-block__hint">{t('pages.timer.loadingBlock', language)}</p>
+                ) : null}
+              </div>
+            </aside>
           </div>
         </Card>
+
         <section className="timer-sessions" aria-labelledby="timer-sessions-title">
-          <h2 id="timer-sessions-title">{t('pages.timer.todaySessions', language)}</h2>
+          <div className="timer-sessions__heading">
+            <div>
+              <p className="eyebrow">{formatDate(today)}</p>
+              <h2 id="timer-sessions-title">{t('pages.timer.todaySessions', language)}</h2>
+            </div>
+            <div className="timer-sessions__total" aria-label={`${t('pages.timer.focusedToday', language)}: ${todayTotalMinutes} ${t('pages.timer.minutesShort', language)}`}>
+              <strong>{todayTotalMinutes}</strong>
+              <span>{t('pages.timer.minutesShort', language)}</span>
+              <small>{t('pages.timer.focusedToday', language)}</small>
+            </div>
+          </div>
           {todaySessions.length > 0 ? (
             <ul className="timer-sessions__list">
               {todaySessions.map((session) => {
@@ -350,7 +416,7 @@ export function TimerPage({ language }) {
                       <strong>{subject?.name ?? t('pages.timer.noSubject', language)}</strong>
                       <span>{t(session.source === 'timer' ? 'pages.timer.timerLog' : 'pages.timer.planLog', language)}</span>
                     </div>
-                    <span>{session.minutes} {t('pages.timer.minutesShort', language)}</span>
+                    <span className="timer-session__duration">{session.minutes} {t('pages.timer.minutesShort', language)}</span>
                   </li>
                 )
               })}

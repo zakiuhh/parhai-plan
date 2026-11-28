@@ -202,8 +202,26 @@
     },
     "report": {
       "eyebrow": "Look back kindly",
-      "title": "Your study report",
-      "description": "Your study log and progress summary will be built here in a later phase."
+      "title": "Mehnat Report",
+      "description": "See the effort you have put in, one focused session at a time.",
+      "totalHours": "Total hours",
+      "todayHours": "Today’s hours",
+      "streak": "Mehnat Streak",
+      "daysUntilLastPaper": "Days until last paper",
+      "subjectHoursTitle": "Hours by subject",
+      "subjectHoursDescription": "Study time logged for each paper.",
+      "subjectBarLabel": "Hours studied for {name}",
+      "noSubjectHours": "No subject-linked study time yet.",
+      "weekTitle": "Last 7 days",
+      "weekDescription": "Your logged study time by local day.",
+      "weekdays": ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+      "weekBarLabel": "{weekday}: {hours} hours studied",
+      "unassigned": "No subject selected",
+      "emptyTitle": "Your first session is waiting",
+      "emptyDescription": "A little focused time is worth counting. Start a timer and your effort will appear here.",
+      "startTimer": "Start a focus session",
+      "streakRule": "Streak rule: each local calendar day with logged study minutes counts; a current streak can include today or yesterday.",
+      "hourUnit": "h"
     },
     "about": {
       "eyebrow": "Why this exists",

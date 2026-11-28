@@ -202,8 +202,26 @@
     },
     "report": {
       "eyebrow": "Narmi se peechay dekhein",
-      "title": "Aap ki study report",
-      "description": "Study log aur progress summary baad ke phase mein yahan banegi."
+      "title": "Mehnat Report",
+      "description": "Har focused session ke saath apni mehnat ka safar dekhein.",
+      "totalHours": "Kul study hours",
+      "todayHours": "Aaj ke hours",
+      "streak": "Mehnat Streak",
+      "daysUntilLastPaper": "Aakhri paper tak din",
+      "subjectHoursTitle": "Subject ke hisaab se hours",
+      "subjectHoursDescription": "Har paper ke liye log hua study time.",
+      "subjectBarLabel": "{name} ke liye parhai ke hours",
+      "noSubjectHours": "Abhi kisi subject ke saath study time link nahi.",
+      "weekTitle": "Pichlay 7 din",
+      "weekDescription": "Local din ke hisaab se log hui parhai.",
+      "weekdays": ["Itw", "Peer", "Mngl", "Budh", "Jum", "Jumma", "Hafta"],
+      "weekBarLabel": "{weekday}: {hours} ghantay parhai",
+      "unassigned": "Koi subject select nahi",
+      "emptyTitle": "Aap ka pehla session muntazir hai",
+      "emptyDescription": "Thori si tawajjoh ke saath ki hui parhai bhi qabil-e-qadr hai. Timer shuru karein, aap ki mehnat yahan nazar aayegi.",
+      "startTimer": "Focus session shuru karein",
+      "streakRule": "Streak ka qaida: local calendar ke har din par log hui parhai count hoti hai; current streak mein aaj ya kal shamil ho sakta hai.",
+      "hourUnit": "h"
     },
     "about": {
       "eyebrow": "Yeh kyun ban raha hai",

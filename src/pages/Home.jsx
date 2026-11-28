@@ -1,24 +1,22 @@
-import { Link } from 'react-router-dom'
 import { t } from '../i18n'
 import { BooksDoodle, ChaiCupDoodle, PencilDoodle } from '../components/Doodles'
+import { Button } from '../components/Button'
 import { Card } from '../components/Card'
 import { CircledNumeral } from '../components/CircledNumeral'
 import { ScallopDivider } from '../components/ScallopDivider'
-import { StatPill } from '../components/StatPill'
-import { ArrowUpRightIcon, StarIcon, TeaIcon } from '../components/Icons'
 
-export function HomePage({ language }) {
+export function HomePage({ language, onAddSubject, onLoadDemo }) {
   return (
     <>
-      <section className="home-hero">
+      <section className="home-hero home-hero--empty">
         <div className="home-hero__copy">
           <p className="eyebrow"><CircledNumeral>I</CircledNumeral> {t('home.eyebrow', language)}</p>
-          <h1>{t('home.titleFirst', language)}<br /><em>{t('home.titleSecond', language)}</em></h1>
-          <p className="home-hero__lead">{t('home.description', language)}</p>
-          <Link className="button button--dark" to="/plan">{t('home.makePlan', language)} <ArrowUpRightIcon /></Link>
-          <div className="home-hero__stats">
-            <StatPill icon={<StarIcon />}>{t('home.oneDay', language)}</StatPill>
-            <StatPill icon={<TeaIcon />}>{t('home.breaks', language)}</StatPill>
+          <h1>{t('brand', language)}</h1>
+          <p className="home-hero__tagline">{t('tagline', language)}</p>
+          <p className="home-hero__lead">{t('home.emptyDescription', language)}</p>
+          <div className="home-hero__actions">
+            <Button onClick={onAddSubject}>{t('home.addFirstPaper', language)}</Button>
+            <Button variant="outline" onClick={onLoadDemo}>{t('home.loadDemo', language)}</Button>
           </div>
         </div>
         <div className="home-hero__art" aria-hidden="true">

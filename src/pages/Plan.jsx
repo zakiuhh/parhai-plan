@@ -1,4 +1,5 @@
-import { useEffect, useMemo } from 'react'
+import { AnimatePresence, m as motion, useReducedMotion } from 'framer-motion'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAppState } from '../AppStateContext'
 import { Badge } from '../components/Badge'
@@ -75,6 +76,7 @@ function blocksMatch(current, generated) {
 }
 
 export function PlanPage({ language }) {
+  const reduceMotion = useReducedMotion()
   const {
     subjects,
     settings,
@@ -87,6 +89,7 @@ export function PlanPage({ language }) {
     removeLog,
   } = useAppState()
 
+  const [settingsExpanded, setSettingsExpanded] = useState(() => Object.keys(settings ?? {}).length === 0)
   const today = todayLocal()
   const values = useMemo(() => ({
     ...defaultSettings,
@@ -187,6 +190,7 @@ export function PlanPage({ language }) {
     }
   }
   const displayDays = [...dayMap.values()].sort((left, right) => left.date.localeCompare(right.date))
+  const activeBlockedSlotCount = values.blockedSlots.filter((slot) => slot.enabled).length
 
   return (
     <>
@@ -208,16 +212,50 @@ export function PlanPage({ language }) {
 
       {subjects.length > 0 ? (
         <section className="planner-settings" aria-labelledby="planner-settings-title">
-        <div className="planner-section-heading">
-          <div>
+        <motion.div
+          className="planner-settings__intro"
+          initial={reduceMotion ? false : { opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.38, ease: [0.22, 0.7, 0.25, 1] }}
+        >
+          <div className="planner-settings__intro-copy">
             <p className="eyebrow">{t('pages.plan.settingsEyebrow', language)}</p>
             <h2 id="planner-settings-title">{t('pages.plan.settingsTitle', language)}</h2>
             <p className="planner-section-help">{t('pages.plan.settingsHelp', language)}</p>
             {hasActiveLinkedSession ? (
               <p className="planner-settings__deferred" role="status">{t('pages.plan.settingsDeferred', language)}</p>
             ) : null}
+            <Button
+              className="planner-settings__toggle"
+              variant={settingsExpanded ? 'outline' : 'accent'}
+              aria-expanded={settingsExpanded}
+              aria-controls="planner-settings-form"
+              onClick={() => setSettingsExpanded((expanded) => !expanded)}
+            >
+              {t(settingsExpanded ? 'pages.plan.hideSettings' : 'pages.plan.editSettings', language)}
+            </Button>
           </div>
-        </div>
+          <div className="planner-settings__snapshot" role="group" aria-label={`${values.dailyHours} ${t('pages.plan.hoursPerDay', language)}, ${activeBlockedSlotCount} ${t('pages.plan.blockedSlots', language)}`}>
+            <div className="planner-settings__snapshot-hours">
+              <strong>{dailyHoursAreValid ? values.dailyHours : '-'}</strong>
+              <span>{t('pages.plan.hoursPerDay', language)}</span>
+            </div>
+            <div className="planner-settings__snapshot-slots">
+              <strong>{activeBlockedSlotCount}</strong>
+              <span>{t('pages.plan.blockedSlots', language)}</span>
+            </div>
+          </div>
+        </motion.div>
+        <div className="planner-settings__form-wrap" id="planner-settings-form">
+          <AnimatePresence initial={false}>
+            {settingsExpanded ? (
+              <motion.div
+                initial={reduceMotion ? false : { opacity: 0, height: 0, y: -8 }}
+                animate={{ opacity: 1, height: 'auto', y: 0 }}
+                exit={reduceMotion ? undefined : { opacity: 0, height: 0, y: -8 }}
+                transition={{ duration: 0.28, ease: [0.22, 0.7, 0.25, 1] }}
+                style={{ overflow: 'hidden' }}
+              >
         <Card className="planner-settings__card">
           <div className="planner-settings__grid">
             <div className="planner-field">
@@ -298,8 +336,17 @@ export function PlanPage({ language }) {
             </div>
             {values.blockedSlots.length > 0 ? (
               <div className="planner-slots__list">
-                {values.blockedSlots.map((slot) => (
-                  <div className={`planner-slot${slot.enabled ? '' : ' planner-slot--disabled'}`} key={slot.id}>
+                <AnimatePresence initial={false}>
+                  {values.blockedSlots.map((slot, index) => (
+                    <motion.div
+                      className={`planner-slot${slot.enabled ? '' : ' planner-slot--disabled'}`}
+                      key={slot.id}
+                      layout={!reduceMotion}
+                      initial={reduceMotion ? false : { opacity: 0, y: 12, scale: 0.985 }}
+                      animate={{ opacity: slot.enabled ? 1 : 0.65, y: 0, scale: 1 }}
+                      exit={reduceMotion ? undefined : { opacity: 0, y: -8, scale: 0.985 }}
+                      transition={{ duration: 0.22, delay: reduceMotion ? 0 : Math.min(index * 0.04, 0.2) }}
+                    >
                     <div className="planner-slot__fields">
                       <label className="planner-field planner-field--slot">
                         <span>{t('pages.plan.slotLabel', language)}</span>
@@ -349,19 +396,31 @@ export function PlanPage({ language }) {
                       </Button>
                     </div>
                     {errors[slot.id] ? <p className="form-error">{t(errors[slot.id], language)}</p> : null}
-                  </div>
-                ))}
+                    </motion.div>
+                  ))}
+                </AnimatePresence>
               </div>
             ) : (
               <p className="planner-slots__empty">{t('pages.plan.noBlockedSlots', language)}</p>
             )}
           </div>
         </Card>
+              </motion.div>
+            ) : null}
+          </AnimatePresence>
+        </div>
         </section>
       ) : null}
 
       {subjects.length > 0 ? (
-        <section className="planner-schedule" aria-labelledby="planner-schedule-title">
+        <motion.section
+          className="planner-schedule"
+          aria-labelledby="planner-schedule-title"
+          initial={reduceMotion ? false : { opacity: 0, y: 14 }}
+          whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.1 }}
+          transition={{ duration: 0.38 }}
+        >
           <div className="planner-section-heading planner-schedule__heading">
             <div>
               <p className="eyebrow">{t('pages.plan.scheduleEyebrow', language)}</p>
@@ -370,14 +429,20 @@ export function PlanPage({ language }) {
             </div>
           </div>
           {settingsAreValid && !hasActiveLinkedSession && planningResult.warning ? (
-            <div className="planner-warning" role="status">
+            <motion.div
+              className="planner-warning"
+              role="status"
+              initial={reduceMotion ? false : { opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.25 }}
+            >
               <strong>{t('pages.plan.warningTitle', language)}</strong>
               <p>{interpolate('pages.plan.warningMessage', { hours: planningResult.warning.hoursShort.toFixed(1) }, language)}</p>
-            </div>
+            </motion.div>
           ) : null}
           {displayDays.length > 0 ? (
             <div className="planner-days">
-              {displayDays.map((day) => {
+              {displayDays.map((day, dayIndex) => {
                 const date = parseLocalDate(day.date)
                 const weekday = date ? t(`pages.plan.weekdays.${date.getDay()}`, language) : ''
                 const dayBlocks = displayBlocks
@@ -388,6 +453,7 @@ export function PlanPage({ language }) {
                     as="section"
                     className={`planner-day${day.date === today ? ' planner-day--today' : ''}${day.isFree ? ' planner-day--free' : ''}`}
                     key={day.date}
+                    motionDelay={reduceMotion ? 0 : Math.min(dayIndex * 0.045, 0.22)}
                     aria-labelledby={`planner-day-${day.date}`}
                   >
                     <div className="planner-day__heading">
@@ -411,7 +477,15 @@ export function PlanPage({ language }) {
                           if (!subject) return null
                           const color = pastelColors[(subjectIndexes.get(subject.id) ?? 0) % pastelColors.length]
                           return (
-                            <article className={`planner-block${block.done ? ' planner-block--done' : ''}`} key={block.id}>
+                            <motion.article
+                              className={`planner-block${block.done ? ' planner-block--done' : ''}`}
+                              key={block.id}
+                              layout={!reduceMotion}
+                              initial={reduceMotion ? false : { opacity: 0, x: -8 }}
+                              animate={{ opacity: block.done ? 0.72 : 1, x: 0, scale: block.done ? 0.99 : 1 }}
+                              whileHover={reduceMotion ? undefined : { y: -1 }}
+                              transition={{ duration: 0.2 }}
+                            >
                               <label className="planner-block__check">
                                 <input
                                   type="checkbox"
@@ -430,7 +504,7 @@ export function PlanPage({ language }) {
                                   {t('pages.plan.startBlock', language)}
                                 </Link>
                               </div>
-                            </article>
+                            </motion.article>
                           )
                         })}
                       </div>
@@ -451,7 +525,7 @@ export function PlanPage({ language }) {
               <p>{t('pages.plan.noUpcomingDescription', language)}</p>
             </Card>
           )}
-        </section>
+        </motion.section>
       ) : null}
     </>
   )

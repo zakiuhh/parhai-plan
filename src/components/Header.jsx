@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { AnimatePresence, m as motion, useReducedMotion } from 'framer-motion'
 import { Link, NavLink } from 'react-router-dom'
 import { MoonIcon, SunIcon } from './Icons'
@@ -7,24 +8,31 @@ const paths = { home: '/', plan: '/plan', calendar: '/calendar', timer: '/timer'
 
 export function Header({ language, onLanguageToggle, theme, onThemeToggle, labels }) {
   const reduceMotion = useReducedMotion()
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const popTransition = { type: 'spring', stiffness: 420, damping: 28 }
 
   return (
     <header className="site-header">
-      <Link className="site-brand" to="/" aria-label={`${labels.brand}, ${labels.tagline}`}>
+      <Link className="site-brand" to="/" aria-label={`${labels.brand}, ${labels.tagline}`} onClick={() => setMobileMenuOpen(false)}>
         <span className="site-brand__name">{labels.brand}</span>
         <span className="site-brand__tagline">{labels.tagline}</span>
       </Link>
-      <nav className="pill-nav" aria-label={labels.primaryNavigation}>
-        {navItems.map((item) => (
+      <nav
+        className={`pill-nav${mobileMenuOpen ? ' is-open' : ''}`}
+        id="primary-navigation"
+        aria-label={labels.primaryNavigation}
+      >
+        {navItems.map((item, index) => (
           <NavLink
             className={({ isActive }) => `pill-nav__link${isActive ? ' is-active' : ''}`}
             end={item === 'home'}
             key={item}
             to={paths[item]}
+            onClick={() => setMobileMenuOpen(false)}
           >
             {({ isActive }) => (
               <>
+                <span className="pill-nav__index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
                 {isActive ? (
                   <motion.span
                     aria-hidden="true"
@@ -93,6 +101,21 @@ export function Header({ language, onLanguageToggle, theme, onThemeToggle, label
           <span>{labels.themeMode}</span>
         </motion.button>
       </div>
+      <motion.button
+        className={`mobile-nav-toggle${mobileMenuOpen ? ' is-open' : ''}`}
+        type="button"
+        aria-label={mobileMenuOpen ? labels.closeNavigation : labels.openNavigation}
+        aria-expanded={mobileMenuOpen}
+        aria-controls="primary-navigation"
+        onClick={() => setMobileMenuOpen((open) => !open)}
+        whileTap={reduceMotion ? undefined : { scale: 0.95 }}
+      >
+        <span className="mobile-nav-toggle__icon" aria-hidden="true">
+          <span />
+          <span />
+          <span />
+        </span>
+      </motion.button>
     </header>
   )
 }

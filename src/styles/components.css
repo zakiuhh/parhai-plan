@@ -328,8 +328,18 @@
   box-shadow: 1px 1px 0 color-mix(in srgb, var(--ink) 10%, transparent);
 }
 .pill-nav__label { position: relative; z-index: 1; }
+.pill-nav__index { display: none; }
 
 .site-header__tools { display: flex; flex: 0 0 auto; align-items: center; gap: 6px; }
+
+.mobile-nav-toggle { display: none; width: 44px; height: 44px; place-items: center; padding: 0; border: 1px solid color-mix(in srgb, var(--line) 34%, transparent); border-radius: 14px; color: var(--ink); background: var(--surface); }
+.mobile-nav-toggle:hover { border-color: var(--line); background: var(--pastel-butter); }
+.mobile-nav-toggle:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 36%, transparent); outline-offset: 3px; }
+.mobile-nav-toggle__icon { display: grid; width: 18px; gap: 4px; }
+.mobile-nav-toggle__icon span { display: block; height: 2px; border-radius: 2px; background: currentColor; transition: transform 180ms ease, opacity 180ms ease; }
+.mobile-nav-toggle.is-open .mobile-nav-toggle__icon span:first-child { transform: translateY(6px) rotate(45deg); }
+.mobile-nav-toggle.is-open .mobile-nav-toggle__icon span:nth-child(2) { opacity: 0; }
+.mobile-nav-toggle.is-open .mobile-nav-toggle__icon span:last-child { transform: translateY(-6px) rotate(-45deg); }
 
 .header-tool {
   display: inline-flex;
@@ -486,15 +496,20 @@
 
 @media (max-width: 640px) {
   .app-shell { width: min(100% - 32px, 1048px); padding-inline: 0; }
-  .site-header { min-height: unset; padding-block: 14px; }
+  .site-header { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 12px 8px; min-height: unset; padding-block: 14px; }
+  .site-brand { grid-column: 1; grid-row: 1; min-width: 0; }
+  .site-header__tools { grid-column: 2; grid-row: 1; gap: 0; }
+  .mobile-nav-toggle { display: grid; grid-column: 3; grid-row: 1; }
+  .pill-nav { display: grid; grid-column: 1 / -1; grid-row: 2; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; gap: 8px; max-height: 0; min-height: 0; margin-top: 0; overflow: hidden; padding: 0 8px; border-width: 0; border-radius: 20px; opacity: 0; pointer-events: none; transform: translateY(-8px) scale(0.985); visibility: hidden; transition: max-height 260ms ease, opacity 180ms ease, transform 220ms ease, margin-top 220ms ease, padding 220ms ease, border-width 220ms ease, visibility 0s linear 260ms; }
+  .pill-nav.is-open { max-height: 260px; margin-top: 4px; padding: 8px; border-width: 1px; opacity: 1; pointer-events: auto; transform: translateY(0) scale(1); visibility: visible; transition-delay: 0s; }
+  .pill-nav__link { min-height: 50px; justify-content: flex-start; gap: 9px; padding: 8px 10px; font-size: 0.8rem; }
+  .pill-nav__index { display: grid; width: 25px; height: 25px; flex: 0 0 auto; place-items: center; border-radius: 50%; color: var(--ink-soft); background: color-mix(in srgb, var(--pastel-butter) 65%, var(--surface)); font-family: var(--font-label); font-size: 0.62rem; font-weight: 700; }
+  .pill-nav__link.is-active .pill-nav__index { color: var(--ink); background: var(--pastel-butter); }
   .site-brand__name { font-size: 1.2rem; }
   .site-brand__tagline { font-size: 0.69rem; }
-  .site-header__tools { gap: 0; }
   .header-tool { padding-inline: 8px; font-size: 0.72rem; }
   .header-tool--theme span:last-child { display: none; }
   .header-tool--theme .icon { width: 20px; height: 20px; }
-  .pill-nav { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 18px; }
-  .pill-nav__link { min-height: 42px; padding-inline: 6px; font-size: 0.76rem; }
   .home-hero { gap: 0; }
   .subject-form__grid { grid-template-columns: 1fr; }
   .subject-overview__heading { align-items: flex-start; flex-direction: column; }
@@ -520,6 +535,11 @@
   .floating-chai { right: 12px; bottom: 12px; width: 80px; min-height: 80px; font-size: 0.62rem; }
   .floating-chai__dial { width: 46px; height: 46px; }
   .floating-chai__icon { width: 28px; height: 28px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pill-nav,
+  .mobile-nav-toggle__icon span { transition: none; }
 }
 
 .planner-settings { display: grid; gap: 20px; max-width: 1120px; margin: clamp(36px, 6vw, 64px) auto 0; }

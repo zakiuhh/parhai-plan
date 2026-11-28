@@ -15,6 +15,8 @@
   },
   "header": {
     "primaryNavigation": "Main navigation",
+    "openNavigation": "Open navigation",
+    "closeNavigation": "Close navigation",
     "switchLanguage": "Switch language",
     "themeMode": "Dark mode"
   },

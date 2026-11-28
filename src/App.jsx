@@ -84,6 +84,8 @@ function App() {
     brand: t('brand', language),
     tagline: t('tagline', language),
     primaryNavigation: t('header.primaryNavigation', language),
+    openNavigation: t('header.openNavigation', language),
+    closeNavigation: t('header.closeNavigation', language),
     nav: {
       home: t('nav.home', language),
       plan: t('nav.plan', language),

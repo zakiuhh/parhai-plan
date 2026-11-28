@@ -4,72 +4,148 @@
   <p><strong>Paper aa raha hai, plan bana lo.</strong></p>
 </div>
 
-Parhai Plan is a study planner for Pakistani university students. Organize exam
-and assessment dates, build a realistic study routine, focus in short sessions,
-and keep track of the work you have done.
+Parhai Plan is a study planner for Pakistani university students. It helps turn
+exam and assessment dates into a manageable routine, with time for study,
+blocked commitments, and breaks.
+
+## The problem and who faces it
+
+During exam season, students have to keep dates, revision, classes, and everyday
+commitments in view at once. Parhai Plan explores a focused way to bring exam
+dates, a day-by-day study plan, a focus timer, and progress reports into one
+workflow. It is built with Pakistani university students in mind. This is the
+problem the project is designed to address, not a claim that it has been
+validated by student research yet.
+
+## Student feedback
+
+> **TODO:** Replace this placeholder with real student feedback before
+> presenting research results.
+
+Add permissioned quotes, the honest number of students who gave feedback, when
+and how it was collected, and what changed in the product as a result. Do not
+invent quotes or counts.
 
 ## Features
 
-- **Home dashboard:** See upcoming papers, study progress, and your next exam.
-- **Study plan:** Set daily study hours and blocked times, then build a day-by-day
-  plan around your availability.
+- **Home dashboard:** Review upcoming papers, study progress, and the next exam.
+- **Study plan:** Set daily study hours, a study window, free days, and blocked
+time, then generate a day-by-day plan.
 - **Calendar:** Add and review exams, quizzes, assignments, vivas, and other
-  assessments by date.
-- **Focus timer:** Run focus and break sessions, choose an activity, and record
-  completed study time.
-- **Study reports:** Review study time, streaks, activity breakdowns, trends,
-  and logged sessions.
-- **Personalization:** Switch between English and Roman Urdu, and choose a light
-  or dark theme.
-- **Demo data:** Explore the planner with sample study data.
+assessments by date.
+- **Focus timer:** Start a focus session from a scheduled block or use a custom
+activity. Break sessions include activities such as Chai, stretching, and
+walking.
+- **Study reports:** Review logged study time, streaks, activity breakdowns,
+trends, and sessions.
+- **Personalization:** Use English or Roman Urdu, and switch between light and
+dark themes.
+- **Demo data:** Load sample study data to explore the app.
 
-## Data and privacy
+## Why not just Notion or Google Calendar?
 
-Study data and preferences are saved in your browser's local storage. The app
-works without an account or a server-side database. Clearing this browser's
-site data will remove the saved information.
+This project is not a claim that another tool cannot support study planning.
+Parhai Plan's chosen focus is a single exam-season flow: enter assessment dates
+and availability, get a suggested schedule, work through blocks with a timer,
+and review logged study time. A general-purpose setup may suit you better if it
+already fits the way you study.
+
+## Planner assumptions
+
+- Study blocks are generated in 30-minute increments.
+- The schedule uses the dates, difficulty, estimated study need, daily hours,
+  study window, free weekdays, and blocked times entered by the user.
+- Upcoming assessments and higher difficulty affect how remaining study blocks
+  are distributed. The result is a suggestion, not a guarantee of readiness.
+- Prayer times are not fetched automatically. Add prayer, meal, class, or other
+  commitments as blocked times yourself.
+- Review and adjust the generated plan when your workload or availability
+  changes.
+
+## Demo steps for judges
+
+1. On the Home page, select **Demo data load karo** and confirm loading the sample data.
+2. Open **Plan** and review the generated schedule.
+3. Tick a study block as complete.
+4. Start the timer from a scheduled block.
+5. Open **Report** to review the recorded session and study summary.
 
 ## Tech stack
 
-- React 19
-- Vite 8
+- React 19 and Vite 8
 - React Router 7
 - Framer Motion
+- `@doodle-icons/react`
 - CSS
 
-## Getting started
+## Folder structure
 
-You will need Node.js and npm installed.
-
-```sh
-npm install
-npm run dev
+```text
+public/
+  _redirects          SPA fallback for compatible static hosts
+  assets/             App icons, logo, manifest, and social preview image
+src/
+  components/         Shared UI components
+  data/               Demo data
+  hooks/               Reusable React hooks
+  i18n/                English and Roman Urdu translations
+  pages/               Home, About, Plan, Calendar, Timer, and Report pages
+  styles/              Global and component styles
+  utils/               Date, planner, progress, and helper logic
+  App.jsx              App routes and top-level behavior
+  AppStateContext.jsx  Browser-persisted app state
+  main.jsx             React entry point
 ```
 
-Vite prints the local development URL in the terminal after the server starts.
+## Setup
 
-## Available scripts
+Requirements: Node.js and npm.
 
-| Command | Description |
-| --- | --- |
-| `npm run dev` | Start the local development server. |
-| `npm run build` | Create a production build in `dist/`. |
-| `npm run preview` | Serve the production build locally. Run `npm run build` first. |
+1. Install dependencies from the project root:
 
-## Production build
+   ```sh
+   npm install
+   ```
+2. Start the local development server:
+
+   ```sh
+   npm run dev
+   ```
+3. Open the local URL printed by Vite.
+
+To create and preview a production build:
 
 ```sh
 npm run build
 npm run preview
 ```
 
-## Deployment
+## Live app
 
-The project includes a Vercel rewrite in `vercel.json` and an SPA fallback in
-`public/_redirects` for static hosts that support that file. Configure your
-hosting provider to serve the generated `dist/` directory.
+**TODO:** Add the deployed app URL here when it is available.
 
-## Problem validation
+## Design credits
 
-- TODO: Add real, permissioned student interview findings.
-- TODO: Add real validation data and explain how it was collected.
+- Doodle icons and illustrations use [`@doodle-icons/react`](https://www.npmjs.com/package/@doodle-icons/react).
+- The interface loads Bricolage Grotesque, DM Sans, Fraunces, and Space Mono from
+  Google Fonts.
+- App icons, logo, and social preview assets are in `public/assets/`. Add any
+  external creator or license attribution here if those assets require it.
+
+## Future improvements
+
+- Optional WhatsApp reminders.
+- Import a university timetable.
+- Shared study groups.
+
+## Data and privacy
+
+Study data and preferences are saved in the browser's local storage. The app
+works without an account or server-side database. Clearing this browser's site
+data removes the saved information.
+
+## Contact
+
+- Email: [zakiulhassan105@gmail.com](mailto:zakiulhassan105@gmail.com)
+- LinkedIn: [linkedin.com/in/zakiuh](https://linkedin.com/in/zakiuh)
+- GitHub: [github.com/zakiuhh](https://github.com/zakiuhh)

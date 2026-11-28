@@ -2,6 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import { t } from '../i18n'
 import { isPast, parseLocalDate, todayLocal } from '../utils/dates'
 import { Button } from './Button'
+import { CustomDatePicker } from './CustomDatePicker'
+import { CustomSelect } from './CustomSelect'
+import { PresetInput } from './PresetInput'
 
 const emptyValues = {
   name: '',
@@ -22,15 +25,15 @@ const subjectPresetKeys = [
   'discreteMath',
 ]
 
-const examTypes = ['Quiz', 'Mid', 'Final', 'Assignment/Viva']
+const examTypes = ['Exam', 'Quiz', 'Mid', 'Final', 'Viva', 'Assignment', 'Assignment/Viva']
 const difficultyOptions = [
   { value: '1', key: 'asaan' },
   { value: '1.5', key: 'darmiyana' },
   { value: '2', key: 'mushkil' },
 ]
 
-function toFormValues(subject) {
-  if (!subject) return emptyValues
+function toFormValues(subject, defaultDate = '') {
+  if (!subject) return { ...emptyValues, examDate: defaultDate }
   return {
     name: subject.name ?? '',
     examType: subject.examType ?? '',
@@ -59,25 +62,32 @@ function validate(values) {
   return errors
 }
 
-export function SubjectFormDialog({ open, subject, language, onSave, onClose }) {
+export function SubjectFormDialog({ open, subject, context = 'paper', language, defaultDate, onSave, onClose }) {
   const dialogRef = useRef(null)
   const [values, setValues] = useState(emptyValues)
   const [errors, setErrors] = useState({})
   const today = todayLocal()
   const editing = Boolean(subject)
+  const calendarContext = context === 'calendar'
+  const titleKey = calendarContext
+    ? (editing ? 'pages.calendar.editAssessment' : 'pages.calendar.newAssessment')
+    : (editing ? 'subject.editTitle' : 'subject.addTitle')
+  const nameKey = calendarContext ? 'pages.calendar.assessmentName' : 'subject.name'
+  const placeholderKey = calendarContext ? 'pages.calendar.assessmentPlaceholder' : 'subject.namePlaceholder'
+  const actionKey = calendarContext && !editing ? 'pages.calendar.addAssessment' : (editing ? 'subject.saveChanges' : 'subject.addButton')
 
   useEffect(() => {
     const dialog = dialogRef.current
     if (!dialog) return
 
     if (open) {
-      setValues(toFormValues(subject))
+      setValues(toFormValues(subject, defaultDate))
       setErrors({})
       if (!dialog.open) dialog.showModal()
     } else if (dialog.open) {
       dialog.close()
     }
-  }, [open, subject])
+  }, [defaultDate, open, subject])
 
   function updateField(field, value) {
     setValues((current) => ({ ...current, [field]: value }))
@@ -110,63 +120,55 @@ export function SubjectFormDialog({ open, subject, language, onSave, onClose }) 
     >
       <form className="subject-form" onSubmit={handleSubmit} noValidate>
         <div className="subject-form__heading">
-          <p className="eyebrow">{t('subject.formEyebrow', language)}</p>
-          <h2 id="subject-dialog-title">
-            {t(editing ? 'subject.editTitle' : 'subject.addTitle', language)}
-          </h2>
+          <p className="eyebrow">{t(calendarContext ? 'pages.calendar.formEyebrow' : 'subject.formEyebrow', language)}</p>
+          <h2 id="subject-dialog-title">{t(titleKey, language)}</h2>
         </div>
 
         <div className="subject-form__field">
-          <label htmlFor="subject-name">{t('subject.name', language)}</label>
-          <input
-            autoComplete="off"
+          <label htmlFor="subject-name">{t(nameKey, language)}</label>
+          <PresetInput
             autoFocus
             aria-invalid={Boolean(errors.name)}
             aria-describedby={errors.name ? 'subject-name-error' : undefined}
             id="subject-name"
-            list="subject-name-presets"
-            onChange={(event) => updateField('name', event.target.value)}
-            placeholder={t('subject.namePlaceholder', language)}
+            onChange={(value) => updateField('name', value)}
+            options={subjectPresetKeys.map((key) => t(`subject.presets.${key}`, language))}
+            placeholder={t(placeholderKey, language)}
             required
             value={values.name}
           />
-          <datalist id="subject-name-presets">
-            {subjectPresetKeys.map((key) => (
-              <option key={key} value={t(`subject.presets.${key}`, language)} />
-            ))}
-          </datalist>
           {errors.name ? <p className="form-error" id="subject-name-error">{t(errors.name, language)}</p> : null}
         </div>
 
         <div className="subject-form__grid">
           <div className="subject-form__field">
             <label htmlFor="subject-exam-type">{t('subject.examType', language)}</label>
-            <select
-              aria-invalid={Boolean(errors.examType)}
-              aria-describedby={errors.examType ? 'subject-exam-type-error' : undefined}
+            <CustomSelect
+              ariaLabel={t('subject.examType', language)}
+              describedBy={errors.examType ? 'subject-exam-type-error' : undefined}
               id="subject-exam-type"
-              onChange={(event) => updateField('examType', event.target.value)}
+              invalid={Boolean(errors.examType)}
+              onChange={(value) => updateField('examType', value)}
+              options={[
+                { value: '', label: t('subject.chooseExamType', language) },
+                ...examTypes.map((type, index) => ({ value: type, label: t(`subject.examTypes.${index}`, language) })),
+              ]}
               required
               value={values.examType}
-            >
-              <option value="">{t('subject.chooseExamType', language)}</option>
-              {examTypes.map((type, index) => (
-                <option key={type} value={type}>{t(`subject.examTypes.${index}`, language)}</option>
-              ))}
-            </select>
+            />
             {errors.examType ? <p className="form-error" id="subject-exam-type-error">{t(errors.examType, language)}</p> : null}
           </div>
 
           <div className="subject-form__field">
             <label htmlFor="subject-exam-date">{t('subject.examDate', language)}</label>
-            <input
-              aria-invalid={Boolean(errors.examDate)}
-              aria-describedby={errors.examDate ? 'subject-exam-date-error' : undefined}
+            <CustomDatePicker
+              describedBy={errors.examDate ? 'subject-exam-date-error' : undefined}
               id="subject-exam-date"
+              invalid={Boolean(errors.examDate)}
+              language={language}
               min={today}
-              onChange={(event) => updateField('examDate', event.target.value)}
+              onChange={(value) => updateField('examDate', value)}
               required
-              type="date"
               value={values.examDate}
             />
             {errors.examDate ? <p className="form-error" id="subject-exam-date-error">{t(errors.examDate, language)}</p> : null}
@@ -176,20 +178,19 @@ export function SubjectFormDialog({ open, subject, language, onSave, onClose }) 
         <div className="subject-form__grid">
           <div className="subject-form__field">
             <label htmlFor="subject-difficulty">{t('subject.difficulty', language)}</label>
-            <select
-              aria-invalid={Boolean(errors.difficulty)}
-              aria-describedby={errors.difficulty ? 'subject-difficulty-error' : undefined}
+            <CustomSelect
+              ariaLabel={t('subject.difficulty', language)}
+              describedBy={errors.difficulty ? 'subject-difficulty-error' : undefined}
               id="subject-difficulty"
-              onChange={(event) => updateField('difficulty', event.target.value)}
+              invalid={Boolean(errors.difficulty)}
+              onChange={(value) => updateField('difficulty', value)}
+              options={difficultyOptions.map((option) => ({
+                value: option.value,
+                label: t(`subject.difficulties.${option.key}`, language),
+              }))}
               required
               value={values.difficulty}
-            >
-              {difficultyOptions.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {t(`subject.difficulties.${option.key}`, language)}
-                </option>
-              ))}
-            </select>
+            />
             {errors.difficulty ? <p className="form-error" id="subject-difficulty-error">{t(errors.difficulty, language)}</p> : null}
           </div>
 
@@ -219,7 +220,7 @@ export function SubjectFormDialog({ open, subject, language, onSave, onClose }) 
           <Button variant="outline" onClick={() => dialogRef.current?.close()}>
             {t('dialog.cancel', language)}
           </Button>
-          <Button type="submit">{t(editing ? 'subject.saveChanges' : 'subject.addButton', language)}</Button>
+          <Button type="submit">{t(actionKey, language)}</Button>
         </div>
       </form>
     </dialog>

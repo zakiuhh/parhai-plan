@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useState } from 'react'
 import { STORAGE_KEY } from './useLocalStorage'
 
 const THEMES = new Set(['light', 'dark'])
@@ -36,8 +36,11 @@ export function useTheme({ theme: controlledTheme, onThemeChange } = {}) {
   const [internalTheme, setInternalTheme] = useState(readSavedTheme)
   const theme = THEMES.has(controlledTheme) ? controlledTheme : internalTheme
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     document.documentElement.dataset.theme = theme
+  }, [theme])
+
+  useEffect(() => {
     if (!onThemeChange) saveTheme(theme)
   }, [theme, onThemeChange])
 

@@ -1,10 +1,14 @@
+import { AnimatePresence, m as motion, useReducedMotion } from 'framer-motion'
 import { Link, NavLink } from 'react-router-dom'
 import { MoonIcon, SunIcon } from './Icons'
 
-const navItems = ['home', 'plan', 'timer', 'report', 'about']
-const paths = { home: '/', plan: '/plan', timer: '/timer', report: '/report', about: '/about' }
+const navItems = ['home', 'plan', 'calendar', 'timer', 'report', 'about']
+const paths = { home: '/', plan: '/plan', calendar: '/calendar', timer: '/timer', report: '/report', about: '/about' }
 
 export function Header({ language, onLanguageToggle, theme, onThemeToggle, labels }) {
+  const reduceMotion = useReducedMotion()
+  const popTransition = { type: 'spring', stiffness: 420, damping: 28 }
+
   return (
     <header className="site-header">
       <Link className="site-brand" to="/" aria-label={`${labels.brand} — ${labels.tagline}`}>
@@ -19,25 +23,75 @@ export function Header({ language, onLanguageToggle, theme, onThemeToggle, label
             key={item}
             to={paths[item]}
           >
-            {labels.nav[item]}
+            {({ isActive }) => (
+              <>
+                {isActive ? (
+                  <motion.span
+                    aria-hidden="true"
+                    className="pill-nav__indicator"
+                    layoutId="topbar-active-pill"
+                    transition={reduceMotion ? { duration: 0 } : popTransition}
+                  />
+                ) : null}
+                <motion.span
+                  className="pill-nav__label"
+                  whileHover={reduceMotion ? undefined : { y: -1 }}
+                  transition={popTransition}
+                >
+                  {labels.nav[item]}
+                </motion.span>
+              </>
+            )}
           </NavLink>
         ))}
       </nav>
       <div className="site-header__tools">
-        <button className="header-tool" type="button" onClick={onLanguageToggle} aria-label={labels.switchLanguage}>
-          {labels.languageTarget}
-        </button>
-        <button
+        <motion.button
+          className="header-tool"
+          type="button"
+          onClick={(event) => onLanguageToggle(event.currentTarget)}
+          aria-label={labels.switchLanguage}
+          whileHover={reduceMotion ? undefined : { y: -1 }}
+          whileTap={reduceMotion ? undefined : { scale: 0.96 }}
+          transition={popTransition}
+        >
+          <AnimatePresence initial={false} mode="wait">
+            <motion.span
+              key={labels.languageTarget}
+              initial={reduceMotion ? false : { opacity: 0, y: 5 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reduceMotion ? undefined : { opacity: 0, y: -5 }}
+              transition={{ duration: 0.16 }}
+            >
+              {labels.languageTarget}
+            </motion.span>
+          </AnimatePresence>
+        </motion.button>
+        <motion.button
           className="header-tool header-tool--theme"
           type="button"
-          onClick={onThemeToggle}
+          onClick={(event) => onThemeToggle(event.currentTarget)}
           aria-pressed={theme === 'dark'}
           aria-label={labels.themeMode}
           title={labels.themeMode}
+          whileHover={reduceMotion ? undefined : { y: -1 }}
+          whileTap={reduceMotion ? undefined : { scale: 0.96 }}
+          transition={popTransition}
         >
-          {theme === 'dark' ? <MoonIcon /> : <SunIcon />}
+          <AnimatePresence initial={false} mode="wait">
+            <motion.span
+              className="header-tool__icon-frame"
+              key={theme}
+              initial={reduceMotion ? false : { opacity: 0, rotate: -35, scale: 0.72 }}
+              animate={{ opacity: 1, rotate: 0, scale: 1 }}
+              exit={reduceMotion ? undefined : { opacity: 0, rotate: 35, scale: 0.72 }}
+              transition={popTransition}
+            >
+              {theme === 'dark' ? <MoonIcon /> : <SunIcon />}
+            </motion.span>
+          </AnimatePresence>
           <span>{labels.themeMode}</span>
-        </button>
+        </motion.button>
       </div>
     </header>
   )

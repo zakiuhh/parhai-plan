@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { Route, Routes } from 'react-router-dom'
 import { useAppState } from './AppStateContext'
 import { ConfirmDialog } from './components/ConfirmDialog'
@@ -9,6 +10,7 @@ import { t } from './i18n'
 import { createId } from './utils/ids'
 import { createDemoData } from './data/demo'
 import { AboutPage } from './pages/About'
+import { CalendarPage } from './pages/Calendar'
 import { HomePage } from './pages/Home'
 import { NotFoundPage } from './pages/NotFound'
 import { PlanPage } from './pages/Plan'
@@ -16,6 +18,32 @@ import { ReportPage } from './pages/Report'
 import { TimerPage } from './pages/Timer'
 
 const supportedLanguages = new Set(['en', 'roman-urdu'])
+
+function runMorphTransition(origin, update) {
+  const root = document.documentElement
+  const bounds = origin?.getBoundingClientRect()
+  if (bounds) {
+    root.style.setProperty('--morph-x', `${bounds.left + bounds.width / 2}px`)
+    root.style.setProperty('--morph-y', `${bounds.top + bounds.height / 2}px`)
+  } else {
+    root.style.setProperty('--morph-x', '50vw')
+    root.style.setProperty('--morph-y', '50vh')
+  }
+
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  if (document.startViewTransition && !reducedMotion) {
+    const transition = document.startViewTransition(() => flushSync(update))
+    const clearOrigin = () => {
+      root.style.removeProperty('--morph-x')
+      root.style.removeProperty('--morph-y')
+    }
+    transition.finished.then(clearOrigin, clearOrigin)
+  } else {
+    update()
+    root.style.removeProperty('--morph-x')
+    root.style.removeProperty('--morph-y')
+  }
+}
 
 function App() {
   const {
@@ -31,6 +59,8 @@ function App() {
     replaceStudyData,
   } = useAppState()
   const [subjectDialogOpen, setSubjectDialogOpen] = useState(false)
+  const [subjectDialogDate, setSubjectDialogDate] = useState('')
+  const [subjectDialogContext, setSubjectDialogContext] = useState('paper')
   const [editingSubject, setEditingSubject] = useState(null)
   const [subjectToDelete, setSubjectToDelete] = useState(null)
   const [demoConfirmationOpen, setDemoConfirmationOpen] = useState(false)
@@ -57,6 +87,7 @@ function App() {
     nav: {
       home: t('nav.home', language),
       plan: t('nav.plan', language),
+      calendar: t('nav.calendar', language),
       timer: t('nav.timer', language),
       report: t('nav.report', language),
       about: t('nav.about', language),
@@ -71,22 +102,31 @@ function App() {
     footerNote: t('footer.note', language),
   }
 
-  const toggleLanguage = useCallback(() => {
-    setPrefs({ language: language === 'en' ? 'roman-urdu' : 'en' })
+  const toggleLanguage = useCallback((origin) => {
+    runMorphTransition(origin, () => setPrefs({ language: language === 'en' ? 'roman-urdu' : 'en' }))
   }, [language, setPrefs])
+  const handleThemeToggle = useCallback((origin) => {
+    runMorphTransition(origin, toggleTheme)
+  }, [toggleTheme])
 
-  const openAddSubject = useCallback(() => {
+  const openAddSubject = useCallback((defaultDate = '', context = 'paper') => {
     setEditingSubject(null)
+    setSubjectDialogDate(defaultDate)
+    setSubjectDialogContext(context)
     setSubjectDialogOpen(true)
   }, [])
 
-  const openEditSubject = useCallback((subject) => {
+  const openEditSubject = useCallback((subject, context = 'paper') => {
+    setSubjectDialogDate('')
+    setSubjectDialogContext(context)
     setEditingSubject(subject)
     setSubjectDialogOpen(true)
   }, [])
 
   const closeSubjectDialog = useCallback(() => {
     setSubjectDialogOpen(false)
+    setSubjectDialogDate('')
+    setSubjectDialogContext('paper')
     setEditingSubject(null)
   }, [])
 
@@ -121,7 +161,7 @@ function App() {
         language={language}
         onLanguageToggle={toggleLanguage}
         theme={theme}
-        onThemeToggle={toggleTheme}
+        onThemeToggle={handleThemeToggle}
         headerLabels={headerLabels}
         footerLabels={footerLabels}
         chaiLabel={t('chai.break', language)}
@@ -142,6 +182,18 @@ function App() {
             )}
           />
           <Route path="/plan" element={<PlanPage language={language} />} />
+          <Route
+            path="/calendar"
+            element={(
+              <CalendarPage
+                language={language}
+                subjects={subjects}
+                onAddSubject={openAddSubject}
+                onEditSubject={openEditSubject}
+                onDeleteSubject={setSubjectToDelete}
+              />
+            )}
+          />
           <Route path="/timer" element={<TimerPage language={language} />} />
           <Route path="/report" element={<ReportPage language={language} />} />
           <Route path="/about" element={<AboutPage language={language} />} />
@@ -151,6 +203,8 @@ function App() {
       <SubjectFormDialog
         open={subjectDialogOpen}
         subject={editingSubject}
+        context={subjectDialogContext}
+        defaultDate={subjectDialogDate}
         language={language}
         onSave={saveSubject}
         onClose={closeSubjectDialog}

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { ChaiCupDoodle } from '../components/Doodles'
 import { Button } from '../components/Button'
+import { CustomSelect } from '../components/CustomSelect'
 import { Card } from '../components/Card'
 import { PageIntro } from './PageIntro'
 import { useAppState } from '../AppStateContext'
@@ -121,6 +122,7 @@ export function TimerPage({ language }) {
     && Number(customFocus) >= 5 && Number(customFocus) <= 120
     && Number(customPause) >= 1 && Number(customPause) <= 30
   const isBreak = timer.phase === 'shortBreak' || timer.phase === 'longBreak'
+  const timerCardActive = timer.isRunning || timer.isPaused || isBreak
   const phaseLabel = t(`pages.timer.phases.${timer.phase}`, language)
   const displayTime = formatCountdown(timer.remainingMs)
   const selectedSubject = useMemo(
@@ -214,7 +216,7 @@ export function TimerPage({ language }) {
         numeral="III"
       />
       <section className="timer-page" aria-label={t('pages.timer.title', language)}>
-        <Card className="timer-card">
+        <Card className={`timer-card${timerCardActive ? ' timer-card--active' : ''}`}>
           <div className="timer-presets" aria-label={t('pages.timer.presetsLabel', language)}>
             {presets.map((preset) => (
               <Button
@@ -274,16 +276,16 @@ export function TimerPage({ language }) {
           <div className="timer-picker-row">
             <label className="timer-subject-picker">
               <span>{t('pages.timer.subjectLabel', language)}</span>
-              <select
+              <CustomSelect
+                ariaLabel={t('pages.timer.subjectLabel', language)}
                 value={timer.timer.subjectId ?? ''}
                 disabled={timer.isRunning}
-                onChange={(event) => updateSubject(event.target.value)}
-              >
-                <option value="">{t('pages.timer.noSubject', language)}</option>
-                {subjects.map((subject) => (
-                  <option value={subject.id} key={subject.id}>{subject.name}</option>
-                ))}
-              </select>
+                onChange={updateSubject}
+                options={[
+                  { value: '', label: t('pages.timer.noSubject', language) },
+                  ...subjects.map((subject) => ({ value: subject.id, label: subject.name })),
+                ]}
+              />
             </label>
             {savedBlock ? (
               <div className="timer-linked-block">

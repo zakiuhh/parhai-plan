@@ -28,7 +28,10 @@ function SubjectCard({ subject, index, language, logs, passed, onEditSubject, on
     : t('home.daysLeft', language).replace('{count}', String(Math.max(0, days)))
 
   return (
-    <Card className={`subject-overview__card${passed ? ' subject-overview__card--passed' : ''}`}>
+    <Card
+      className={`subject-overview__card${passed ? ' subject-overview__card--passed' : ''}`}
+      motionDelay={Math.min(index, 5) * 0.055}
+    >
       <div className="subject-overview__title">
         <CircledNumeral>{romanNumerals[index] ?? String(index + 1)}</CircledNumeral>
         <div className="subject-overview__name">

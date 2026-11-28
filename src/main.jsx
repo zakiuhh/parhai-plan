@@ -1,4 +1,5 @@
 import { StrictMode } from 'react'
+import { LazyMotion, domMax } from 'framer-motion'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import App from './App.jsx'
@@ -9,10 +10,12 @@ import './styles/components.css'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <BrowserRouter>
-      <AppStateProvider>
-        <App />
-      </AppStateProvider>
-    </BrowserRouter>
+    <LazyMotion features={domMax}>
+      <BrowserRouter>
+        <AppStateProvider>
+          <App />
+        </AppStateProvider>
+      </BrowserRouter>
+    </LazyMotion>
   </StrictMode>,
 )

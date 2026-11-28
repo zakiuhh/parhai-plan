@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@doodle-icons/react": "^0.2.0",
+    "framer-motion": "^14.14.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.9.0"

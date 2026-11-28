@@ -141,7 +141,7 @@ npm run preview
 
 ## Live app
 
-**TODO:** Add the deployed app URL here when it is available.
+[Visit Parhai Plan](https://parhaiplan.vercel.app)
 
 ## Design credits
 

@@ -1,6 +1,8 @@
-# Parhai Plan
-
-**Paper aa raha hai, plan bana lo.**
+<div align="center">
+  <h1>Parhai Plan</h1>
+  <p><img src="public/assets/icon-192.png" alt="Parhai Plan logo" width="128" /></p>
+  <p><strong>Paper aa raha hai, plan bana lo.</strong></p>
+</div>
 
 Parhai Plan is a study planner for Pakistani university students, designed to
 turn a datesheet into a realistic day-by-day study plan around prayer times and

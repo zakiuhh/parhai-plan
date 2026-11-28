@@ -20,11 +20,9 @@ validated by student research yet.
 ## Student feedback
 
 > **TODO:** Replace this placeholder with real student feedback before
-> presenting research results.
-
-Add permissioned quotes, the honest number of students who gave feedback, when
-and how it was collected, and what changed in the product as a result. Do not
-invent quotes or counts.
+> presenting research results. Add permissioned quotes, the honest number of
+> students who gave feedback, when and how it was collected, and what changed in
+> the product as a result. Do not invent quotes or counts.
 
 ## Features
 
@@ -64,11 +62,15 @@ already fits the way you study.
 
 ## Demo steps for judges
 
-1. On the Home page, select **Demo data load karo** and confirm loading the sample data.
-2. Open **Plan** and review the generated schedule.
-3. Tick a study block as complete.
-4. Start the timer from a scheduled block.
-5. Open **Report** to review the recorded session and study summary.
+1. Start from a fresh browser profile if possible. On **Home**, select **Load demo data / Demo data load karo**. If confirmation appears, note that loading demo data replaces this browser's saved study data.
+2. Explore the **Home** dashboard to see the sample papers, next exam, and study progress.
+3. Open **Calendar**, select a date with an assessment, and browse the month and upcoming assessment list.
+4. Open **Plan** and review the generated schedule. Expand availability settings to see the study-hours goal and blocked-time summary.
+5. Tick a scheduled study block, then use its timer link to open **Timer** with that block selected.
+6. Start the focus timer and pause/resume it to try the controls. For a short presentation, choose a custom focus duration longer than five minutes.
+7. Let it run for at least five minutes, then choose **Finish and log** before the countdown ends. A linked study block is marked complete when its session is logged.
+8. Open **Report** to see the logged session and updated study summary.
+9. If time allows, switch the language or theme from the header, then revisit a page to see the preference applied.
 
 ## Tech stack
 

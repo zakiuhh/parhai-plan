@@ -33,6 +33,8 @@ export function createInitialTimer(overrides = {}) {
     startedAt: null,
     subjectId: overrides.subjectId ?? null,
     blockId: overrides.blockId ?? null,
+    customFocusId: typeof overrides.customFocusId === 'string' ? overrides.customFocusId : null,
+    breakActivityId: typeof overrides.breakActivityId === 'string' ? overrides.breakActivityId : 'chai',
     completedFocusCount: Math.max(0, Math.floor(Number(overrides.completedFocusCount) || 0)),
   }
   return timer
@@ -53,6 +55,8 @@ export function normalizeTimer(value) {
     startedAt: Number.isFinite(value.startedAt) ? value.startedAt : null,
     subjectId: typeof value.subjectId === 'string' ? value.subjectId : null,
     blockId: typeof value.blockId === 'string' ? value.blockId : null,
+    customFocusId: typeof value.customFocusId === 'string' ? value.customFocusId : null,
+    breakActivityId: typeof value.breakActivityId === 'string' ? value.breakActivityId : 'chai',
     completedFocusCount: Math.max(0, Math.floor(Number(value.completedFocusCount) || 0)),
   }
   if (Number.isFinite(value.endTs)) return { ...base, endTs: value.endTs }
@@ -115,6 +119,7 @@ export function useTimer({ onComplete } = {}) {
       phase: completedPhase,
       subjectId: timer.subjectId,
       blockId: timer.blockId,
+      customFocusId: timer.customFocusId,
       elapsedMinutes: completedPhase === 'focus'
         ? Math.max(0, Math.floor(timer.durationMs / MINUTE))
         : elapsedMinutes,
@@ -214,14 +219,42 @@ export function useTimer({ onComplete } = {}) {
     })
   }, [setTimer])
 
-  const setSession = useCallback(({ subjectId, blockId }) => {
+  const setPhase = useCallback((phase) => {
+    if (!phases.has(phase)) return
+    setTimer((currentValue) => {
+      const current = normalizeTimer(currentValue)
+      if (Number.isFinite(current.endTs) || current.startedAt !== null || current.phase === phase) return current
+      const durationMs = phaseLength(current, phase)
+      return {
+        ...current,
+        phase,
+        durationMs,
+        remainingMs: durationMs,
+        startedAt: null,
+        blockId: null,
+      }
+    })
+  }, [setTimer])
+
+  const setSession = useCallback((session = {}) => {
     setTimer((currentValue) => {
       const current = normalizeTimer(currentValue)
       if (Number.isFinite(current.endTs)) return current
+      const hasSubjectId = Object.prototype.hasOwnProperty.call(session, 'subjectId')
+      const hasCustomFocusId = Object.prototype.hasOwnProperty.call(session, 'customFocusId')
+      const subjectId = hasSubjectId ? session.subjectId ?? null : current.subjectId
+      const customFocusId = subjectId
+        ? null
+        : hasCustomFocusId ? session.customFocusId ?? null : current.customFocusId
+      const blockId = subjectId && customFocusId === null
+        ? (Object.prototype.hasOwnProperty.call(session, 'blockId') ? session.blockId ?? null : current.blockId)
+        : null
       return {
         ...current,
-        subjectId: subjectId ?? null,
-        blockId: blockId ?? null,
+        subjectId,
+        customFocusId,
+        blockId,
+        breakActivityId: typeof session.breakActivityId === 'string' ? session.breakActivityId : current.breakActivityId,
       }
     })
   }, [setTimer])
@@ -238,6 +271,7 @@ export function useTimer({ onComplete } = {}) {
       elapsedMinutes,
       subjectId: current.subjectId,
       blockId: current.blockId,
+      customFocusId: current.customFocusId,
     }
     setTimer({
       ...createInitialTimer(current),
@@ -262,6 +296,7 @@ export function useTimer({ onComplete } = {}) {
     pause,
     reset,
     setDurations,
+    setPhase,
     setSession,
     finish,
   }

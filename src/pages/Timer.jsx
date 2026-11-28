@@ -17,6 +17,18 @@ const presets = [
   { id: '50-10', focus: 50, pause: 10 },
 ]
 const ringCircumference = 2 * Math.PI * 86
+const builtInBreaks = ['chai', 'stretch', 'walk']
+
+function normalizeTimerActivities(value) {
+  const normalizeList = (items) => Array.isArray(items)
+    ? items.filter((item) => item && typeof item.id === 'string' && typeof item.name === 'string' && item.name.trim())
+      .map((item) => ({ id: item.id, name: item.name.trim() }))
+    : []
+  return {
+    focus: normalizeList(value?.focus),
+    breaks: normalizeList(value?.breaks),
+  }
+}
 
 function formatCountdown(milliseconds) {
   const totalSeconds = Math.max(0, Math.ceil(milliseconds / 1000))
@@ -33,6 +45,7 @@ function getPresetId(timer) {
 
 export function TimerPage({ language }) {
   const { subjects, blocks, setBlocks, logs, addLog, removeLog, prefs, setPrefs } = useAppState()
+  const activities = normalizeTimerActivities(prefs.timerActivities)
   const [searchParams] = useSearchParams()
   const blockQuery = searchParams.get('block')
   const linkedBlock = blocks.find((block) => block.id === blockQuery)
@@ -91,6 +104,10 @@ export function TimerPage({ language }) {
       source: 'timer',
       subjectId: session.subjectId ?? null,
       blockId: session.blockId ?? null,
+      customFocusId: session.customFocusId ?? null,
+      activityName: session.customFocusId
+        ? activities.focus.find((activity) => activity.id === session.customFocusId)?.name ?? session.activityName ?? null
+        : null,
       createdAt: Date.now(),
     })
   }
@@ -116,6 +133,8 @@ export function TimerPage({ language }) {
   const [selectedPreset, setSelectedPreset] = useState(() => getPresetId(timer.timer))
   const [customFocus, setCustomFocus] = useState(() => timer.timer.focusDurationMs / MINUTE)
   const [customPause, setCustomPause] = useState(() => timer.timer.shortBreakDurationMs / MINUTE)
+  const [newFocusActivity, setNewFocusActivity] = useState('')
+  const [newBreakActivity, setNewBreakActivity] = useState('')
   const originalTitle = useRef(document.title)
   const customValuesAreValid = Number.isInteger(Number(customFocus))
     && Number.isInteger(Number(customPause))
@@ -123,12 +142,20 @@ export function TimerPage({ language }) {
     && Number(customPause) >= 1 && Number(customPause) <= 30
   const isBreak = timer.phase === 'shortBreak' || timer.phase === 'longBreak'
   const timerCardActive = timer.isRunning || timer.isPaused || isBreak
-  const phaseLabel = t(`pages.timer.phases.${timer.phase}`, language)
   const displayTime = formatCountdown(timer.remainingMs)
   const selectedSubject = useMemo(
     () => subjects.find((subject) => subject.id === timer.timer.subjectId),
     [subjects, timer.timer.subjectId],
   )
+  const selectedFocusActivity = activities.focus.find((activity) => activity.id === timer.timer.customFocusId)
+  const selectedBreakActivity = activities.breaks.find((activity) => activity.id === timer.timer.breakActivityId)
+  const selectedBreakName = selectedBreakActivity?.name
+    ?? (builtInBreaks.includes(timer.timer.breakActivityId) ? t(`pages.timer.breakOptions.${timer.timer.breakActivityId}`, language) : t('pages.timer.breakOptions.chai', language))
+  const phaseLabel = isBreak ? selectedBreakName : t(`pages.timer.phases.${timer.phase}`, language)
+  const focusName = selectedSubject?.name ?? selectedFocusActivity?.name ?? t('pages.timer.noSubject', language)
+  const focusSelection = timer.timer.customFocusId
+    ? `activity:${timer.timer.customFocusId}`
+    : timer.timer.subjectId ? `subject:${timer.timer.subjectId}` : ''
   const savedBlock = blocks.find((block) => block.id === timer.timer.blockId)
 
   useEffect(() => {
@@ -165,8 +192,39 @@ export function TimerPage({ language }) {
     setSelectedPreset('custom')
   }
 
-  function updateSubject(subjectId) {
-    timer.setSession({ subjectId: subjectId || null, blockId: null })
+  function updateFocusSelection(value) {
+    if (value.startsWith('activity:')) {
+      timer.setSession({ subjectId: null, customFocusId: value.slice('activity:'.length), blockId: null })
+      return
+    }
+    if (value.startsWith('subject:')) {
+      timer.setSession({ subjectId: value.slice('subject:'.length), customFocusId: null, blockId: null })
+      return
+    }
+    timer.setSession({ subjectId: null, customFocusId: null, blockId: null })
+  }
+
+  function addActivity(kind, name) {
+    const trimmedName = name.trim()
+    if (!trimmedName) return
+    const id = createId(kind === 'focus' ? 'focus' : 'break')
+    setPrefs((current) => {
+      const currentActivities = normalizeTimerActivities(current.timerActivities)
+      return {
+        ...current,
+        timerActivities: {
+          ...currentActivities,
+          [kind]: [...currentActivities[kind], { id, name: trimmedName }],
+        },
+      }
+    })
+    if (kind === 'focus') {
+      timer.setSession({ subjectId: null, customFocusId: id, blockId: null })
+      setNewFocusActivity('')
+    } else {
+      timer.setSession({ breakActivityId: id })
+      setNewBreakActivity('')
+    }
   }
 
   function finishTimer() {
@@ -208,6 +266,7 @@ export function TimerPage({ language }) {
     .sort((left, right) => (right.createdAt ?? 0) - (left.createdAt ?? 0))
   const todayTotalMinutes = todaySessions.reduce((total, session) => total + Math.max(0, Number(session.minutes) || 0), 0)
   const canConfigure = timer.isIdle && timer.phase === 'focus'
+  const canEditActivities = timer.isIdle
   const elapsedMinutes = Math.floor((timer.durationMs - timer.remainingMs) / MINUTE)
   const canFinish = !timer.isIdle && timer.phase === 'focus' && elapsedMinutes >= 5
   const cycleProgress = timer.phase === 'longBreak' ? 4 : timer.timer.completedFocusCount % 4
@@ -250,11 +309,11 @@ export function TimerPage({ language }) {
                 <div className="timer-display__readout" role="timer" aria-live="off">
                   <span className="timer-display__phase">{phaseLabel}</span>
                   <strong>{displayTime}</strong>
-                  <small>{selectedSubject?.name ?? t('pages.timer.noSubject', language)}</small>
+                  <small>{isBreak ? selectedBreakName : focusName}</small>
                 </div>
               </div>
 
-              {isBreak ? <div className="timer-break-doodle" aria-hidden="true"><ChaiCupDoodle /></div> : null}
+              {isBreak && timer.timer.breakActivityId === 'chai' ? <div className="timer-break-doodle" aria-hidden="true"><ChaiCupDoodle /></div> : null}
 
               <div className="timer-cycle" role="group" aria-label={t('pages.timer.cycleProgress', language).replace('{count}', String(cycleProgress))}>
                 <div className="timer-cycle__steps" aria-hidden="true">
@@ -271,7 +330,7 @@ export function TimerPage({ language }) {
                     {t('pages.timer.pause', language)}
                   </Button>
                 ) : (
-                  <Button className="timer-controls__primary" disabled={selectedPreset === 'custom' && !customValuesAreValid} onClick={startTimer}>
+                  <Button className="timer-controls__primary" disabled={!isBreak && selectedPreset === 'custom' && !customValuesAreValid} onClick={startTimer}>
                     {timer.isPaused
                       ? t('pages.timer.resume', language)
                       : isBreak
@@ -364,32 +423,109 @@ export function TimerPage({ language }) {
                 </div>
               ) : null}
 
-              <div className="timer-picker-row">
-                <label className="timer-subject-picker">
-                  <span>{t('pages.timer.subjectLabel', language)}</span>
-                  <CustomSelect
-                    ariaLabel={t('pages.timer.subjectLabel', language)}
-                    value={timer.timer.subjectId ?? ''}
-                    disabled={!timer.isIdle}
-                    onChange={updateSubject}
-                    options={[
-                      { value: '', label: t('pages.timer.noSubject', language) },
-                      ...subjects.map((subject) => ({ value: subject.id, label: subject.name })),
-                    ]}
+              <fieldset className="timer-mode-switch" disabled={!timer.isIdle}>
+                <legend>{t('pages.timer.sessionType', language)}</legend>
+                <label className={!isBreak ? 'is-selected' : ''}>
+                  <input
+                    checked={!isBreak}
+                    name="timer-mode"
+                    onChange={() => timer.setPhase('focus')}
+                    type="radio"
+                    value="subject"
                   />
+                  <span>{t('pages.timer.subjectMode', language)}</span>
                 </label>
-                {savedBlock ? (
-                  <div className="timer-linked-block">
-                    <span>{t('pages.timer.linkedBlock', language)}</span>
-                    <strong>{selectedSubject?.name}</strong>
-                    <time dateTime={`${savedBlock.date}T${savedBlock.start}`}>
-                      {formatDate(savedBlock.date)} · {savedBlock.start}–{savedBlock.end}
-                    </time>
+                <label className={isBreak ? 'is-selected' : ''}>
+                  <input
+                    checked={isBreak}
+                    name="timer-mode"
+                    onChange={() => timer.setPhase('shortBreak')}
+                    type="radio"
+                    value="break"
+                  />
+                  <span>{t('pages.timer.breakMode', language)}</span>
+                </label>
+              </fieldset>
+
+              {!isBreak ? (
+                <div className="timer-picker-row">
+                  <label className="timer-subject-picker">
+                    <span>{t('pages.timer.focusOnLabel', language)}</span>
+                    <CustomSelect
+                      ariaLabel={t('pages.timer.focusOnLabel', language)}
+                      value={focusSelection}
+                      disabled={!canConfigure}
+                      onChange={updateFocusSelection}
+                      options={[
+                        { value: '', label: t('pages.timer.noSubject', language) },
+                        ...subjects.map((subject) => ({ value: `subject:${subject.id}`, label: `${t('pages.timer.subjectOption', language)} · ${subject.name}` })),
+                        ...activities.focus.map((activity) => ({ value: `activity:${activity.id}`, label: `${t('pages.timer.customFocusOption', language)} · ${activity.name}` })),
+                      ]}
+                    />
+                  </label>
+                  {savedBlock ? (
+                    <div className="timer-linked-block">
+                      <span>{t('pages.timer.linkedBlock', language)}</span>
+                      <strong>{selectedSubject?.name}</strong>
+                      <time dateTime={`${savedBlock.date}T${savedBlock.start}`}>
+                        {formatDate(savedBlock.date)} · {savedBlock.start}–{savedBlock.end}
+                      </time>
+                    </div>
+                  ) : blockQuery && linkedBlock && prefilledBlock.current !== linkedBlock.id ? (
+                    <p className="timer-linked-block__hint">{t('pages.timer.loadingBlock', language)}</p>
+                  ) : null}
+                  <div className="timer-activity-editors">
+                    <form className="timer-activity-form" onSubmit={(event) => { event.preventDefault(); addActivity('focus', newFocusActivity) }}>
+                      <label>
+                        <span>{t('pages.timer.addFocusActivity', language)}</span>
+                        <input
+                          maxLength="60"
+                          value={newFocusActivity}
+                          disabled={!canEditActivities}
+                          onChange={(event) => setNewFocusActivity(event.target.value)}
+                          placeholder={t('pages.timer.focusActivityPlaceholder', language)}
+                        />
+                      </label>
+                      <Button type="submit" variant="outline" disabled={!canEditActivities || !newFocusActivity.trim()}>
+                        {t('pages.timer.saveActivity', language)}
+                      </Button>
+                    </form>
                   </div>
-                ) : blockQuery && linkedBlock && prefilledBlock.current !== linkedBlock.id ? (
-                  <p className="timer-linked-block__hint">{t('pages.timer.loadingBlock', language)}</p>
-                ) : null}
-              </div>
+                </div>
+              ) : (
+                <div className="timer-picker-row">
+                  <label className="timer-subject-picker">
+                    <span>{t('pages.timer.breakActivityLabel', language)}</span>
+                    <CustomSelect
+                      ariaLabel={t('pages.timer.breakActivityLabel', language)}
+                      value={timer.timer.breakActivityId}
+                      disabled={!timer.isIdle}
+                      onChange={(breakActivityId) => timer.setSession({ breakActivityId })}
+                      options={[
+                        ...builtInBreaks.map((id) => ({ value: id, label: t(`pages.timer.breakOptions.${id}`, language) })),
+                        ...activities.breaks.map((activity) => ({ value: activity.id, label: activity.name })),
+                      ]}
+                    />
+                  </label>
+                  <div className="timer-activity-editors">
+                    <form className="timer-activity-form" onSubmit={(event) => { event.preventDefault(); addActivity('breaks', newBreakActivity) }}>
+                      <label>
+                        <span>{t('pages.timer.addBreakActivity', language)}</span>
+                        <input
+                          maxLength="60"
+                          value={newBreakActivity}
+                          disabled={!canEditActivities}
+                          onChange={(event) => setNewBreakActivity(event.target.value)}
+                          placeholder={t('pages.timer.breakActivityPlaceholder', language)}
+                        />
+                      </label>
+                      <Button type="submit" variant="outline" disabled={!canEditActivities || !newBreakActivity.trim()}>
+                        {t('pages.timer.saveActivity', language)}
+                      </Button>
+                    </form>
+                  </div>
+                </div>
+              )}
             </aside>
           </div>
         </Card>
@@ -413,7 +549,7 @@ export function TimerPage({ language }) {
                 return (
                   <li className="timer-session" key={session.id}>
                     <div>
-                      <strong>{subject?.name ?? t('pages.timer.noSubject', language)}</strong>
+                      <strong>{session.activityName ?? subject?.name ?? t('pages.timer.noSubject', language)}</strong>
                       <span>{t(session.source === 'timer' ? 'pages.timer.timerLog' : 'pages.timer.planLog', language)}</span>
                     </div>
                     <span className="timer-session__duration">{session.minutes} {t('pages.timer.minutesShort', language)}</span>

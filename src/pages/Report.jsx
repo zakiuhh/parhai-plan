@@ -1,4 +1,4 @@
-import { AlarmClockDoodle } from '../components/Doodles'
+import { Clock } from '@doodle-icons/react'
 import { t } from '../i18n'
 import { PageIntro } from './PageIntro'
 
@@ -8,7 +8,7 @@ export function ReportPage({ language }) {
       eyebrow={t('pages.report.eyebrow', language)}
       title={t('pages.report.title', language)}
       description={t('pages.report.description', language)}
-      doodle={AlarmClockDoodle}
+      doodle={Clock}
       numeral="IV"
     />
   )

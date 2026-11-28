@@ -1,4 +1,5 @@
 import { Link, NavLink } from 'react-router-dom'
+import { MoonIcon, SunIcon } from './Icons'
 
 const navItems = ['home', 'plan', 'timer', 'report', 'about']
 const paths = { home: '/', plan: '/plan', timer: '/timer', report: '/report', about: '/about' }
@@ -34,7 +35,7 @@ export function Header({ language, onLanguageToggle, theme, onThemeToggle, label
           aria-label={labels.themeMode}
           title={labels.themeMode}
         >
-          <span aria-hidden="true">{theme === 'dark' ? '☾' : '☼'}</span>
+          {theme === 'dark' ? <MoonIcon /> : <SunIcon />}
           <span>{labels.themeMode}</span>
         </button>
       </div>

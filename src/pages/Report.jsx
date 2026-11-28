@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react'
+import { AnimatePresence, m as motion, useReducedMotion } from 'framer-motion'
 import { Link } from 'react-router-dom'
 import { Clock } from '@doodle-icons/react'
 
 import { Card } from '../components/Card'
-import { StatPill } from '../components/StatPill'
+
 import { t } from '../i18n'
 import { addDays, daysBetween, formatDate, parseLocalDate, todayLocal } from '../utils/dates'
 import { getStudyStreak, sumStudyMinutes } from '../utils/report'
@@ -124,11 +125,16 @@ function buildTrendBuckets(logs, range, startDate, today, locale) {
 }
 
 function subjectKeyFor(log, subjectById) {
-  return subjectById.has(log.subjectId) ? log.subjectId : unassignedSubjectId
+  if (subjectById.has(log.subjectId)) return log.subjectId
+  if (typeof log.activityName === 'string' && log.activityName.trim()) {
+    return `__activity__${log.customFocusId ?? log.activityName}`
+  }
+  return unassignedSubjectId
 }
 
 export function ReportPage({ language }) {
   const { subjects, logs } = useAppState()
+  const reduceMotion = useReducedMotion()
   const today = todayLocal()
   const locale = getLocale(language)
   const [range, setRange] = useState('30')
@@ -138,11 +144,7 @@ export function ReportPage({ language }) {
   const validLogs = useMemo(() => normalizeLogs(logs, today), [logs, today])
   const rangeStart = getStartDate(validLogs, range, today)
   const rangeLogs = validLogs.filter((log) => log.date >= rangeStart && log.date <= today)
-  const matchesSubject = (log) => {
-    if (!selectedSubjectId) return true
-    if (selectedSubjectId === unassignedSubjectId) return !subjectById.has(log.subjectId)
-    return log.subjectId === selectedSubjectId
-  }
+  const matchesSubject = (log) => !selectedSubjectId || subjectKeyFor(log, subjectById) === selectedSubjectId
   const filteredLogs = rangeLogs.filter(matchesSubject)
   const allFilteredLogs = validLogs.filter(matchesSubject)
   const todayMinutes = sumStudyMinutes(filteredLogs, today)
@@ -157,11 +159,15 @@ export function ReportPage({ language }) {
   const selectedSubject = selectedSubjectId === unassignedSubjectId
     ? t('pages.report.unassigned', language)
     : subjectById.get(selectedSubjectId)?.name
+      ?? validLogs.find((log) => subjectKeyFor(log, subjectById) === selectedSubjectId)?.activityName
 
   const subjectTotals = new Map()
   rangeLogs.forEach((log) => {
     const id = subjectKeyFor(log, subjectById)
-    const current = subjectTotals.get(id) ?? { id, name: id === unassignedSubjectId ? t('pages.report.unassigned', language) : subjectById.get(id)?.name, minutes: 0, sessions: 0 }
+    const name = id === unassignedSubjectId
+      ? t('pages.report.unassigned', language)
+      : subjectById.get(id)?.name ?? log.activityName
+    const current = subjectTotals.get(id) ?? { id, name, minutes: 0, sessions: 0 }
     current.minutes += log.minutes
     current.sessions += 1
     subjectTotals.set(id, current)
@@ -223,52 +229,81 @@ export function ReportPage({ language }) {
       />
 
       <section className="report-page" aria-label={t('pages.report.title', language)}>
-        <div className="report-toolbar">
+        <motion.div
+          className="report-toolbar"
+          initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.34, ease: [0.22, 0.7, 0.25, 1] }}
+        >
           <div>
             <p className="eyebrow">{t('pages.report.rangeLabel', language)}</p>
             <div className="report-range-switch" role="group" aria-label={t('pages.report.rangeLabel', language)}>
               {rangeOptions.map((option) => (
-                <button
+                <motion.button
                   aria-pressed={range === option}
                   className={range === option ? 'is-active' : ''}
                   key={option}
                   onClick={() => changeRange(option)}
                   type="button"
+                  whileHover={reduceMotion ? undefined : { y: -2 }}
+                  whileTap={reduceMotion ? undefined : { scale: 0.96 }}
+                  transition={{ type: 'spring', stiffness: 420, damping: 28 }}
                 >
                   {t(`pages.report.ranges.${option}`, language)}
-                </button>
+                </motion.button>
               ))}
             </div>
           </div>
-          {selectedSubject ? (
-            <button className="report-clear-filter" type="button" onClick={() => toggleSubject(selectedSubjectId)}>
-              {t('pages.report.clearSubjectFilter', language)} · {selectedSubject}
-            </button>
-          ) : null}
-        </div>
+          <AnimatePresence initial={false}>
+            {selectedSubject ? (
+              <motion.button
+                className="report-clear-filter"
+                type="button"
+                onClick={() => toggleSubject(selectedSubjectId)}
+                initial={reduceMotion ? false : { opacity: 0, x: 8 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={reduceMotion ? undefined : { opacity: 0, x: 8 }}
+                whileHover={reduceMotion ? undefined : { y: -2 }}
+                transition={{ duration: 0.2 }}
+              >
+                {t('pages.report.clearSubjectFilter', language)} · {selectedSubject}
+              </motion.button>
+            ) : null}
+          </AnimatePresence>
+        </motion.div>
 
-        <div className="report-stats">
-          <StatPill className="report-stat report-stat--mint">
-            <strong className="report-stat__value">{formatHours(periodMinutes)}<small>{t('pages.report.hourUnit', language)}</small></strong>
-            <span>{t('pages.report.focusTime', language)}</span>
-          </StatPill>
-          <StatPill className="report-stat report-stat--peach">
-            <strong className="report-stat__value">{formatHours(todayMinutes)}<small>{t('pages.report.hourUnit', language)}</small></strong>
-            <span>{t('pages.report.todayHours', language)}</span>
-          </StatPill>
-          <StatPill className="report-stat report-stat--butter">
-            <strong className="report-stat__value">{sessionCount}</strong>
-            <span>{t('pages.report.sessionCount', language)}</span>
-          </StatPill>
-          <StatPill className="report-stat report-stat--sky">
-            <strong className="report-stat__value">{activeDays}</strong>
-            <span>{t('pages.report.activeDays', language)}</span>
-          </StatPill>
-          <StatPill className="report-stat report-stat--mint report-stat--streak">
-            <strong className="report-stat__value">{streak}</strong>
-            <span>{t('pages.report.streak', language)}</span>
-          </StatPill>
-        </div>
+        <section className="report-overview" aria-label={t('pages.report.focusTime', language)}>
+          <motion.div
+            className="report-overview__lead"
+            initial={reduceMotion ? false : { opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, ease: [0.22, 0.7, 0.25, 1] }}
+          >
+            <p className="eyebrow">{selectedRangeLabel}</p>
+            <span className="report-overview__label">{t('pages.report.focusTime', language)}</span>
+            <strong>{formatHours(periodMinutes)}<small>{t('pages.report.hourUnit', language)}</small></strong>
+            {selectedSubject ? <span className="report-overview__filter">{selectedSubject}</span> : null}
+          </motion.div>
+          <div className="report-overview__metrics">
+            {[
+              { key: 'today', value: formatHours(todayMinutes), unit: t('pages.report.hourUnit', language), label: t('pages.report.todayHours', language), tone: 'peach' },
+              { key: 'sessions', value: sessionCount, unit: '', label: t('pages.report.sessionCount', language), tone: 'butter' },
+              { key: 'days', value: activeDays, unit: '', label: t('pages.report.activeDays', language), tone: 'sky' },
+              { key: 'streak', value: streak, unit: '', label: t('pages.report.streak', language), tone: 'mint' },
+            ].map((metric, index) => (
+              <motion.article
+                className={`report-overview__metric report-overview__metric--${metric.tone}`}
+                key={metric.key}
+                initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.32, delay: reduceMotion ? 0 : 0.06 + index * 0.06 }}
+              >
+                <span>{metric.label}</span>
+                <strong>{metric.value}{metric.unit ? <small>{metric.unit}</small> : null}</strong>
+              </motion.article>
+            ))}
+          </div>
+        </section>
 
         {validLogs.length === 0 ? (
           <Card className="report-empty">
@@ -287,31 +322,61 @@ export function ReportPage({ language }) {
                 {selectedSubject ? <span className="report-filter-chip">{selectedSubject}</span> : null}
               </div>
               <div className="report-patterns__grid">
-                <article className="report-pattern report-pattern--mint">
+                <motion.article
+                  className="report-pattern report-pattern--mint"
+                  initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+                  whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.3 }}
+                  transition={{ duration: 0.32 }}
+                >
                   <small>{t('pages.report.leadingSubject', language)}</small>
                   <strong>{leadingSubject?.name ?? t('pages.report.noPatternData', language)}</strong>
                   <span>{leadingSubject ? t('pages.report.subjectShare', language).replace('{percent}', String(leadingShare)) : t('pages.report.noPatternData', language)}</span>
-                </article>
-                <article className="report-pattern report-pattern--peach">
+                </motion.article>
+                <motion.article
+                  className="report-pattern report-pattern--peach"
+                  initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+                  whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.3 }}
+                  transition={{ duration: 0.32, delay: 0.04 }}
+                >
                   <small>{t('pages.report.strongestWeekday', language)}</small>
                   <strong>{bestWeekday.weekday === null || bestWeekday.minutes === 0 ? t('pages.report.noPatternData', language) : t(`pages.report.weekdays.${bestWeekday.weekday}`, language)}</strong>
                   <span>{bestWeekday.minutes ? `${formatHours(bestWeekday.minutes)} ${t('pages.report.hourUnit', language)}` : t('pages.report.noPatternData', language)}</span>
-                </article>
-                <article className="report-pattern report-pattern--butter">
+                </motion.article>
+                <motion.article
+                  className="report-pattern report-pattern--butter"
+                  initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+                  whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.3 }}
+                  transition={{ duration: 0.32, delay: 0.08 }}
+                >
                   <small>{t('pages.report.bestDay', language)}</small>
                   <strong>{bestDay ? formatDate(bestDay.date, locale) : t('pages.report.noPatternData', language)}</strong>
                   <span>{bestDay ? `${formatHours(bestDay.minutes)} ${t('pages.report.hourUnit', language)}` : t('pages.report.noPatternData', language)}</span>
-                </article>
-                <article className="report-pattern report-pattern--sky">
+                </motion.article>
+                <motion.article
+                  className="report-pattern report-pattern--sky"
+                  initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+                  whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.3 }}
+                  transition={{ duration: 0.32, delay: 0.12 }}
+                >
                   <small>{t('pages.report.averageSession', language)}</small>
                   <strong>{averageSessionMinutes} {t('pages.timer.minutesShort', language)}</strong>
                   <span>{t('pages.report.averageSessionDetail', language).replace('{count}', String(sessionCount))}</span>
-                </article>
-                <article className="report-pattern report-pattern--sky">
+                </motion.article>
+                <motion.article
+                  className="report-pattern report-pattern--sky"
+                  initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+                  whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.3 }}
+                  transition={{ duration: 0.32, delay: 0.16 }}
+                >
                   <small>{t('pages.report.daysUntilLastPaper', language)}</small>
                   <strong>{daysUntilLastPaper ?? '—'}</strong>
                   <span>{lastExamDate ? formatDate(lastExamDate, locale) : t('pages.report.noExamDate', language)}</span>
-                </article>
+                </motion.article>
               </div>
             </section>
 
@@ -330,14 +395,14 @@ export function ReportPage({ language }) {
                 {trendBuckets.length ? (
                   <div className="report-trend-scroll">
                     <div className={`report-trend report-trend--${range}`} style={{ minWidth: `${Math.max(100, trendBuckets.length * (range === 'all' ? 38 : range === '30' ? 24 : 34))}px` }}>
-                      {trendBuckets.map((bucket) => {
+                      {trendBuckets.map((bucket, index) => {
                         const height = bucket.minutes > 0 ? Math.max(4, (bucket.minutes / largestBucketMinutes) * 100) : 0
                         const label = t('pages.report.trendBarLabel', language)
                           .replace('{label}', bucket.title)
                           .replace('{hours}', formatHours(bucket.minutes))
                           .replace('{count}', String(bucket.logs.length))
                         return (
-                          <button
+                          <motion.button
                             aria-label={label}
                             aria-pressed={selectedBucket?.key === bucket.key}
                             className={`report-trend__bar${selectedBucket?.key === bucket.key ? ' is-selected' : ''}${bucket.minutes ? '' : ' is-empty'}`}
@@ -345,13 +410,22 @@ export function ReportPage({ language }) {
                             onClick={() => setSelectedBucketKey(bucket.key)}
                             title={label}
                             type="button"
+                            initial={reduceMotion ? false : { opacity: 0, y: 10 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            whileHover={reduceMotion ? undefined : { y: -3 }}
+                            whileTap={reduceMotion ? undefined : { scale: 0.96 }}
+                            transition={{ duration: 0.24, delay: reduceMotion ? 0 : Math.min(0.012 * index, 0.24) }}
                           >
                             <span className="report-trend__value">{bucket.minutes ? formatHours(bucket.minutes) : ''}</span>
                             <span className="report-trend__track" aria-hidden="true">
-                              <i style={{ height: `${height}%` }} />
+                              <motion.i
+                                initial={reduceMotion ? false : { height: 0 }}
+                                animate={{ height: `${height}%` }}
+                                transition={{ duration: 0.55, ease: [0.22, 0.7, 0.25, 1] }}
+                              />
                             </span>
                             <span className="report-trend__label">{bucket.label}</span>
-                          </button>
+                          </motion.button>
                         )
                       })}
                     </div>
@@ -371,12 +445,17 @@ export function ReportPage({ language }) {
                 <p className="report-chart-description">{t('pages.report.subjectHoursDescription', language)}</p>
                 <div className="report-subject-chart">
                   {subjectStats.length ? subjectStats.map((subject, index) => (
-                    <button
+                    <motion.button
                       aria-pressed={selectedSubjectId === subject.id}
                       className={`report-subject-row${selectedSubjectId === subject.id ? ' is-selected' : ''}`}
                       key={subject.id}
                       onClick={() => toggleSubject(subject.id)}
                       type="button"
+                      initial={reduceMotion ? false : { opacity: 0, x: -10 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      whileHover={reduceMotion ? undefined : { y: -2 }}
+                      whileTap={reduceMotion ? undefined : { scale: 0.99 }}
+                      transition={{ duration: 0.25, delay: reduceMotion ? 0 : Math.min(index * 0.045, 0.24) }}
                     >
                       <span className="report-subject-row__head">
                         <strong>{subject.name}</strong>
@@ -386,7 +465,7 @@ export function ReportPage({ language }) {
                         <i className={`report-subject-row__fill report-subject-row__fill--${subjectColors[index % subjectColors.length]}`} style={{ width: `${(subject.minutes / largestSubjectMinutes) * 100}%` }} />
                       </span>
                       <span className="report-subject-row__hours">{formatHours(subject.minutes)} {t('pages.report.hourUnit', language)}</span>
-                    </button>
+                    </motion.button>
                   )) : (
                     <p className="report-chart-empty">{t('pages.report.noRangeData', language)}</p>
                   )}
@@ -420,7 +499,7 @@ export function ReportPage({ language }) {
                       return (
                         <li className="report-session" key={sessionKey}>
                           <span className="report-session__date">{formatDate(session.date, locale)}</span>
-                          <span className="report-session__subject">{subject?.name ?? t('pages.report.unassigned', language)}</span>
+                          <span className="report-session__subject">{subject?.name ?? session.activityName ?? t('pages.report.unassigned', language)}</span>
                           <span className="report-session__source">{t(session.source === 'timer' ? 'pages.report.timerSource' : 'pages.report.planSource', language)}</span>
                           <strong>{session.minutes} {t('pages.timer.minutesShort', language)}</strong>
                         </li>

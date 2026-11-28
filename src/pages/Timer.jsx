@@ -293,7 +293,7 @@ export function TimerPage({ language }) {
                   {formatDate(savedBlock.date)} · {savedBlock.start}–{savedBlock.end}
                 </time>
               </div>
-            ) : blockQuery && linkedBlock ? (
+            ) : blockQuery && linkedBlock && prefilledBlock.current !== linkedBlock.id ? (
               <p className="timer-linked-block__hint">{t('pages.timer.loadingBlock', language)}</p>
             ) : null}
           </div>

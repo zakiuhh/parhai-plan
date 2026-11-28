@@ -1,121 +1,61 @@
 import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
+import { BooksDoodle, ChaiCupDoodle, PencilDoodle } from './components/Doodles'
+import { Card } from './components/Card'
+import { CircledNumeral } from './components/CircledNumeral'
+import { Layout } from './components/Layout'
+import { ScallopDivider } from './components/ScallopDivider'
+import { StatPill } from './components/StatPill'
+import { useTheme } from './hooks/useTheme'
 
+const labels = {
+  brand: 'Parhai Plan',
+  tagline: 'Paper aa raha hai, plan bana lo.',
+  primaryNavigation: 'Main navigation',
+  nav: { home: 'Home', plan: 'Plan', timer: 'Timer', report: 'Report', about: 'About' },
+  switchLanguage: 'Switch language',
+  themeMode: 'Raat ka mode',
+  footerNote: 'Made for the study days ahead.',
+}
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [language, setLanguage] = useState('en')
+  const { theme, toggleTheme } = useTheme()
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
+    <Layout
+      language={language}
+      onLanguageToggle={() => setLanguage((current) => current === 'en' ? 'roman-urdu' : 'en')}
+      theme={theme}
+      onThemeToggle={toggleTheme}
+      headerLabels={labels}
+      footerLabels={labels}
+      chaiLabel="Chai Break"
+    >
+      <section className="home-hero">
+        <div className="home-hero__copy">
+          <p className="eyebrow"><CircledNumeral>I</CircledNumeral> A calmer way to exam day</p>
+          <h1>Your datesheet,<br /><em>made doable.</em></h1>
+          <p className="home-hero__lead">Turn your datesheet into a realistic day-by-day study plan in 30 seconds — built around your prayers and your hardest papers.</p>
+          <a className="button button--dark" href="/plan">Make my plan <span aria-hidden="true">↗</span></a>
+          <div className="home-hero__stats">
+            <StatPill icon="✦">One day at a time</StatPill>
+            <StatPill icon="☕">Breaks belong in the plan</StatPill>
+          </div>
         </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
+        <div className="home-hero__art" aria-hidden="true">
+          <Card className="home-note" eyebrow="A little room to breathe">
+            <BooksDoodle />
+            <p>Big papers. Smaller steps.</p>
+          </Card>
+          <PencilDoodle className="home-pencil" />
+          <ChaiCupDoodle className="home-chai" />
         </div>
       </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+      <ScallopDivider />
+      <section className="home-note-line" aria-label="A gentle reminder">
+        <p>Start where you are. The plan can meet you there.</p>
+      </section>
+    </Layout>
   )
 }
 

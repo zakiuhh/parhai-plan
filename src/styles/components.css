@@ -594,7 +594,7 @@
   .planner-day__heading { align-items: flex-start; }
 }
 
-.timer-page { max-width: 900px; margin: clamp(36px, 7vw, 72px) auto 0; }
+.timer-page { display: grid; gap: 24px; max-width: 900px; margin: clamp(36px, 7vw, 72px) auto 0; }
 .timer-card .card__content { display: grid; justify-items: center; gap: 24px; }
 .timer-presets { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 .timer-presets .button { min-height: 42px; padding: 8px 16px; font-size: 0.9rem; }
@@ -624,6 +624,15 @@
 .timer-break-doodle .doodle { width: 78px; }
 .timer-controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 .timer-controls .button { min-width: 124px; }
+.timer-sessions { display: grid; gap: 12px; }
+.timer-sessions h2 { margin: 0; font-size: clamp(1.7rem, 4vw, 2.5rem); }
+.timer-sessions__list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.timer-session { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 16px; border: 1px solid color-mix(in srgb, var(--line) 25%, transparent); border-radius: 14px; background: var(--surface); }
+.timer-session > div { display: grid; gap: 2px; }
+.timer-session > div span,
+.timer-sessions__empty { color: var(--ink-soft); font-size: 0.84rem; }
+.timer-session > span { flex: 0 0 auto; font-family: var(--font-label); font-size: 0.82rem; }
+.timer-sessions__empty { margin: 0; }
 
 @media (max-width: 640px) {
   .timer-picker-row { grid-template-columns: 1fr; }

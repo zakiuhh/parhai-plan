@@ -7,7 +7,8 @@ import { PageIntro } from './PageIntro'
 import { useAppState } from '../AppStateContext'
 import { useTimer } from '../hooks/useTimer'
 import { t } from '../i18n'
-import { formatDate } from '../utils/dates'
+import { formatDate, todayLocal } from '../utils/dates'
+import { createId } from '../utils/ids'
 
 const MINUTE = 60_000
 const presets = [
@@ -30,13 +31,14 @@ function getPresetId(timer) {
 }
 
 export function TimerPage({ language }) {
-  const { subjects, blocks, prefs, setPrefs } = useAppState()
+  const { subjects, blocks, setBlocks, logs, addLog, removeLog, prefs, setPrefs } = useAppState()
   const [searchParams] = useSearchParams()
   const blockQuery = searchParams.get('block')
   const linkedBlock = blocks.find((block) => block.id === blockQuery)
   const notificationRequested = useRef(Boolean(prefs.notificationPrompted))
   const audioContext = useRef(null)
   const toastTimeout = useRef(null)
+  const prefilledBlock = useRef(null)
   const [toast, setToast] = useState(null)
 
   function showToast(message) {
@@ -66,7 +68,34 @@ export function TimerPage({ language }) {
     }
   }
 
+  function recordFocusSession(session) {
+    if (session.phase !== 'focus' || session.elapsedMinutes < 5) return
+
+    if (session.blockId) {
+      setBlocks((current) => current.map((block) => (
+        block.id === session.blockId && !block.done ? { ...block, done: true } : block
+      )))
+
+      const linkedLogs = logs.filter((log) => log.blockId === session.blockId)
+      const existingTimerLogs = linkedLogs.filter((log) => log.source === 'timer')
+      linkedLogs.filter((log) => log.source !== 'timer').forEach((log) => removeLog(log.id))
+      existingTimerLogs.slice(1).forEach((log) => removeLog(log.id))
+      if (existingTimerLogs.length > 0) return
+    }
+
+    addLog({
+      id: createId('log'),
+      date: todayLocal(),
+      minutes: session.elapsedMinutes,
+      source: 'timer',
+      subjectId: session.subjectId ?? null,
+      blockId: session.blockId ?? null,
+      createdAt: Date.now(),
+    })
+  }
+
   function handleTimerComplete(event) {
+    if (event.phase === 'focus') recordFocusSession(event)
     playBeep()
     const isFocus = event.phase === 'focus'
     const title = t(isFocus ? 'pages.timer.focusCompleteTitle' : 'pages.timer.breakCompleteTitle', language)
@@ -101,10 +130,10 @@ export function TimerPage({ language }) {
   const savedBlock = blocks.find((block) => block.id === timer.timer.blockId)
 
   useEffect(() => {
-    if (linkedBlock && !timer.isRunning && timer.timer.blockId !== linkedBlock.id) {
-      timer.setSession({ subjectId: linkedBlock.subjectId, blockId: linkedBlock.id })
-    }
-  }, [linkedBlock, timer.isRunning, timer.setSession, timer.timer.blockId])
+    if (!linkedBlock || prefilledBlock.current === linkedBlock.id) return
+    prefilledBlock.current = linkedBlock.id
+    if (!timer.isRunning) timer.setSession({ subjectId: linkedBlock.subjectId, blockId: linkedBlock.id })
+  }, [linkedBlock, timer.isRunning, timer.setSession])
 
   useEffect(() => () => {
     document.title = originalTitle.current
@@ -138,6 +167,11 @@ export function TimerPage({ language }) {
     timer.setSession({ subjectId: subjectId || null, blockId: null })
   }
 
+  function finishTimer() {
+    const session = timer.finish()
+    recordFocusSession(session)
+  }
+
   function startTimer() {
     if (!notificationRequested.current) {
       notificationRequested.current = true
@@ -165,6 +199,11 @@ export function TimerPage({ language }) {
     resumeAudio?.catch?.(() => {})
     timer.start()
   }
+
+  const today = todayLocal()
+  const todaySessions = [...logs]
+    .filter((log) => log.date === today)
+    .sort((left, right) => (right.createdAt ?? 0) - (left.createdAt ?? 0))
 
   return (
     <>
@@ -291,9 +330,33 @@ export function TimerPage({ language }) {
                   : t('pages.timer.start', language)}
               </Button>
             )}
+            {timer.phase === 'focus' && !timer.isIdle ? (
+              <Button variant="accent" onClick={finishTimer}>{t('pages.timer.finish', language)}</Button>
+            ) : null}
             <Button variant="outline" onClick={timer.reset}>{t('pages.timer.reset', language)}</Button>
           </div>
         </Card>
+        <section className="timer-sessions" aria-labelledby="timer-sessions-title">
+          <h2 id="timer-sessions-title">{t('pages.timer.todaySessions', language)}</h2>
+          {todaySessions.length > 0 ? (
+            <ul className="timer-sessions__list">
+              {todaySessions.map((session) => {
+                const subject = subjects.find((item) => item.id === session.subjectId)
+                return (
+                  <li className="timer-session" key={session.id}>
+                    <div>
+                      <strong>{subject?.name ?? t('pages.timer.noSubject', language)}</strong>
+                      <span>{t(session.source === 'timer' ? 'pages.timer.timerLog' : 'pages.timer.planLog', language)}</span>
+                    </div>
+                    <span>{session.minutes} {t('pages.timer.minutesShort', language)}</span>
+                  </li>
+                )
+              })}
+            </ul>
+          ) : (
+            <p className="timer-sessions__empty">{t('pages.timer.noTodaySessions', language)}</p>
+          )}
+        </section>
       </section>
       {toast ? (
         <div className="timer-toast" role="status" aria-live="polite">

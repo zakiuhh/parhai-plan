@@ -187,7 +187,13 @@
       "start": "Shuru karein",
       "pause": "Rokein",
       "resume": "Dobara shuru karein",
-      "reset": "Reset"
+      "reset": "Reset",
+      "focusCompleteTitle": "Parhai ka session mukammal",
+      "focusCompleteMessage": "Ab araam ka haq banta hai.",
+      "breakCompleteTitle": "Break khatam",
+      "breakCompleteMessage": "Agla focus session shuru kar sakte hain.",
+      "notificationsUnavailable": "Notifications dastiyab nahi. Timer phir bhi chal sakta hai.",
+      "dismissToast": "Timer ka paigham band karein"
     },
     "report": {
       "eyebrow": "Narmi se peechay dekhein",

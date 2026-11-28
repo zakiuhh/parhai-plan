@@ -187,7 +187,13 @@
       "start": "Start",
       "pause": "Pause",
       "resume": "Resume",
-      "reset": "Reset"
+      "reset": "Reset",
+      "focusCompleteTitle": "Focus session complete",
+      "focusCompleteMessage": "Take a well-earned break.",
+      "breakCompleteTitle": "Break is over",
+      "breakCompleteMessage": "You can start your next focus session.",
+      "notificationsUnavailable": "Notifications are unavailable. The timer can still run.",
+      "dismissToast": "Dismiss timer notice"
     },
     "report": {
       "eyebrow": "Look back kindly",

@@ -30,11 +30,59 @@ function getPresetId(timer) {
 }
 
 export function TimerPage({ language }) {
-  const { subjects, blocks } = useAppState()
+  const { subjects, blocks, prefs, setPrefs } = useAppState()
   const [searchParams] = useSearchParams()
   const blockQuery = searchParams.get('block')
   const linkedBlock = blocks.find((block) => block.id === blockQuery)
-  const timer = useTimer()
+  const notificationRequested = useRef(Boolean(prefs.notificationPrompted))
+  const audioContext = useRef(null)
+  const toastTimeout = useRef(null)
+  const [toast, setToast] = useState(null)
+
+  function showToast(message) {
+    setToast(message)
+    window.clearTimeout(toastTimeout.current)
+    toastTimeout.current = window.setTimeout(() => setToast(null), 6000)
+  }
+
+  function playBeep() {
+    const context = audioContext.current
+    if (!context || context.state !== 'running') return
+    try {
+      const oscillator = context.createOscillator()
+      const gain = context.createGain()
+      const startsAt = context.currentTime
+      oscillator.type = 'sine'
+      oscillator.frequency.setValueAtTime(740, startsAt)
+      gain.gain.setValueAtTime(0.0001, startsAt)
+      gain.gain.exponentialRampToValueAtTime(0.16, startsAt + 0.025)
+      gain.gain.exponentialRampToValueAtTime(0.0001, startsAt + 0.28)
+      oscillator.connect(gain)
+      gain.connect(context.destination)
+      oscillator.start(startsAt)
+      oscillator.stop(startsAt + 0.3)
+    } catch {
+      // A toast remains available if browser audio is unavailable.
+    }
+  }
+
+  function handleTimerComplete(event) {
+    playBeep()
+    const isFocus = event.phase === 'focus'
+    const title = t(isFocus ? 'pages.timer.focusCompleteTitle' : 'pages.timer.breakCompleteTitle', language)
+    const message = t(isFocus ? 'pages.timer.focusCompleteMessage' : 'pages.timer.breakCompleteMessage', language)
+    try {
+      if ('Notification' in window && Notification.permission === 'granted') {
+        new Notification(title, { body: message, tag: 'parhai-plan-timer' })
+        return
+      }
+    } catch {
+      // Fall back to an in-page notice when OS notifications cannot be shown.
+    }
+    showToast(`${title} ${message}`)
+  }
+
+  const timer = useTimer({ onComplete: handleTimerComplete })
   const [selectedPreset, setSelectedPreset] = useState(() => getPresetId(timer.timer))
   const [customFocus, setCustomFocus] = useState(() => timer.timer.focusDurationMs / MINUTE)
   const [customPause, setCustomPause] = useState(() => timer.timer.shortBreakDurationMs / MINUTE)
@@ -60,6 +108,8 @@ export function TimerPage({ language }) {
 
   useEffect(() => () => {
     document.title = originalTitle.current
+    window.clearTimeout(toastTimeout.current)
+    audioContext.current?.close?.()
   }, [])
 
   useEffect(() => {
@@ -86,6 +136,34 @@ export function TimerPage({ language }) {
 
   function updateSubject(subjectId) {
     timer.setSession({ subjectId: subjectId || null, blockId: null })
+  }
+
+  function startTimer() {
+    if (!notificationRequested.current) {
+      notificationRequested.current = true
+      setPrefs((current) => ({ ...current, notificationPrompted: true }))
+      if ('Notification' in window && Notification.permission === 'default') {
+        try {
+          Notification.requestPermission().catch(() => {})
+        } catch {
+          showToast(t('pages.timer.notificationsUnavailable', language))
+        }
+      }
+    }
+
+    if (!audioContext.current) {
+      const AudioContextClass = window.AudioContext ?? window.webkitAudioContext
+      if (AudioContextClass) {
+        try {
+          audioContext.current = new AudioContextClass()
+        } catch {
+          audioContext.current = null
+        }
+      }
+    }
+    const resumeAudio = audioContext.current?.resume?.()
+    resumeAudio?.catch?.(() => {})
+    timer.start()
   }
 
   return (
@@ -207,7 +285,7 @@ export function TimerPage({ language }) {
             {timer.isRunning ? (
               <Button variant="outline" onClick={timer.pause}>{t('pages.timer.pause', language)}</Button>
             ) : (
-              <Button onClick={timer.start}>
+              <Button onClick={startTimer}>
                 {timer.isPaused
                   ? t('pages.timer.resume', language)
                   : t('pages.timer.start', language)}
@@ -217,6 +295,12 @@ export function TimerPage({ language }) {
           </div>
         </Card>
       </section>
+      {toast ? (
+        <div className="timer-toast" role="status" aria-live="polite">
+          <p>{toast}</p>
+          <button type="button" aria-label={t('pages.timer.dismissToast', language)} onClick={() => setToast(null)}>×</button>
+        </div>
+      ) : null}
     </>
   )
 }

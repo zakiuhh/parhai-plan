@@ -732,10 +732,12 @@
 .planner-warning { padding: 18px 20px; border: 1.5px solid var(--accent-ink); border-radius: 18px; background: color-mix(in srgb, var(--pastel-peach) 60%, var(--surface)); }
 .planner-warning strong { display: block; margin-bottom: 5px; }
 .planner-warning p { margin: 0; color: var(--ink-soft); }
-.planner-empty { display: grid; justify-items: start; gap: 10px; max-width: 760px; margin: 38px auto 0; }
+.planner-empty { display: grid; justify-items: start; max-width: 760px; margin: 38px auto 0; }
+.planner-empty .card__content { display: grid; justify-items: start; gap: 24px; }
 .planner-empty h2,
 .planner-empty h3 { margin: 0; }
 .planner-empty p { margin: 0; color: var(--ink-soft); }
+.planner-empty .card__content > .button { justify-self: start; }
 .planner-empty--compact { max-width: 100%; margin: 0; }
 
 @media (max-width: 640px) {

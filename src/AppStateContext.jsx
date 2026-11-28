@@ -8,6 +8,7 @@ const initialState = {
   settings: {},
   blocks: [],
   logs: [],
+  timer: null,
   prefs: { language: 'en' },
 }
 
@@ -22,6 +23,7 @@ function normalizeState(value) {
     settings: isRecord(saved.settings) ? saved.settings : {},
     blocks: Array.isArray(saved.blocks) ? saved.blocks : [],
     logs: Array.isArray(saved.logs) ? saved.logs : [],
+    timer: isRecord(saved.timer) ? saved.timer : null,
     prefs: {
       ...initialState.prefs,
       ...(isRecord(saved.prefs) ? saved.prefs : {}),
@@ -91,7 +93,16 @@ export function AppStateProvider({ children }) {
         settings: isRecord(nextData?.settings) ? nextData.settings : {},
         blocks: Array.isArray(nextData?.blocks) ? nextData.blocks : [],
         logs: Array.isArray(nextData?.logs) ? nextData.logs : [],
+        timer: null,
       }
+    })
+  }, [setStoredState])
+
+  const setTimer = useCallback((nextTimer) => {
+    setStoredState((current) => {
+      const normalized = normalizeState(current)
+      const timer = typeof nextTimer === 'function' ? nextTimer(normalized.timer) : nextTimer
+      return { ...normalized, timer: isRecord(timer) ? timer : null }
     })
   }, [setStoredState])
 
@@ -127,6 +138,7 @@ export function AppStateProvider({ children }) {
     setSettings,
     setBlocks,
     replaceStudyData,
+    setTimer,
     addLog,
     removeLog,
     setPrefs,
@@ -138,6 +150,7 @@ export function AppStateProvider({ children }) {
     setSettings,
     setBlocks,
     replaceStudyData,
+    setTimer,
     addLog,
     removeLog,
     setPrefs,

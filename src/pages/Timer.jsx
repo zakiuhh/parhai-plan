@@ -1,15 +1,222 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { ChaiCupDoodle } from '../components/Doodles'
-import { t } from '../i18n'
+import { Button } from '../components/Button'
+import { Card } from '../components/Card'
 import { PageIntro } from './PageIntro'
+import { useAppState } from '../AppStateContext'
+import { useTimer } from '../hooks/useTimer'
+import { t } from '../i18n'
+import { formatDate } from '../utils/dates'
+
+const MINUTE = 60_000
+const presets = [
+  { id: '25-5', focus: 25, pause: 5 },
+  { id: '50-10', focus: 50, pause: 10 },
+]
+const ringCircumference = 2 * Math.PI * 86
+
+function formatCountdown(milliseconds) {
+  const totalSeconds = Math.max(0, Math.ceil(milliseconds / 1000))
+  const minutes = Math.floor(totalSeconds / 60)
+  const seconds = totalSeconds % 60
+  return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`
+}
+
+function getPresetId(timer) {
+  const focus = timer.focusDurationMs / MINUTE
+  const pause = timer.shortBreakDurationMs / MINUTE
+  return presets.find((preset) => preset.focus === focus && preset.pause === pause)?.id ?? 'custom'
+}
 
 export function TimerPage({ language }) {
+  const { subjects, blocks } = useAppState()
+  const [searchParams] = useSearchParams()
+  const blockQuery = searchParams.get('block')
+  const linkedBlock = blocks.find((block) => block.id === blockQuery)
+  const timer = useTimer()
+  const [selectedPreset, setSelectedPreset] = useState(() => getPresetId(timer.timer))
+  const [customFocus, setCustomFocus] = useState(() => timer.timer.focusDurationMs / MINUTE)
+  const [customPause, setCustomPause] = useState(() => timer.timer.shortBreakDurationMs / MINUTE)
+  const originalTitle = useRef(document.title)
+  const customValuesAreValid = Number.isInteger(Number(customFocus))
+    && Number.isInteger(Number(customPause))
+    && Number(customFocus) >= 5 && Number(customFocus) <= 120
+    && Number(customPause) >= 1 && Number(customPause) <= 30
+  const isBreak = timer.phase === 'shortBreak' || timer.phase === 'longBreak'
+  const phaseLabel = t(`pages.timer.phases.${timer.phase}`, language)
+  const displayTime = formatCountdown(timer.remainingMs)
+  const selectedSubject = useMemo(
+    () => subjects.find((subject) => subject.id === timer.timer.subjectId),
+    [subjects, timer.timer.subjectId],
+  )
+  const savedBlock = blocks.find((block) => block.id === timer.timer.blockId)
+
+  useEffect(() => {
+    if (linkedBlock && !timer.isRunning && timer.timer.blockId !== linkedBlock.id) {
+      timer.setSession({ subjectId: linkedBlock.subjectId, blockId: linkedBlock.id })
+    }
+  }, [linkedBlock, timer.isRunning, timer.setSession, timer.timer.blockId])
+
+  useEffect(() => () => {
+    document.title = originalTitle.current
+  }, [])
+
+  useEffect(() => {
+    document.title = timer.isRunning
+      ? `${displayTime} ${phaseLabel} | Parhai Plan`
+      : `${phaseLabel} | Parhai Plan`
+  }, [displayTime, phaseLabel, timer.isRunning])
+
+  function applyPreset(id) {
+    setSelectedPreset(id)
+    const preset = presets.find((item) => item.id === id)
+    if (preset) {
+      setCustomFocus(preset.focus)
+      setCustomPause(preset.pause)
+      timer.setDurations(preset.focus, preset.pause)
+    }
+  }
+
+  function applyCustom() {
+    if (!customValuesAreValid) return
+    timer.setDurations(Number(customFocus), Number(customPause))
+    setSelectedPreset('custom')
+  }
+
+  function updateSubject(subjectId) {
+    timer.setSession({ subjectId: subjectId || null, blockId: null })
+  }
+
   return (
-    <PageIntro
-      eyebrow={t('pages.timer.eyebrow', language)}
-      title={t('pages.timer.title', language)}
-      description={t('pages.timer.description', language)}
-      doodle={ChaiCupDoodle}
-      numeral="III"
-    />
+    <>
+      <PageIntro
+        eyebrow={t('pages.timer.eyebrow', language)}
+        title={t('pages.timer.title', language)}
+        description={t('pages.timer.description', language)}
+        numeral="III"
+      />
+      <section className="timer-page" aria-label={t('pages.timer.title', language)}>
+        <Card className="timer-card">
+          <div className="timer-presets" aria-label={t('pages.timer.presetsLabel', language)}>
+            {presets.map((preset) => (
+              <Button
+                key={preset.id}
+                variant={selectedPreset === preset.id ? 'accent' : 'outline'}
+                disabled={!timer.isIdle}
+                onClick={() => applyPreset(preset.id)}
+              >
+                {preset.focus}/{preset.pause} {t('pages.timer.minutesShort', language)}
+              </Button>
+            ))}
+            <Button
+              variant={selectedPreset === 'custom' ? 'accent' : 'outline'}
+              disabled={!timer.isIdle}
+              onClick={() => setSelectedPreset('custom')}
+            >
+              {t('pages.timer.custom', language)}
+            </Button>
+          </div>
+
+          {selectedPreset === 'custom' ? (
+            <div className="timer-custom">
+              <label>
+                <span>{t('pages.timer.focusMinutes', language)}</span>
+                <input
+                  type="number"
+                  min="5"
+                  max="120"
+                  step="1"
+                  value={customFocus}
+                  aria-invalid={!customValuesAreValid}
+                  disabled={!timer.isIdle}
+                  onChange={(event) => setCustomFocus(event.target.value)}
+                  onBlur={applyCustom}
+                />
+              </label>
+              <label>
+                <span>{t('pages.timer.breakMinutes', language)}</span>
+                <input
+                  type="number"
+                  min="1"
+                  max="30"
+                  step="1"
+                  value={customPause}
+                  aria-invalid={!customValuesAreValid}
+                  disabled={!timer.isIdle}
+                  onChange={(event) => setCustomPause(event.target.value)}
+                  onBlur={applyCustom}
+                />
+              </label>
+              <p className={customValuesAreValid ? '' : 'form-error'}>
+                {t(customValuesAreValid ? 'pages.timer.customHint' : 'pages.timer.customError', language)}
+              </p>
+            </div>
+          ) : null}
+
+          <div className="timer-picker-row">
+            <label className="timer-subject-picker">
+              <span>{t('pages.timer.subjectLabel', language)}</span>
+              <select
+                value={timer.timer.subjectId ?? ''}
+                disabled={timer.isRunning}
+                onChange={(event) => updateSubject(event.target.value)}
+              >
+                <option value="">{t('pages.timer.noSubject', language)}</option>
+                {subjects.map((subject) => (
+                  <option value={subject.id} key={subject.id}>{subject.name}</option>
+                ))}
+              </select>
+            </label>
+            {savedBlock ? (
+              <div className="timer-linked-block">
+                <span>{t('pages.timer.linkedBlock', language)}</span>
+                <strong>{selectedSubject?.name}</strong>
+                <time dateTime={`${savedBlock.date}T${savedBlock.start}`}>
+                  {formatDate(savedBlock.date)} · {savedBlock.start}–{savedBlock.end}
+                </time>
+              </div>
+            ) : blockQuery && linkedBlock ? (
+              <p className="timer-linked-block__hint">{t('pages.timer.loadingBlock', language)}</p>
+            ) : null}
+          </div>
+
+          <div className={`timer-display${isBreak ? ' timer-display--break' : ''}`}>
+            <svg className="timer-ring" viewBox="0 0 200 200" role="img" aria-label={t('pages.timer.countdownLabel', language)}>
+              <circle className="timer-ring__track" cx="100" cy="100" r="86" />
+              <circle
+                className="timer-ring__progress"
+                cx="100"
+                cy="100"
+                r="86"
+                strokeDasharray={ringCircumference}
+                strokeDashoffset={ringCircumference * (1 - timer.progress)}
+              />
+            </svg>
+            <div className="timer-display__readout" role="timer" aria-live="off">
+              <span className="timer-display__phase">{phaseLabel}</span>
+              <strong>{displayTime}</strong>
+            </div>
+          </div>
+
+          {isBreak ? (
+            <div className="timer-break-doodle" aria-hidden="true"><ChaiCupDoodle /></div>
+          ) : null}
+
+          <div className="timer-controls">
+            {timer.isRunning ? (
+              <Button variant="outline" onClick={timer.pause}>{t('pages.timer.pause', language)}</Button>
+            ) : (
+              <Button onClick={timer.start}>
+                {timer.isPaused
+                  ? t('pages.timer.resume', language)
+                  : t('pages.timer.start', language)}
+              </Button>
+            )}
+            <Button variant="outline" onClick={timer.reset}>{t('pages.timer.reset', language)}</Button>
+          </div>
+        </Card>
+      </section>
+    </>
   )
 }

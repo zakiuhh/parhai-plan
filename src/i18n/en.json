@@ -168,9 +168,26 @@
       }
     },
     "timer": {
-      "eyebrow": "A small pause",
-      "title": "Chai Break",
-      "description": "The focus timer will be added in a later phase. For now, take a proper breath."
+      "eyebrow": "Take a mindful pause",
+      "title": "Focus timer",
+      "description": "Choose a study rhythm, pick a subject, and focus on one session at a time.",
+      "phases": { "focus": "Parhai", "shortBreak": "Chai break", "longBreak": "Biryani break" },
+      "presetsLabel": "Timer presets",
+      "minutesShort": "min",
+      "custom": "Custom",
+      "focusMinutes": "Focus minutes",
+      "breakMinutes": "Short break minutes",
+      "customHint": "Focus: 5–120 minutes. Break: 1–30 minutes.",
+      "customError": "Choose whole minutes within the ranges shown.",
+      "subjectLabel": "Study subject",
+      "noSubject": "No subject selected",
+      "linkedBlock": "Linked plan block",
+      "loadingBlock": "Linking your plan block…",
+      "countdownLabel": "Focus timer countdown",
+      "start": "Start",
+      "pause": "Pause",
+      "resume": "Resume",
+      "reset": "Reset"
     },
     "report": {
       "eyebrow": "Look back kindly",

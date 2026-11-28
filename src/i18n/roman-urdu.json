@@ -168,9 +168,26 @@
       }
     },
     "timer": {
-      "eyebrow": "Chhota sa waqfa",
-      "title": "Chai Break",
-      "description": "Focus timer baad ke phase mein shamil hoga. Filhaal, araam se saans lein."
+      "eyebrow": "Soch samajh kar waqfa lein",
+      "title": "Focus timer",
+      "description": "Parhai ka rhythm chunein, subject select karein aur aik session par tawajjoh dein.",
+      "phases": { "focus": "Parhai", "shortBreak": "Chai break", "longBreak": "Biryani break" },
+      "presetsLabel": "Timer ke presets",
+      "minutesShort": "min",
+      "custom": "Apna waqt",
+      "focusMinutes": "Parhai ke minute",
+      "breakMinutes": "Chhotay break ke minute",
+      "customHint": "Parhai: 5–120 minute. Break: 1–30 minute.",
+      "customError": "Di hui hudood ke andar poore minute chunein.",
+      "subjectLabel": "Parhai ka subject",
+      "noSubject": "Koi subject select nahi",
+      "linkedBlock": "Plan ka linked block",
+      "loadingBlock": "Plan block link ho raha hai…",
+      "countdownLabel": "Focus timer ki ginti",
+      "start": "Shuru karein",
+      "pause": "Rokein",
+      "resume": "Dobara shuru karein",
+      "reset": "Reset"
     },
     "report": {
       "eyebrow": "Narmi se peechay dekhein",

@@ -197,7 +197,8 @@ export function useTimer({ onComplete } = {}) {
   const setDurations = useCallback((focusMinutes, breakMinutes) => {
     const focusDurationMs = Number(focusMinutes) * MINUTE
     const shortBreakDurationMs = Number(breakMinutes) * MINUTE
-    if (focusDurationMs < 5 * MINUTE || focusDurationMs > 120 * MINUTE
+    if (!Number.isInteger(Number(focusMinutes)) || !Number.isInteger(Number(breakMinutes))
+      || focusDurationMs < 5 * MINUTE || focusDurationMs > 120 * MINUTE
       || shortBreakDurationMs < MINUTE || shortBreakDurationMs > 30 * MINUTE) return
     setTimer((currentValue) => {
       const current = normalizeTimer(currentValue)

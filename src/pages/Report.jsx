@@ -374,7 +374,7 @@ export function ReportPage({ language }) {
                   transition={{ duration: 0.32, delay: 0.16 }}
                 >
                   <small>{t('pages.report.daysUntilLastPaper', language)}</small>
-                  <strong>{daysUntilLastPaper ?? '—'}</strong>
+                  <strong>{daysUntilLastPaper ?? '-'}</strong>
                   <span>{lastExamDate ? formatDate(lastExamDate, locale) : t('pages.report.noExamDate', language)}</span>
                 </motion.article>
               </div>
@@ -493,18 +493,29 @@ export function ReportPage({ language }) {
               {visibleBucketSessions.length ? (
                 <>
                   <ul className="report-session-list">
-                    {visibleBucketSessions.map((session, index) => {
+                    <AnimatePresence initial={false}>
+                      {visibleBucketSessions.map((session, index) => {
                       const subject = subjectById.get(session.subjectId)
                       const sessionKey = session.id ?? `${session.date}-${session.subjectId ?? 'unassigned'}-${index}`
                       return (
-                        <li className="report-session" key={sessionKey}>
+                        <motion.li
+                          className="report-session"
+                          key={sessionKey}
+                          layout={!reduceMotion}
+                          initial={reduceMotion ? false : { opacity: 0, x: 12 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          exit={reduceMotion ? undefined : { opacity: 0, x: -8 }}
+                          whileHover={reduceMotion ? undefined : { x: 2 }}
+                          transition={{ duration: 0.2, delay: reduceMotion ? 0 : index * 0.035 }}
+                        >
                           <span className="report-session__date">{formatDate(session.date, locale)}</span>
                           <span className="report-session__subject">{subject?.name ?? session.activityName ?? t('pages.report.unassigned', language)}</span>
                           <span className="report-session__source">{t(session.source === 'timer' ? 'pages.report.timerSource' : 'pages.report.planSource', language)}</span>
                           <strong>{session.minutes} {t('pages.timer.minutesShort', language)}</strong>
-                        </li>
+                        </motion.li>
                       )
                     })}
+                    </AnimatePresence>
                   </ul>
                   {selectedBucketSessions.length > visibleBucketSessions.length ? (
                     <p className="report-session-list__note">{t('pages.report.showingSessions', language)

@@ -433,6 +433,24 @@
 .subject-overview__actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .subject-overview__actions .button { min-height: 44px; padding: 9px 16px; }
 .subject-overview__actions .button:last-child { color: var(--accent-ink); border-color: var(--accent-ink); }
+.subject-overview__summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; margin: -8px 0 0; padding: 14px 18px; border: 1px solid color-mix(in srgb, var(--line) 28%, transparent); border-radius: 16px; background: var(--pastel-butter); }
+.subject-overview__summary strong { font-family: var(--font-heading); font-size: 1.15rem; }
+.subject-overview__list { align-items: stretch; }
+.subject-overview__card { min-width: 0; }
+.subject-overview__card--passed { opacity: 0.68; }
+.subject-overview__title { min-width: 0; }
+.subject-overview__name { min-width: 0; flex: 1; }
+.subject-overview__name h2 { overflow-wrap: anywhere; }
+.subject-overview__urgency { flex: 0 0 auto; }
+.subject-overview__meta { display: grid; gap: 4px; }
+.subject-overview__days { margin: 0; color: var(--accent-ink); font-weight: 700; }
+.subject-progress { display: grid; gap: 8px; }
+.subject-progress__label { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; color: var(--ink-soft); font-size: 0.82rem; }
+.subject-progress__track { height: 12px; overflow: hidden; border: 1px solid color-mix(in srgb, var(--line) 50%, transparent); border-radius: 999px; background: var(--bg); }
+.subject-progress__track span { display: block; height: 100%; border-radius: inherit; background: var(--mint); transition: width 250ms ease; }
+.subject-overview__passed { display: grid; gap: 16px; padding-top: 8px; }
+.subject-overview__passed > h2 { margin: 0; font-size: clamp(1.7rem, 4vw, 2.4rem); }
+.subject-overview__plan-link { justify-self: start; }
 
 @media (max-width: 1024px) {
   .site-header { flex-wrap: wrap; justify-content: space-between; gap: 10px 16px; }
@@ -462,6 +480,9 @@
   .subject-form__grid { grid-template-columns: 1fr; }
   .subject-overview__heading { align-items: flex-start; flex-direction: column; }
   .subject-overview__heading > .button { width: 100%; }
+  .subject-overview__urgency { padding-inline: 9px; font-size: 0.72rem; }
+  .subject-overview__summary { align-items: flex-start; flex-direction: column; gap: 3px; }
+  .subject-overview__plan-link { width: 100%; }
   .page-intro__card .card__content { align-items: flex-start; }
   .page-intro__doodle { width: 60px; }
   .page-intro__copy h1 { font-size: clamp(2.4rem, 12vw, 3.5rem); }

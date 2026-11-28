@@ -40,8 +40,32 @@
     "reminderLabel": "Aik narm si yaad-dihani",
     "subjectsTitle": "Aap ke papers",
     "addAnother": "Aik aur paper add karein",
+    "nextPaper": "Agla paper:",
+    "daysLeft": "{count} din baqi",
+    "daysLeftToday": "Aaj paper hai",
+    "urgent": "Qareeb hai",
+    "soon": "Jald",
+    "upcoming": "Aane wala",
+    "passed": "Ho gaya",
+    "passedHeading": "Ho gaye",
+    "studyProgress": "Parhai log hui",
+    "minutesShort": "min",
+    "studyProgressFor": "{name} ki parhai ka progress",
+    "openPlan": "Rozana ka plan dekhein",
     "edit": "Tabdeel karein",
     "delete": "Hata dein"
+  },
+  "demo": {
+    "confirmTitle": "Demo data load karein?",
+    "confirmMessage": "Is se aap ke mojooda subjects, plan settings, blocks aur study logs sample data se replace ho jayenge. Zabaan aur theme waise hi rahenge.",
+    "confirmAction": "Demo data se replace karein",
+    "sampleTime": "misaali waqt",
+    "subjectNames": {
+      "programming": "Programming Fundamentals",
+      "calculus": "Calculus",
+      "islamiat": "Islamiat",
+      "dataStructures": "Data Structures"
+    }
   },
   "subject": {
     "formEyebrow": "Aik waqt mein aik paper",

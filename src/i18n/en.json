@@ -40,8 +40,32 @@
     "reminderLabel": "A gentle reminder",
     "subjectsTitle": "Your papers",
     "addAnother": "Add another paper",
+    "nextPaper": "Next paper:",
+    "daysLeft": "{count} days left",
+    "daysLeftToday": "Paper today",
+    "urgent": "Coming up",
+    "soon": "Soon",
+    "upcoming": "On the horizon",
+    "passed": "Passed",
+    "passedHeading": "Ho gaye",
+    "studyProgress": "Study logged",
+    "minutesShort": "min",
+    "studyProgressFor": "Study progress for {name}",
+    "openPlan": "See my day-by-day plan",
     "edit": "Edit",
     "delete": "Delete"
+  },
+  "demo": {
+    "confirmTitle": "Load demo data?",
+    "confirmMessage": "This replaces your current subjects, plan settings, blocks and study logs with sample data. Your language and theme will stay the same.",
+    "confirmAction": "Replace with demo data",
+    "sampleTime": "sample time",
+    "subjectNames": {
+      "programming": "Programming Fundamentals",
+      "calculus": "Calculus",
+      "islamiat": "Islamiat",
+      "dataStructures": "Data Structures"
+    }
   },
   "subject": {
     "formEyebrow": "One paper at a time",

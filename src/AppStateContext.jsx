@@ -82,6 +82,19 @@ export function AppStateProvider({ children }) {
     })
   }, [setStoredState])
 
+  const replaceStudyData = useCallback((nextData) => {
+    setStoredState((current) => {
+      const normalized = normalizeState(current)
+      return {
+        ...normalized,
+        subjects: Array.isArray(nextData?.subjects) ? nextData.subjects : [],
+        settings: isRecord(nextData?.settings) ? nextData.settings : {},
+        blocks: Array.isArray(nextData?.blocks) ? nextData.blocks : [],
+        logs: Array.isArray(nextData?.logs) ? nextData.logs : [],
+      }
+    })
+  }, [setStoredState])
+
   const addLog = useCallback((entry) => {
     setStoredState((current) => {
       const normalized = normalizeState(current)
@@ -113,6 +126,7 @@ export function AppStateProvider({ children }) {
     deleteSubject,
     setSettings,
     setBlocks,
+    replaceStudyData,
     addLog,
     removeLog,
     setPrefs,
@@ -123,6 +137,7 @@ export function AppStateProvider({ children }) {
     deleteSubject,
     setSettings,
     setBlocks,
+    replaceStudyData,
     addLog,
     removeLog,
     setPrefs,

@@ -7,6 +7,7 @@ import { SubjectFormDialog } from './components/SubjectFormDialog'
 import { useTheme } from './hooks/useTheme'
 import { t } from './i18n'
 import { createId } from './utils/ids'
+import { createDemoData } from './data/demo'
 import { AboutPage } from './pages/About'
 import { HomePage } from './pages/Home'
 import { NotFoundPage } from './pages/NotFound'
@@ -24,10 +25,15 @@ function App() {
     addSubject,
     updateSubject,
     deleteSubject,
+    logs,
+    settings,
+    blocks,
+    replaceStudyData,
   } = useAppState()
   const [subjectDialogOpen, setSubjectDialogOpen] = useState(false)
   const [editingSubject, setEditingSubject] = useState(null)
   const [subjectToDelete, setSubjectToDelete] = useState(null)
+  const [demoConfirmationOpen, setDemoConfirmationOpen] = useState(false)
   const language = supportedLanguages.has(prefs.language) ? prefs.language : 'en'
   const updateTheme = useCallback((theme) => setPrefs({ theme }), [setPrefs])
   const { theme, toggleTheme } = useTheme({ theme: prefs.theme, onThemeChange: updateTheme })
@@ -95,6 +101,20 @@ function App() {
     setSubjectToDelete(null)
   }, [deleteSubject, subjectToDelete])
 
+  const loadDemoData = useCallback(() => {
+    replaceStudyData(createDemoData(language))
+    setDemoConfirmationOpen(false)
+  }, [language, replaceStudyData])
+
+  const requestLoadDemo = useCallback(() => {
+    const hasExistingData = subjects.length > 0
+      || blocks.length > 0
+      || logs.length > 0
+      || Object.keys(settings).length > 0
+    if (hasExistingData) setDemoConfirmationOpen(true)
+    else loadDemoData()
+  }, [blocks.length, loadDemoData, logs.length, settings, subjects.length])
+
   return (
     <>
       <Layout
@@ -113,6 +133,8 @@ function App() {
               <HomePage
                 language={language}
                 subjects={subjects}
+                logs={logs}
+                onLoadDemo={requestLoadDemo}
                 onAddSubject={openAddSubject}
                 onEditSubject={openEditSubject}
                 onDeleteSubject={setSubjectToDelete}
@@ -132,6 +154,15 @@ function App() {
         language={language}
         onSave={saveSubject}
         onClose={closeSubjectDialog}
+      />
+      <ConfirmDialog
+        open={demoConfirmationOpen}
+        title={t('demo.confirmTitle', language)}
+        message={t('demo.confirmMessage', language)}
+        confirmLabel={t('demo.confirmAction', language)}
+        cancelLabel={t('dialog.cancel', language)}
+        onConfirm={loadDemoData}
+        onCancel={() => setDemoConfirmationOpen(false)}
       />
       <ConfirmDialog
         open={Boolean(subjectToDelete)}

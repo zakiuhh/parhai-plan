@@ -3,7 +3,7 @@ import { FloatingChaiButton } from './FloatingChaiButton'
 import { GrainOverlay } from './GrainOverlay'
 import { Header } from './Header'
 
-export function Layout({ children, language, onLanguageToggle, theme, onThemeToggle, headerLabels, footerLabels, chaiLabel }) {
+export function Layout({ children, language, onLanguageToggle, theme, onThemeToggle, headerLabels, footerLabels, chaiLabel, account }) {
   return (
     <>
       <GrainOverlay />
@@ -15,6 +15,7 @@ export function Layout({ children, language, onLanguageToggle, theme, onThemeTog
           onThemeToggle={onThemeToggle}
           labels={headerLabels}
         />
+        {account}
         <main className="page-content">{children}</main>
         <Footer labels={footerLabels} />
       </div>

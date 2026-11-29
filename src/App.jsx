@@ -1,9 +1,18 @@
 import { useCallback, useEffect, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { useAppState } from './AppStateContext'
+import { useAuth } from './auth/AuthContext'
+import {
+  AccountBar,
+  AuthLoadingScreen,
+  AuthScreen,
+  ImportLegacyDataScreen,
+  StateLoadErrorScreen,
+} from './auth/AuthScreen'
 import { ConfirmDialog } from './components/ConfirmDialog'
 import { Layout } from './components/Layout'
+import { PublicSiteLayout } from './components/PublicSiteLayout'
 import { SubjectFormDialog } from './components/SubjectFormDialog'
 import { useTheme } from './hooks/useTheme'
 import { t } from './i18n'
@@ -16,6 +25,7 @@ import { NotFoundPage } from './pages/NotFound'
 import { PlanPage } from './pages/Plan'
 import { ReportPage } from './pages/Report'
 import { TimerPage } from './pages/Timer'
+import { LandingPage } from './pages/Landing'
 
 const supportedLanguages = new Set(['en', 'roman-urdu'])
 
@@ -46,6 +56,8 @@ function runMorphTransition(origin, update) {
 }
 
 function App() {
+  const auth = useAuth()
+  const location = useLocation()
   const {
     prefs,
     setPrefs,
@@ -57,6 +69,14 @@ function App() {
     settings,
     blocks,
     replaceStudyData,
+    loadStatus,
+    ownerId,
+    migrationData,
+    loadError,
+    syncStatus,
+    completeMigration,
+    retryLoad,
+    retrySync,
   } = useAppState()
   const [subjectDialogOpen, setSubjectDialogOpen] = useState(false)
   const [subjectDialogDate, setSubjectDialogDate] = useState('')
@@ -64,7 +84,8 @@ function App() {
   const [editingSubject, setEditingSubject] = useState(null)
   const [subjectToDelete, setSubjectToDelete] = useState(null)
   const [demoConfirmationOpen, setDemoConfirmationOpen] = useState(false)
-  const language = supportedLanguages.has(prefs.language) ? prefs.language : 'en'
+  const preferredLanguage = migrationData?.prefs?.language ?? prefs.language
+  const language = supportedLanguages.has(preferredLanguage) ? preferredLanguage : 'en'
   const updateTheme = useCallback((theme) => setPrefs({ theme }), [setPrefs])
   const { theme, toggleTheme } = useTheme({ theme: prefs.theme, onThemeChange: updateTheme })
 
@@ -93,6 +114,10 @@ function App() {
       timer: t('nav.timer', language),
       report: t('nav.report', language),
       about: t('nav.about', language),
+      features: t('landing.featuresLink', language),
+      steps: t('landing.stepsLink', language),
+      faq: t('pages.about.jumpFaq', language),
+      signIn: t('landing.signIn', language),
     },
     switchLanguage: t('header.switchLanguage', language),
     languageTarget: t(language === 'en' ? 'language.romanUrdu' : 'language.english', language),
@@ -157,6 +182,64 @@ function App() {
     else loadDemoData()
   }, [blocks.length, loadDemoData, logs.length, settings, subjects.length])
 
+  if (auth.loading) return <AuthLoadingScreen language={language} />
+  if (!auth.user || (auth.passwordRecovery && location.pathname === '/login')) {
+    const publicLayoutProps = {
+      language,
+      onLanguageToggle: toggleLanguage,
+      theme,
+      onThemeToggle: handleThemeToggle,
+      headerLabels,
+      footerLabels,
+    }
+
+    return (
+      <Routes>
+        <Route
+          path="/"
+          element={(
+            <PublicSiteLayout {...publicLayoutProps} landing>
+              <LandingPage language={language} />
+            </PublicSiteLayout>
+          )}
+        />
+        <Route
+          path="/about"
+          element={(
+            <PublicSiteLayout {...publicLayoutProps}>
+              <main className="page-content">
+                <AboutPage language={language} />
+              </main>
+            </PublicSiteLayout>
+          )}
+        />
+        <Route path="/login" element={<AuthScreen language={language} auth={auth} />} />
+        <Route path="*" element={<Navigate to="/login" replace />} />
+      </Routes>
+    )
+  }
+  if (location.pathname === '/login' && !auth.passwordRecovery) return <Navigate to="/dashboard" replace />
+  if (loadStatus === 'error') {
+    return (
+      <StateLoadErrorScreen
+        language={language}
+        error={loadError}
+        onRetry={retryLoad}
+        onSignOut={auth.signOut}
+      />
+    )
+  }
+  if (ownerId !== auth.user.id || loadStatus === 'loading') return <AuthLoadingScreen language={language} />
+  if (loadStatus === 'migration') {
+    return (
+      <ImportLegacyDataScreen
+        language={language}
+        onImport={() => completeMigration(true)}
+        onStartFresh={() => completeMigration(false)}
+      />
+    )
+  }
+
   return (
     <>
       <Layout
@@ -167,10 +250,33 @@ function App() {
         headerLabels={headerLabels}
         footerLabels={footerLabels}
         chaiLabel={t('chai.break', language)}
+        account={(
+          <AccountBar
+            email={auth.user.email}
+            language={language}
+            syncStatus={syncStatus}
+            onSignOut={auth.signOut}
+            onRetrySync={retrySync}
+          />
+        )}
       >
         <Routes>
           <Route
             path="/"
+            element={(
+              <HomePage
+                language={language}
+                subjects={subjects}
+                logs={logs}
+                onLoadDemo={requestLoadDemo}
+                onAddSubject={openAddSubject}
+                onEditSubject={openEditSubject}
+                onDeleteSubject={setSubjectToDelete}
+              />
+            )}
+          />
+          <Route
+            path="/dashboard"
             element={(
               <HomePage
                 language={language}

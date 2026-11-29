@@ -18,9 +18,9 @@
   --pastel-butter: #ffe4ab;
   --shadow-ink: 3px 3px 0 color-mix(in srgb, var(--ink) 12%, transparent);
   --scrollbar-track: transparent;
-  --scrollbar-thumb: var(--accent);
-  --scrollbar-thumb-hover: var(--accent);
-  --scrollbar-thumb-active: color-mix(in srgb, var(--accent) 76%, var(--ink-soft));
+  --scrollbar-thumb: color-mix(in srgb, var(--ink-soft) 38%, transparent);
+  --scrollbar-thumb-hover: color-mix(in srgb, var(--ink-soft) 68%, transparent);
+  --scrollbar-thumb-active: var(--ink-soft);
   --font-heading: 'Fraunces', Georgia, serif;
   --font-display: 'Bricolage Grotesque', 'Arial Narrow', sans-serif;
   --font-body: 'DM Sans', 'Segoe UI', sans-serif;
@@ -47,7 +47,7 @@
   --pastel-butter: #55472f;
   --shadow-ink: 3px 3px 0 rgb(0 0 0 / 22%);
   --scrollbar-track: transparent;
-  --scrollbar-thumb: var(--accent);
-  --scrollbar-thumb-hover: var(--accent);
-  --scrollbar-thumb-active: color-mix(in srgb, var(--accent) 76%, var(--ink-soft));
+  --scrollbar-thumb: color-mix(in srgb, var(--ink-soft) 38%, transparent);
+  --scrollbar-thumb-hover: color-mix(in srgb, var(--ink-soft) 68%, transparent);
+  --scrollbar-thumb-active: var(--ink-soft);
 }

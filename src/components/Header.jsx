@@ -1,57 +1,180 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { AnimatePresence, m as motion, useReducedMotion } from 'framer-motion'
-import { Link, NavLink } from 'react-router-dom'
+import { Link, NavLink, useLocation } from 'react-router-dom'
 import { MoonIcon, SunIcon } from './Icons'
 
-const navItems = ['home', 'plan', 'calendar', 'timer', 'report', 'about']
-const paths = { home: '/', plan: '/plan', calendar: '/calendar', timer: '/timer', report: '/report', about: '/about' }
+const appNavItems = [
+  { id: 'home', to: '/', end: true },
+  { id: 'plan', to: '/plan' },
+  { id: 'calendar', to: '/calendar' },
+  { id: 'timer', to: '/timer' },
+  { id: 'report', to: '/report' },
+  { id: 'about', to: '/about' },
+]
 
-export function Header({ language, onLanguageToggle, theme, onThemeToggle, labels }) {
+const landingNavItems = [
+  { id: 'home', href: '/#landing-main' },
+  { id: 'features', href: '/#features' },
+  { id: 'steps', href: '/#how-it-works' },
+  { id: 'about', href: '/#about' },
+  { id: 'faq', href: '/#faq' },
+  { id: 'signIn', to: '/login' },
+]
+
+const landingSections = [
+  { id: 'home', sectionId: 'landing-main' },
+  { id: 'features', sectionId: 'features' },
+  { id: 'steps', sectionId: 'how-it-works' },
+  { id: 'about', sectionId: 'about' },
+  { id: 'faq', sectionId: 'faq' },
+]
+
+function isLandingItemActive(id, pathname, hash) {
+  if (id === 'home') return pathname === '/' && (!hash || hash === '#landing-main')
+  if (id === 'features') return pathname === '/' && hash === '#features'
+  if (id === 'steps') return pathname === '/' && hash === '#how-it-works'
+  if (id === 'about') return (pathname === '/about' && hash !== '#about-faq') || (pathname === '/' && hash === '#about')
+  if (id === 'faq') return (pathname === '/about' && hash === '#about-faq') || (pathname === '/' && hash === '#faq')
+  return false
+}
+
+export function Header({ language, onLanguageToggle, theme, onThemeToggle, labels, variant = 'app' }) {
   const reduceMotion = useReducedMotion()
+  const { pathname, hash } = useLocation()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [activeLandingSection, setActiveLandingSection] = useState('home')
   const popTransition = { type: 'spring', stiffness: 420, damping: 28 }
+  const navItems = variant === 'landing' ? landingNavItems : appNavItems
+
+  useEffect(() => {
+    if (variant !== 'landing' || !hash) return undefined
+    const frame = window.requestAnimationFrame(() => {
+      document.getElementById(hash.slice(1))?.scrollIntoView({
+        behavior: reduceMotion ? 'auto' : 'smooth',
+        block: 'start',
+      })
+    })
+    return () => window.cancelAnimationFrame(frame)
+  }, [hash, pathname, reduceMotion, variant])
+
+  useEffect(() => {
+    if (variant !== 'landing' || pathname !== '/') return undefined
+
+    let frame = null
+    const updateActiveSection = () => {
+      frame = null
+      const headerHeight = document.querySelector('.site-header')?.getBoundingClientRect().height ?? 80
+      const activationLine = Math.max(headerHeight + 48, 144)
+      let nextSection = 'home'
+
+      for (const section of landingSections) {
+        const element = document.getElementById(section.sectionId)
+        if (element && element.getBoundingClientRect().top <= activationLine) {
+          nextSection = section.id
+        }
+      }
+
+      const atPageEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4
+      if (atPageEnd && window.scrollY > 0) nextSection = 'faq'
+      setActiveLandingSection(nextSection)
+    }
+
+    const scheduleUpdate = () => {
+      if (frame !== null) return
+      frame = window.requestAnimationFrame(updateActiveSection)
+    }
+
+    updateActiveSection()
+    window.addEventListener('scroll', scheduleUpdate, { passive: true })
+    window.addEventListener('resize', scheduleUpdate)
+
+    return () => {
+      window.removeEventListener('scroll', scheduleUpdate)
+      window.removeEventListener('resize', scheduleUpdate)
+      if (frame !== null) window.cancelAnimationFrame(frame)
+    }
+  }, [pathname, variant])
+
+  const navContent = (item, index, active) => (
+    <>
+      <span className="pill-nav__index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+      {active && item.id !== 'signIn' ? (
+        <motion.span
+          aria-hidden="true"
+          className="pill-nav__indicator"
+          layoutId="topbar-active-pill"
+          transition={reduceMotion ? { duration: 0 } : popTransition}
+        />
+      ) : null}
+      <motion.span
+        className="pill-nav__label"
+        whileHover={reduceMotion ? undefined : { y: -1 }}
+        transition={popTransition}
+      >
+        {labels.nav[item.id]}
+      </motion.span>
+    </>
+  )
 
   return (
     <header className="site-header">
-      <Link className="site-brand" to="/" aria-label={`${labels.brand}, ${labels.tagline}`} onClick={() => setMobileMenuOpen(false)}>
+      <Link className="site-brand" to="/" aria-label={labels.brand} onClick={() => setMobileMenuOpen(false)}>
+        <img alt="" className="site-brand__logo" src="/assets/icon.svg" />
         <span className="site-brand__name">{labels.brand}</span>
-        <span className="site-brand__tagline">{labels.tagline}</span>
       </Link>
       <nav
         className={`pill-nav${mobileMenuOpen ? ' is-open' : ''}`}
         id="primary-navigation"
         aria-label={labels.primaryNavigation}
       >
-        {navItems.map((item, index) => (
-          <NavLink
-            className={({ isActive }) => `pill-nav__link${isActive ? ' is-active' : ''}`}
-            end={item === 'home'}
-            key={item}
-            to={paths[item]}
-            onClick={() => setMobileMenuOpen(false)}
-          >
-            {({ isActive }) => (
-              <>
-                <span className="pill-nav__index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
-                {isActive ? (
-                  <motion.span
-                    aria-hidden="true"
-                    className="pill-nav__indicator"
-                    layoutId="topbar-active-pill"
-                    transition={reduceMotion ? { duration: 0 } : popTransition}
-                  />
-                ) : null}
-                <motion.span
-                  className="pill-nav__label"
-                  whileHover={reduceMotion ? undefined : { y: -1 }}
-                  transition={popTransition}
-                >
-                  {labels.nav[item]}
-                </motion.span>
-              </>
-            )}
-          </NavLink>
-        ))}
+        {navItems.map((item, index) => {
+          if (variant === 'landing' && item.href) {
+            const active = pathname === '/'
+              ? activeLandingSection === item.id
+              : isLandingItemActive(item.id, pathname, hash)
+            return (
+              <Link
+                aria-current={active ? 'page' : undefined}
+                className={`pill-nav__link${active ? ' is-active' : ''}${item.id === 'signIn' ? ' pill-nav__link--cta' : ''}`}
+                to={item.href}
+                key={item.id}
+                onClick={() => {
+                  setMobileMenuOpen(false)
+                  if (item.href.startsWith('/#')) {
+                    setActiveLandingSection(item.id)
+                    if (pathname === '/' && hash === `#${item.href.slice(2)}`) {
+                      document.getElementById(item.href.slice(2))?.scrollIntoView({
+                        behavior: reduceMotion ? 'auto' : 'smooth',
+                        block: 'start',
+                      })
+                    }
+                  }
+                }}
+              >
+                {navContent(item, index, active)}
+              </Link>
+            )
+          }
+
+          const active = variant === 'landing'
+            ? pathname === '/' ? activeLandingSection === item.id : isLandingItemActive(item.id, pathname, hash)
+            : undefined
+          return (
+            <NavLink
+              aria-current={active ? 'page' : undefined}
+              className={({ isActive }) => {
+                const isCurrent = active ?? isActive
+                return `pill-nav__link${isCurrent ? ' is-active' : ''}${item.id === 'signIn' ? ' pill-nav__link--cta' : ''}`
+              }}
+              end={item.end}
+              key={item.id}
+              to={item.to}
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              {({ isActive }) => navContent(item, index, active ?? isActive)}
+            </NavLink>
+          )
+        })}
       </nav>
       <div className="site-header__tools">
         <motion.button

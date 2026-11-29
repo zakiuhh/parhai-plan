@@ -1,13 +1,15 @@
 import { Link } from 'react-router-dom'
+import { m as motion, useReducedMotion } from 'framer-motion'
 import { t } from '../i18n'
 import { formatDate, daysBetween, todayLocal } from '../utils/dates'
 import { getSubjectProgress } from '../utils/progress'
-import { BooksDoodle, ChaiCupDoodle, PencilDoodle } from '../components/Doodles'
+import { ChaiCupDoodle, PencilDoodle } from '../components/Doodles'
 import { Button } from '../components/Button'
 import { Card } from '../components/Card'
 import { CircledNumeral } from '../components/CircledNumeral'
 import { ScallopDivider } from '../components/ScallopDivider'
 import { Badge } from '../components/Badge'
+import { ArrowUpRightIcon } from '../components/Icons'
 
 const romanNumerals = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X']
 
@@ -86,6 +88,8 @@ export function HomePage({
   onEditSubject,
   onDeleteSubject,
 }) {
+  const reduceMotion = useReducedMotion()
+
   if (subjects.length > 0) {
     const today = todayLocal()
     const sorted = [...subjects].sort((left, right) => (
@@ -158,30 +162,155 @@ export function HomePage({
 
   return (
     <>
-      <section className="home-hero home-hero--empty">
-        <div className="home-hero__copy">
-          <p className="eyebrow"><CircledNumeral>I</CircledNumeral> {t('home.eyebrow', language)}</p>
-          <h1>{t('brand', language)}</h1>
-          <p className="home-hero__tagline">{t('tagline', language)}</p>
-          <p className="home-hero__lead">{t('home.emptyDescription', language)}</p>
-          <div className="home-hero__actions">
-            <Button onClick={onAddSubject}>{t('home.addFirstPaper', language)}</Button>
-            <Button variant="outline" onClick={onLoadDemo}>{t('home.loadDemo', language)}</Button>
+      <section className="empty-dashboard" aria-labelledby="empty-dashboard-title">
+        <motion.div
+          className="empty-dashboard__hero"
+          initial={reduceMotion ? false : { opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: reduceMotion ? 0 : 0.55, ease: 'easeOut' }}
+        >
+          <motion.div
+            className="empty-dashboard__copy"
+            initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: reduceMotion ? 0 : 0.45, delay: reduceMotion ? 0 : 0.12, ease: 'easeOut' }}
+          >
+            <p className="eyebrow"><CircledNumeral>I</CircledNumeral> {t('home.eyebrow', language)}</p>
+            <h1 id="empty-dashboard-title">{t('home.emptyTitle', language)}</h1>
+            <p className="empty-dashboard__description">{t('home.emptyDescription', language)}</p>
+            <div className="empty-dashboard__actions">
+              <Button onClick={onAddSubject}>{t('home.addFirstPaper', language)}</Button>
+              <Button variant="outline" onClick={onLoadDemo}>{t('home.loadDemo', language)}</Button>
+            </div>
+          </motion.div>
+          <motion.div
+            className="empty-dashboard__art"
+            aria-hidden="true"
+            initial={reduceMotion ? false : { opacity: 0, scale: 0.96, y: 10 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            transition={{ duration: reduceMotion ? 0 : 0.6, delay: reduceMotion ? 0 : 0.18, ease: 'easeOut' }}
+          >
+            <motion.div
+              className="empty-preview"
+              initial={reduceMotion ? false : { rotate: 0, scale: 0.96 }}
+              animate={{ rotate: 2, scale: 1 }}
+              transition={{ duration: reduceMotion ? 0 : 0.7, delay: reduceMotion ? 0 : 0.22, ease: 'easeOut' }}
+            >
+              <div className="empty-preview__topline">
+                <span />
+                <span />
+                <span />
+              </div>
+              <div className="empty-preview__title" />
+              <div className="empty-preview__week">
+                {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((day, index) => (
+                  <motion.div
+                    className="empty-preview__day"
+                    key={`${day}-${index}`}
+                    initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: reduceMotion ? 0 : 0.3, delay: reduceMotion ? 0 : 0.38 + index * 0.055, ease: 'easeOut' }}
+                  >
+                    <span>{day}</span>
+                    <motion.i
+                      className={index === 1 || index === 4 ? 'is-filled' : ''}
+                      initial={reduceMotion ? false : { scaleY: 0.2, opacity: 0.5 }}
+                      animate={{ scaleY: 1, opacity: 1 }}
+                      transition={{ duration: reduceMotion ? 0 : 0.3, delay: reduceMotion ? 0 : 0.48 + index * 0.055 }}
+                    />
+                    <motion.i
+                      className={index === 2 || index === 5 ? 'is-short' : ''}
+                      initial={reduceMotion ? false : { scaleY: 0.2, opacity: 0.5 }}
+                      animate={{ scaleY: 1, opacity: 1 }}
+                      transition={{ duration: reduceMotion ? 0 : 0.3, delay: reduceMotion ? 0 : 0.55 + index * 0.055 }}
+                    />
+                  </motion.div>
+                ))}
+              </div>
+              <div className="empty-preview__footer">
+                <span />
+                <span />
+              </div>
+            </motion.div>
+            <motion.div
+              className="empty-dashboard__pencil"
+              animate={reduceMotion ? undefined : { y: [0, -5, 0], rotate: [18, 21, 18] }}
+              transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
+            >
+              <PencilDoodle />
+            </motion.div>
+            <motion.div
+              className="empty-dashboard__chai"
+              animate={reduceMotion ? undefined : { y: [0, -4, 0], rotate: [-8, -5, -8] }}
+              transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut', delay: 0.6 }}
+            >
+              <ChaiCupDoodle />
+            </motion.div>
+          </motion.div>
+        </motion.div>
+
+        <motion.section
+          className="empty-dashboard__steps"
+          aria-labelledby="empty-steps-title"
+          initial={reduceMotion ? false : { opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.18 }}
+          transition={{ duration: reduceMotion ? 0 : 0.45, ease: 'easeOut' }}
+        >
+          <div className="empty-dashboard__steps-heading">
+            <p className="eyebrow">{t('home.stepsEyebrow', language)}</p>
+            <h2 id="empty-steps-title">{t('home.stepsTitle', language)}</h2>
           </div>
-        </div>
-        <div className="home-hero__art" aria-hidden="true">
-          <Card className="home-note" eyebrow={t('home.noteLabel', language)}>
-            <BooksDoodle />
-            <p>{t('home.note', language)}</p>
-          </Card>
-          <PencilDoodle className="home-pencil" />
-          <ChaiCupDoodle className="home-chai" />
-        </div>
+          <div className="empty-steps">
+            <motion.article
+              className="empty-step empty-step--current"
+              initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: reduceMotion ? 0 : 0.35, delay: reduceMotion ? 0 : 0.05 }}
+            >
+              <CircledNumeral>I</CircledNumeral>
+              <div>
+                <h3>{t('home.steps.add.title', language)}</h3>
+                <p>{t('home.steps.add.description', language)}</p>
+              </div>
+            </motion.article>
+            <motion.div
+              className="empty-step-motion"
+              initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: reduceMotion ? 0 : 0.35, delay: reduceMotion ? 0 : 0.12 }}
+            >
+              <Link className="empty-step empty-step--link" to="/plan">
+                <CircledNumeral>II</CircledNumeral>
+                <div>
+                  <h3>{t('home.steps.availability.title', language)}</h3>
+                  <p>{t('home.steps.availability.description', language)}</p>
+                  <span className="empty-step__action">
+                    {t('home.steps.availability.action', language)}
+                    <ArrowUpRightIcon className="empty-step__arrow" />
+                  </span>
+                </div>
+              </Link>
+            </motion.div>
+            <motion.article
+              className="empty-step"
+              initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: reduceMotion ? 0 : 0.35, delay: reduceMotion ? 0 : 0.19 }}
+            >
+              <CircledNumeral>III</CircledNumeral>
+              <div>
+                <h3>{t('home.steps.plan.title', language)}</h3>
+                <p>{t('home.steps.plan.description', language)}</p>
+              </div>
+            </motion.article>
+          </div>
+        </motion.section>
       </section>
       <ScallopDivider />
-      <section className="home-note-line" aria-label={t('home.reminderLabel', language)}>
-        <p>{t('home.reminder', language)}</p>
-      </section>
     </>
   )
 }

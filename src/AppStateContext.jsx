@@ -1,7 +1,9 @@
-import { createContext, useCallback, useContext, useMemo } from 'react'
-import { useLocalStorage } from './hooks/useLocalStorage'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { useAuth } from './auth/AuthContext'
+import { supabase } from './lib/supabase'
 
 const AppStateContext = createContext(null)
+export const STORAGE_KEY = 'parhai-plan:v1'
 
 const initialState = {
   subjects: [],
@@ -31,16 +33,226 @@ function normalizeState(value) {
   }
 }
 
+function readLocalState(key) {
+  try {
+    const stored = window.localStorage.getItem(key)
+    return stored === null ? null : JSON.parse(stored)
+  } catch {
+    return null
+  }
+}
+
+function hasStudyData(value) {
+  const state = normalizeState(value)
+  return state.subjects.length > 0
+    || state.blocks.length > 0
+    || state.logs.length > 0
+    || Object.keys(state.settings).length > 0
+    || state.timer !== null
+}
+
+function userStorageKey(userId) {
+  return `${STORAGE_KEY}:user:${userId}`
+}
+
+function describeLoadError(error) {
+  if (typeof error === 'string') return error
+  if (!error || typeof error !== 'object') return String(error)
+
+  const code = typeof error.code === 'string' ? error.code : ''
+  const message = typeof error.message === 'string' ? error.message : ''
+  const details = typeof error.details === 'string' ? error.details : ''
+  const hint = typeof error.hint === 'string' ? error.hint : ''
+  const description = [message, details, hint, code && `Supabase error code: ${code}`]
+    .filter(Boolean)
+    .join('\n')
+  const missingPlannerSchema = ['42P01', 'PGRST202', 'PGRST205'].includes(code)
+    || /relation .* does not exist|could not find .* (table|function).*schema cache/i.test(message)
+
+  if (missingPlannerSchema) {
+    return `The planner tables are not available in Supabase yet. Apply the latest migration with `
+      + '`npx supabase db push --remote`, then try again.\n\n'
+      + (description || 'Supabase could not find the planner schema.')
+  }
+
+  return description || 'Supabase returned an error without details.'
+}
+
 export function AppStateProvider({ children }) {
-  const [storedState, setStoredState] = useLocalStorage(initialState)
+  const { user } = useAuth()
+  const userId = user?.id ?? null
+  const [storedState, setStoredState] = useState(initialState)
+  const [loadStatus, setLoadStatus] = useState('loading')
+  const [ownerId, setOwnerId] = useState(null)
+  const [migrationData, setMigrationData] = useState(null)
+  const [loadError, setLoadError] = useState('')
+  const [syncStatus, setSyncStatus] = useState('saved')
+  const [retryCount, setRetryCount] = useState(0)
+  const [syncAttempt, setSyncAttempt] = useState(0)
+  const removeLegacyAfterSync = useRef(false)
+  const syncQueue = useRef(Promise.resolve())
+  const latestSnapshot = useRef(null)
   const state = useMemo(() => normalizeState(storedState), [storedState])
+
+  useEffect(() => {
+    let cancelled = false
+
+    if (!userId) {
+      setStoredState(initialState)
+      setLoadStatus('signed-out')
+      setOwnerId(null)
+      setMigrationData(null)
+      setLoadError('')
+      setSyncStatus('saved')
+      removeLegacyAfterSync.current = false
+      return undefined
+    }
+
+    setLoadStatus('loading')
+    setOwnerId(null)
+    setMigrationData(null)
+    setLoadError('')
+    setSyncStatus('saved')
+    removeLegacyAfterSync.current = false
+
+    async function loadState() {
+      try {
+        const results = await Promise.all([
+          supabase.from('subjects').select('data').eq('user_id', userId),
+          supabase.from('study_blocks').select('data').eq('user_id', userId),
+          supabase.from('study_logs').select('data').eq('user_id', userId),
+          supabase.from('user_settings').select('data').eq('user_id', userId).maybeSingle(),
+          supabase.from('user_preferences').select('data').eq('user_id', userId).maybeSingle(),
+          supabase.from('user_timers').select('data').eq('user_id', userId).maybeSingle(),
+        ])
+        const failedResult = results.find((result) => result.error)
+        if (failedResult?.error) throw failedResult.error
+        if (cancelled) return
+
+        const [subjectRows, blockRows, logRows, settingsResult, preferencesResult, timerResult] = results
+        const hasCloudData = subjectRows.data.length > 0
+          || blockRows.data.length > 0
+          || logRows.data.length > 0
+          || settingsResult.data !== null
+          || preferencesResult.data !== null
+          || timerResult.data !== null
+
+        if (hasCloudData) {
+          const nextState = normalizeState({
+            subjects: subjectRows.data.map((row) => row.data),
+            blocks: blockRows.data.map((row) => row.data),
+            logs: logRows.data.map((row) => row.data),
+            settings: settingsResult.data?.data,
+            prefs: preferencesResult.data?.data,
+            timer: timerResult.data?.data,
+          })
+          setStoredState(nextState)
+          try {
+            window.localStorage.setItem(userStorageKey(userId), JSON.stringify(nextState))
+          } catch {
+            // Cloud data remains available even if this browser blocks storage.
+          }
+          setOwnerId(userId)
+          setLoadStatus('ready')
+          return
+        }
+
+        const cachedAccountState = readLocalState(userStorageKey(userId))
+        if (isRecord(cachedAccountState)) {
+          setStoredState(normalizeState(cachedAccountState))
+          setOwnerId(userId)
+          setLoadStatus('ready')
+          return
+        }
+
+        const legacyState = readLocalState(STORAGE_KEY)
+        if (hasStudyData(legacyState)) {
+          setStoredState(initialState)
+          setMigrationData(normalizeState(legacyState))
+          setOwnerId(userId)
+          setLoadStatus('migration')
+          return
+        }
+
+        setStoredState(initialState)
+        setOwnerId(userId)
+        setLoadStatus('ready')
+      } catch (error) {
+        if (cancelled) return
+        setLoadError(describeLoadError(error))
+        setLoadStatus('error')
+      }
+    }
+
+    loadState()
+    return () => {
+      cancelled = true
+    }
+  }, [retryCount, userId])
+
+  useEffect(() => {
+    if (!userId || ownerId !== userId || loadStatus !== 'ready') return undefined
+
+    let cancelled = false
+    const snapshot = state
+    const cacheKey = userStorageKey(userId)
+    latestSnapshot.current = snapshot
+    try {
+      window.localStorage.setItem(cacheKey, JSON.stringify(snapshot))
+    } catch {
+      // Cloud sync remains available even if this browser blocks storage.
+    }
+
+    setSyncStatus('saving')
+    const timeout = window.setTimeout(() => {
+      const syncRequest = syncQueue.current.catch(() => undefined).then(async () => {
+        if (cancelled || latestSnapshot.current !== snapshot) return
+        const { error } = await supabase.rpc('save_user_planner_data', { p_state: snapshot })
+        if (error) throw error
+        if (cancelled) return
+        if (removeLegacyAfterSync.current) {
+          try {
+            window.localStorage.removeItem(STORAGE_KEY)
+          } catch {
+            // A retained legacy copy is safe; it is never imported without a prompt.
+          }
+          removeLegacyAfterSync.current = false
+        }
+        setSyncStatus('saved')
+      })
+      syncQueue.current = syncRequest
+      syncRequest.catch((error) => {
+        if (cancelled) return
+        console.error('Could not sync study data:', error)
+        setSyncStatus('error')
+      })
+    }, 500)
+
+    return () => {
+      cancelled = true
+      window.clearTimeout(timeout)
+    }
+  }, [loadStatus, ownerId, state, syncAttempt, userId])
+
+  const completeMigration = useCallback((shouldImport) => {
+    if (!userId || ownerId !== userId || loadStatus !== 'migration') return
+    const nextState = shouldImport ? normalizeState(migrationData) : initialState
+    removeLegacyAfterSync.current = true
+    setStoredState(nextState)
+    setMigrationData(null)
+    setLoadStatus('ready')
+    setSyncStatus('saving')
+  }, [loadStatus, migrationData, ownerId, userId])
+
+  const retryLoad = useCallback(() => setRetryCount((count) => count + 1), [])
+  const retrySync = useCallback(() => setSyncAttempt((count) => count + 1), [])
 
   const addSubject = useCallback((subject) => {
     setStoredState((current) => {
       const normalized = normalizeState(current)
       return { ...normalized, subjects: [...normalized.subjects, subject] }
     })
-  }, [setStoredState])
+  }, [])
 
   const updateSubject = useCallback((id, changes) => {
     setStoredState((current) => {
@@ -52,7 +264,7 @@ export function AppStateProvider({ children }) {
         )),
       }
     })
-  }, [setStoredState])
+  }, [])
 
   const deleteSubject = useCallback((id) => {
     setStoredState((current) => {
@@ -64,7 +276,7 @@ export function AppStateProvider({ children }) {
         logs: normalized.logs.filter((log) => log.subjectId !== id),
       }
     })
-  }, [setStoredState])
+  }, [])
 
   const setSettings = useCallback((nextSettings) => {
     setStoredState((current) => {
@@ -74,7 +286,7 @@ export function AppStateProvider({ children }) {
         : nextSettings
       return { ...normalized, settings: isRecord(settings) ? settings : normalized.settings }
     })
-  }, [setStoredState])
+  }, [])
 
   const setBlocks = useCallback((nextBlocks) => {
     setStoredState((current) => {
@@ -82,7 +294,7 @@ export function AppStateProvider({ children }) {
       const blocks = typeof nextBlocks === 'function' ? nextBlocks(normalized.blocks) : nextBlocks
       return { ...normalized, blocks: Array.isArray(blocks) ? blocks : normalized.blocks }
     })
-  }, [setStoredState])
+  }, [])
 
   const replaceStudyData = useCallback((nextData) => {
     setStoredState((current) => {
@@ -96,7 +308,7 @@ export function AppStateProvider({ children }) {
         timer: null,
       }
     })
-  }, [setStoredState])
+  }, [])
 
   const setTimer = useCallback((nextTimer) => {
     setStoredState((current) => {
@@ -104,21 +316,21 @@ export function AppStateProvider({ children }) {
       const timer = typeof nextTimer === 'function' ? nextTimer(normalized.timer) : nextTimer
       return { ...normalized, timer: isRecord(timer) ? timer : null }
     })
-  }, [setStoredState])
+  }, [])
 
   const addLog = useCallback((entry) => {
     setStoredState((current) => {
       const normalized = normalizeState(current)
       return { ...normalized, logs: [...normalized.logs, entry] }
     })
-  }, [setStoredState])
+  }, [])
 
   const removeLog = useCallback((id) => {
     setStoredState((current) => {
       const normalized = normalizeState(current)
       return { ...normalized, logs: normalized.logs.filter((log) => log.id !== id) }
     })
-  }, [setStoredState])
+  }, [])
 
   const setPrefs = useCallback((nextPrefs) => {
     setStoredState((current) => {
@@ -128,10 +340,15 @@ export function AppStateProvider({ children }) {
         : nextPrefs
       return { ...normalized, prefs: isRecord(prefs) ? { ...normalized.prefs, ...prefs } : normalized.prefs }
     })
-  }, [setStoredState])
+  }, [])
 
   const value = useMemo(() => ({
     ...state,
+    loadStatus,
+    ownerId,
+    migrationData,
+    loadError,
+    syncStatus,
     addSubject,
     updateSubject,
     deleteSubject,
@@ -142,8 +359,16 @@ export function AppStateProvider({ children }) {
     addLog,
     removeLog,
     setPrefs,
+    completeMigration,
+    retryLoad,
+    retrySync,
   }), [
     state,
+    loadStatus,
+    ownerId,
+    migrationData,
+    loadError,
+    syncStatus,
     addSubject,
     updateSubject,
     deleteSubject,
@@ -154,6 +379,9 @@ export function AppStateProvider({ children }) {
     addLog,
     removeLog,
     setPrefs,
+    completeMigration,
+    retryLoad,
+    retrySync,
   ])
 
   return <AppStateContext.Provider value={value}>{children}</AppStateContext.Provider>

@@ -1,6 +1,89 @@
 {
   "brand": "Parhai Plan",
   "tagline": "Your papers, your plan.",
+  "landing": {
+    "skipToContent": "Skip to content",
+    "navigation": "Main navigation",
+    "featuresLink": "What you get",
+    "stepsLink": "How it works",
+    "signIn": "Sign in",
+    "backHome": "Back to landing page",
+    "eyebrow": "A calmer way to exam day",
+    "titleFirst": "Your datesheet,",
+    "titleSecond": "made doable.",
+    "description": "Turn exam dates into a realistic day-by-day study plan, with room for hard papers, blocked time, and breaks.",
+    "getStarted": "Build my study plan",
+    "explore": "Explore the planner",
+    "privacy": "Your planner is saved privately to your account.",
+    "previewLabel": "A peek inside your planner",
+    "previewTabLabel": "Choose a planner preview",
+    "preview": {
+      "plan": {
+        "label": "Study plan",
+        "title": "A day that feels doable",
+        "description": "Focused blocks make a big workload easier to approach.",
+        "items": [
+          { "title": "Biology revision", "meta": "45 min · Focus" },
+          { "title": "Chai break", "meta": "10 min · Reset" },
+          { "title": "Chemistry practice", "meta": "30 min · Practice" }
+        ]
+      },
+      "calendar": {
+        "label": "Calendar",
+        "title": "Keep every date in view",
+        "description": "See papers and assignments together, so the next step is clear.",
+        "items": [
+          { "day": "12", "title": "Biology midterm", "meta": "Coming up next week" },
+          { "day": "18", "title": "Chemistry quiz", "meta": "Add a little review time" }
+        ]
+      },
+      "focus": {
+        "label": "Focus timer",
+        "title": "One session at a time",
+        "description": "Start a focus block, take a breather, and log your study time.",
+        "time": "25:00",
+        "timerLabel": "Focus session",
+        "timerNote": "A small, uninterrupted block is a good place to start."
+      }
+    },
+    "featuresEyebrow": "A useful rhythm",
+    "featuresTitle": "One planner. Three steps forward.",
+    "featuresDescription": "Keep the key parts of exam prep in one calm, focused space.",
+    "features": {
+      "plan": {
+        "title": "Plan around your papers",
+        "description": "Set study hours and blocked time, then shape a schedule that fits your week."
+      },
+      "calendar": {
+        "title": "See what is coming",
+        "description": "Keep exams, quizzes, assignments, and vivas together in your calendar."
+      },
+      "focus": {
+        "title": "Make focus count",
+        "description": "Use the timer to work in sessions and log time toward your papers."
+      }
+    },
+    "stepsEyebrow": "From datesheet to done",
+    "stepsTitle": "Start simply. Adjust as you go.",
+    "stepsDescription": "Your plan is a helpful suggestion, and it can change when your week does.",
+    "steps": {
+      "dates": {
+        "title": "Add your papers",
+        "description": "Enter exam dates and how much preparation each one needs."
+      },
+      "plan": {
+        "title": "Shape your week",
+        "description": "Set your study window, daily goal, free days, and blocked commitments."
+      },
+      "focus": {
+        "title": "Take the next block",
+        "description": "Work through a session, log it, and use your progress to adjust."
+      }
+    },
+    "closingEyebrow": "A little room to breathe",
+    "closingTitle": "Your next paper can feel more manageable.",
+    "closingDescription": "Start with your datesheet. We’ll help you turn it into smaller next steps."
+  },
   "language": {
     "english": "English",
     "romanUrdu": "Roman Urdu"
@@ -23,6 +106,81 @@
   "footer": {
     "note": "Made for the study days ahead."
   },
+  "auth": {
+    "title": "A calmer study plan starts here.",
+    "description": "Sign in to keep your study plan in sync across your devices.",
+    "formTitle": {
+      "login": "Welcome back",
+      "signup": "Create your account",
+      "magic": "Sign in with a code",
+      "recovery": "Reset your password"
+    },
+    "formDescription": {
+      "login": "Pick up where you left off.",
+      "signup": "A personal planner, ready when you are.",
+      "magic": "Email-code sign-in is for existing accounts. New here? Sign up first, then use a code to sign in.",
+      "recovery": "Enter your email and we’ll send a password reset code."
+    },
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "privacyNote": "Your planner is private to your account.",
+    "verifyCodeTitle": "Check your inbox",
+    "verifyCodeDescription": {
+      "signup": "We sent a confirmation code to {email}. Enter it below to verify your account.",
+      "email": "If an account exists for {email}, enter the code below to finish signing in.",
+      "recovery": "Enter the password reset code sent to {email}."
+    },
+    "verificationCode": "6-digit verification code",
+    "verifyCodeAction": "Verify code",
+    "signupCodeSent": "A confirmation code is on its way to {email}.",
+    "emailCodeSent": "If an account exists for {email}, a sign-in code is on its way.",
+    "recoveryCodeSent": "If an account exists for {email}, a password reset code is on its way.",
+    "recoveryVerified": "Code verified. Choose a new password for your account.",
+    "forgotPassword": "Forgot password?",
+    "sendRecoveryCode": "Send reset code",
+    "backToLogin": "Back to sign in",
+    "newPasswordTitle": "Choose a new password",
+    "newPasswordDescription": "Your email is verified. Set a new password to secure your account.",
+    "newPassword": "New password",
+    "confirmPassword": "Confirm new password",
+    "passwordMismatch": "Those passwords don’t match. Try again.",
+    "updatePassword": "Update password",
+    "passwordUpdated": "Password updated. Taking you back to your planner…",
+    "accountExists": "An account with this email already exists. Sign in or reset your password instead.",
+    "goToLogin": "Go to sign in",
+    "codeResent": "A new code was requested for {email}. Use the newest code in your inbox; earlier codes may no longer work.",
+    "resendCode": "Resend code",
+    "resendCodeCountdown": "Resend code in {seconds}s",
+    "changeEmail": "Use a different email",
+    "methods": "Sign-in methods",
+    "login": "Password",
+    "signup": "Sign up",
+    "magic": "Email code",
+    "email": "Email address",
+    "password": "Password",
+    "submit": {
+      "login": "Sign in",
+      "signup": "Create account",
+      "magic": "Send me a code"
+    },
+    "pleaseWait": "Please wait…",
+
+    "requestFailed": "That request could not be completed. Please try again.",
+    "configurationTitle": "Connect Supabase to continue",
+    "configurationHelp": "Add the project URL and publishable key to your local .env.local file. Never put a secret or service-role key in the browser app.",
+    "loading": "Checking your account…",
+    "signOut": "Sign out",
+    "syncSaving": "Saving your changes…",
+    "syncSaved": "Your changes are synced",
+    "syncError": "Could not sync changes",
+    "importTitle": "Existing study data found",
+    "importDescription": "This browser has study data from before sign-in. Import it into this account, or start with a clean plan. The old data is only uploaded if you choose import.",
+    "importAction": "Import my browser data",
+    "startFresh": "Start fresh",
+    "loadErrorTitle": "Could not load your study plan",
+    "loadErrorDescription": "The app could not verify your cloud data, so it has paused to avoid overwriting it. Check your connection and try again.",
+    "retry": "Try again"
+  },
   "chai": {
     "break": "Chai Break"
   },
@@ -38,7 +196,25 @@
     "titleFirst": "Your datesheet,",
     "titleSecond": "made doable.",
     "description": "Turn your datesheet into a realistic day-by-day study plan in 30 seconds, built around your prayers and your hardest papers.",
+    "emptyTitle": "Your plan starts with one paper.",
     "emptyDescription": "Add your exam dates and let’s make the next few weeks feel more manageable.",
+    "stepsEyebrow": "A simple first week",
+    "stepsTitle": "Three small steps to a calmer plan",
+    "steps": {
+      "add": {
+        "title": "Add your papers",
+        "description": "Start with a subject and its exam date. You can add more anytime."
+      },
+      "availability": {
+        "title": "Set your study time",
+        "description": "Choose your daily hours and block out the commitments that matter.",
+        "action": "Set availability"
+      },
+      "plan": {
+        "title": "See your plan take shape",
+        "description": "Your study blocks are arranged around your dates and the time you have."
+      }
+    },
     "addFirstPaper": "Add your first paper",
     "loadDemo": "Load demo data",
     "makePlan": "Make my plan",

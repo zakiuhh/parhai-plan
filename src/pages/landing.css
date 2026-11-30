@@ -59,13 +59,7 @@
   line-height: 1.4;
   text-transform: uppercase;
 }
-.landing-eyebrow > span {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 14%, transparent);
-}
+
 .landing-hero h1 {
   display: grid;
   gap: 0;

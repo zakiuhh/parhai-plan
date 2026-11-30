@@ -176,7 +176,7 @@ export function LandingPage({ language }) {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55, ease: 'easeOut' }}
           >
-            <p className="landing-eyebrow"><span aria-hidden="true" />{t('landing.eyebrow', language)}</p>
+            <p className="landing-eyebrow">{t('landing.eyebrow', language)}</p>
             <h1 id="landing-title">
               <span>{t('landing.titleFirst', language)}</span>
               <span className="landing-hero__title-accent">{t('landing.titleSecond', language)}</span>

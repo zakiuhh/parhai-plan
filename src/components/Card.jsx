@@ -1,6 +1,6 @@
 import { m as motion, useReducedMotion } from 'framer-motion'
 
-export function Card({ children, className = '', eyebrow, as: Element = 'article', motionDelay = 0, ...props }) {
+export function Card({ children, className = '', eyebrow, as: Element = 'article', motionDelay = 0, animateOnMount = false, ...props }) {
   const reduceMotion = useReducedMotion()
   const MotionElement = motion[Element] ?? Element
 
@@ -8,7 +8,8 @@ export function Card({ children, className = '', eyebrow, as: Element = 'article
     <MotionElement
       className={`card ${className}`.trim()}
       initial={reduceMotion ? false : { opacity: 0, y: 14 }}
-      whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }}
+      animate={animateOnMount ? { opacity: 1, y: 0 } : undefined}
+      whileInView={reduceMotion || animateOnMount ? undefined : { opacity: 1, y: 0 }}
       whileHover={reduceMotion ? undefined : { y: -2 }}
       layout={reduceMotion ? false : 'position'}
       viewport={{ once: true, amount: 0.12 }}

@@ -11,7 +11,7 @@ const initialState = {
   blocks: [],
   logs: [],
   timer: null,
-  prefs: { language: 'en' },
+  prefs: { language: 'en', theme: 'light' },
 }
 
 function isRecord(value) {

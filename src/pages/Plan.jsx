@@ -417,9 +417,8 @@ export function PlanPage({ language }) {
           className="planner-schedule"
           aria-labelledby="planner-schedule-title"
           initial={reduceMotion ? false : { opacity: 0, y: 14 }}
-          whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.1 }}
-          transition={{ duration: 0.38 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: reduceMotion ? 0 : 0.38 }}
         >
           <div className="planner-section-heading planner-schedule__heading">
             <div>
@@ -453,6 +452,7 @@ export function PlanPage({ language }) {
                     as="section"
                     className={`planner-day${day.date === today ? ' planner-day--today' : ''}${day.isFree ? ' planner-day--free' : ''}`}
                     key={day.date}
+                    animateOnMount
                     motionDelay={reduceMotion ? 0 : Math.min(dayIndex * 0.045, 0.22)}
                     aria-labelledby={`planner-day-${day.date}`}
                   >

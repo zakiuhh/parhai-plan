@@ -625,6 +625,9 @@
   .header-tool { padding-inline: 8px; font-size: 0.72rem; }
   .header-tool--theme span:last-child { display: none; }
   .header-tool--theme .icon { width: 20px; height: 20px; }
+  .footer-tool--theme { width: 40px; padding-inline: 6px; }
+  .footer-tool--theme span { display: none; }
+  .footer-tool--theme .icon { width: 20px; height: 20px; }
 
   .subject-form__grid { grid-template-columns: 1fr; }
   .subject-overview__heading { align-items: flex-start; flex-direction: column; }

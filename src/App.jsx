@@ -96,6 +96,7 @@ function App() {
   const language = supportedLanguages.has(preferredLanguage) ? preferredLanguage : 'en'
   const updateTheme = useCallback((theme) => setPrefs({ theme }), [setPrefs])
   const { theme, toggleTheme } = useTheme({ theme: prefs.theme, onThemeChange: updateTheme })
+  const themeModeLabel = t(theme === 'dark' ? 'header.themeModeLight' : 'header.themeModeDark', language)
 
   useEffect(() => {
     if (!auth.user || !supabase) {
@@ -157,7 +158,7 @@ function App() {
     },
     switchLanguage: t('header.switchLanguage', language),
     languageTarget: t(language === 'en' ? 'language.romanUrdu' : 'language.english', language),
-    themeMode: t('header.themeMode', language),
+    themeMode: themeModeLabel,
   }
   const footerLabels = {
     brand: t('brand', language),
@@ -166,7 +167,7 @@ function App() {
     settingsLabel: t('footer.settings', language),
     switchLanguage: t('header.switchLanguage', language),
     languageTarget: t(language === 'en' ? 'language.romanUrdu' : 'language.english', language),
-    themeMode: t('header.themeMode', language),
+    themeMode: themeModeLabel,
   }
 
   const toggleLanguage = useCallback((origin) => {

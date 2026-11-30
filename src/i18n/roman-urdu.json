@@ -363,7 +363,8 @@
     "openNavigation": "Menu kholain",
     "closeNavigation": "Menu band karain",
     "switchLanguage": "Language change karain",
-    "themeMode": "Dark mode"
+    "themeModeDark": "Dark theme",
+    "themeModeLight": "Light theme"
   },
   "footer": {
     "note": "Upcoming study days kay leay.",

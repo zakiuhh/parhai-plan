@@ -363,7 +363,8 @@
     "openNavigation": "Open navigation",
     "closeNavigation": "Close navigation",
     "switchLanguage": "Switch language",
-    "themeMode": "Dark mode"
+    "themeModeDark": "Dark theme",
+    "themeModeLight": "Light theme"
   },
   "footer": {
     "note": "Made for the study days ahead.",

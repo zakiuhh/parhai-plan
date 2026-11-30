@@ -26,7 +26,7 @@ export function Footer({ labels, theme, onLanguageToggle, onThemeToggle }) {
           aria-label={labels.themeMode}
           title={labels.themeMode}
         >
-          {theme === 'dark' ? <MoonIcon /> : <SunIcon />}
+          {theme === 'dark' ? <SunIcon /> : <MoonIcon />}
           <span>{labels.themeMode}</span>
         </button>
       </div>

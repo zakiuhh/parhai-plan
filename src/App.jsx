@@ -20,6 +20,8 @@ import { createId } from './utils/ids'
 import { createDemoData } from './data/demo'
 import { AboutPage } from './pages/About'
 import { CalendarPage } from './pages/Calendar'
+import { CampusPage } from './pages/Campus'
+import { CampusReviewPage } from './pages/CampusReview'
 import { HomePage } from './pages/Home'
 import { NotFoundPage } from './pages/NotFound'
 import { PlanPage } from './pages/Plan'
@@ -290,6 +292,8 @@ function App() {
             )}
           />
           <Route path="/plan" element={<PlanPage language={language} />} />
+          <Route path="/campus" element={<CampusPage language={language} />} />
+          <Route path="/campus/review" element={<CampusReviewPage language={language} />} />
           <Route
             path="/calendar"
             element={(

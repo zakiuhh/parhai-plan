@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, m as motion, useReducedMotion } from 'framer-motion'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { MoonIcon, SunIcon } from './Icons'
@@ -43,11 +43,27 @@ export function Header({ language, onLanguageToggle, theme, onThemeToggle, label
   const { pathname, hash } = useLocation()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [activeLandingSection, setActiveLandingSection] = useState('home')
+  const programmaticScrollTarget = useRef(null)
+  const scrollEndTimer = useRef(null)
   const popTransition = { type: 'spring', stiffness: 420, damping: 28 }
+
+  const activateScrollTarget = (sectionId) => {
+    programmaticScrollTarget.current = sectionId
+    setActiveLandingSection(sectionId)
+    if (scrollEndTimer.current !== null) window.clearTimeout(scrollEndTimer.current)
+    scrollEndTimer.current = window.setTimeout(() => {
+      programmaticScrollTarget.current = null
+      scrollEndTimer.current = null
+    }, 180)
+  }
   const navItems = variant === 'landing' ? landingNavItems : appNavItems
 
   useEffect(() => {
     if (variant !== 'landing' || !hash) return undefined
+    const section = pathname === '/'
+      ? landingSections.find((item) => item.sectionId === hash.slice(1))
+      : null
+    if (section) activateScrollTarget(section.id)
     const frame = window.requestAnimationFrame(() => {
       document.getElementById(hash.slice(1))?.scrollIntoView({
         behavior: reduceMotion ? 'auto' : 'smooth',
@@ -63,6 +79,10 @@ export function Header({ language, onLanguageToggle, theme, onThemeToggle, label
     let frame = null
     const updateActiveSection = () => {
       frame = null
+      if (programmaticScrollTarget.current) {
+        setActiveLandingSection(programmaticScrollTarget.current)
+        return
+      }
       const headerHeight = document.querySelector('.site-header')?.getBoundingClientRect().height ?? 80
       const activationLine = Math.max(headerHeight + 48, 144)
       let nextSection = 'home'
@@ -80,6 +100,14 @@ export function Header({ language, onLanguageToggle, theme, onThemeToggle, label
     }
 
     const scheduleUpdate = () => {
+      if (programmaticScrollTarget.current) {
+        if (scrollEndTimer.current !== null) window.clearTimeout(scrollEndTimer.current)
+        scrollEndTimer.current = window.setTimeout(() => {
+          programmaticScrollTarget.current = null
+          scrollEndTimer.current = null
+          updateActiveSection()
+        }, 180)
+      }
       if (frame !== null) return
       frame = window.requestAnimationFrame(updateActiveSection)
     }
@@ -92,6 +120,9 @@ export function Header({ language, onLanguageToggle, theme, onThemeToggle, label
       window.removeEventListener('scroll', scheduleUpdate)
       window.removeEventListener('resize', scheduleUpdate)
       if (frame !== null) window.cancelAnimationFrame(frame)
+      if (scrollEndTimer.current !== null) window.clearTimeout(scrollEndTimer.current)
+      scrollEndTimer.current = null
+      programmaticScrollTarget.current = null
     }
   }, [pathname, variant])
 
@@ -141,7 +172,8 @@ export function Header({ language, onLanguageToggle, theme, onThemeToggle, label
                 onClick={() => {
                   setMobileMenuOpen(false)
                   if (item.href.startsWith('/#')) {
-                    setActiveLandingSection(item.id)
+                    const section = landingSections.find((candidate) => candidate.id === item.id)
+                    if (section) activateScrollTarget(section.id)
                     if (pathname === '/' && hash === `#${item.href.slice(2)}`) {
                       document.getElementById(item.href.slice(2))?.scrollIntoView({
                         behavior: reduceMotion ? 'auto' : 'smooth',

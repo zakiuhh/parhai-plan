@@ -630,16 +630,19 @@ export function AccountBar({ email, language, syncStatus, onSignOut, onRetrySync
         </span>
         {errorMessage ? <span className="account-bar__error" role="alert">{errorMessage}</span> : null}
       </div>
-      <button
-        className="account-bar__signout"
-        disabled={signingOut || syncStatus === 'saving'}
+      <div className="account-bar__actions">
+        <Link className="account-bar__campus" to="/campus">{t('campus.manage', language)}</Link>
+        <button
+          className="account-bar__signout"
+          disabled={signingOut || syncStatus === 'saving'}
         onClick={handleSignOut}
         type="button"
       >
-        {signingOut || syncStatus === 'saving'
-          ? t('auth.pleaseWait', language)
-          : t('auth.signOut', language)}
-      </button>
+          {signingOut || syncStatus === 'saving'
+            ? t('auth.pleaseWait', language)
+            : t('auth.signOut', language)}
+        </button>
+      </div>
     </div>
   )
 }

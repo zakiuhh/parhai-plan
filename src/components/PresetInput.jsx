@@ -1,7 +1,7 @@
 import { AnimatePresence, m as motion, useReducedMotion } from 'framer-motion'
 import { useEffect, useId, useRef, useState } from 'react'
 
-export function PresetInput({ id, value, options, onChange, onFocus, ...inputProps }) {
+export function PresetInput({ id, value, options, onChange, onSelect, onFocus, ...inputProps }) {
   const reduceMotion = useReducedMotion()
   const generatedId = useId()
   const listboxId = `${id ?? generatedId}-suggestions`
@@ -23,6 +23,7 @@ export function PresetInput({ id, value, options, onChange, onFocus, ...inputPro
 
   function chooseOption(option) {
     onChange(option)
+    onSelect?.(option)
     setOpen(false)
   }
 

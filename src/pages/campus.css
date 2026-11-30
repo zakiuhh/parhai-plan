@@ -1,0 +1,262 @@
+.campus-page {
+  display: grid;
+  gap: 22px;
+  max-width: 920px;
+  margin-inline: auto;
+}
+
+.campus-page__intro {
+  max-width: 700px;
+}
+
+.campus-page__intro .eyebrow {
+  margin-bottom: 12px;
+}
+
+.campus-page__intro h1 {
+  margin-bottom: 12px;
+  font-size: clamp(2.4rem, 7vw, 4rem);
+}
+
+.campus-page__intro > p:last-child,
+.campus-card__heading > p,
+.campus-empty,
+.campus-form-note {
+  color: var(--ink-soft);
+}
+
+.campus-card {
+  display: grid;
+  gap: 24px;
+}
+
+.campus-card__heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.campus-card__heading .eyebrow {
+  margin-bottom: 8px;
+}
+
+.campus-card__heading h2,
+.campus-requests__heading h2 {
+  margin: 0;
+  font-size: clamp(1.4rem, 4vw, 2rem);
+}
+
+.campus-card__heading > p {
+  max-width: 380px;
+  margin: 0;
+}
+
+.campus-selection,
+.campus-request-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 16px;
+}
+
+.campus-field {
+  display: grid;
+  min-width: 0;
+  gap: 7px;
+  color: var(--ink);
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+
+.campus-field input,
+.campus-field select,
+.campus-field textarea {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 13px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--ink);
+  background: var(--surface);
+  font: inherit;
+  font-weight: 450;
+}
+
+.campus-field textarea {
+  min-height: 112px;
+  resize: vertical;
+}
+
+.campus-field input:focus-visible,
+.campus-field select:focus-visible,
+.campus-field textarea:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  outline-offset: 2px;
+}
+
+.campus-selection .campus-field,
+.campus-field--wide,
+.campus-form-note {
+  grid-column: 1 / -1;
+}
+
+.campus-selection > .button,
+.campus-request-form > .button {
+  justify-self: start;
+}
+
+.campus-request-panel { display: grid; }
+.campus-request-toggle { justify-self: start; }
+
+.campus-form-note {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 0.84rem;
+}
+
+.campus-empty {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--pastel-butter) 45%, var(--surface));
+}
+
+.campus-message {
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 14px;
+}
+
+.campus-message--error {
+  color: var(--red);
+  background: color-mix(in srgb, var(--red) 10%, var(--surface));
+}
+
+.campus-message--error > p { margin: 0; }
+.campus-error-detail { display: grid; gap: 6px; margin-top: 10px; font-size: 0.82rem; }
+.campus-error-detail summary { cursor: pointer; font-weight: 650; }
+.campus-error-detail code { overflow-wrap: anywhere; }
+
+.campus-message--success {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--pastel-mint) 55%, var(--surface));
+}
+
+.campus-requests {
+  display: grid;
+  gap: 14px;
+}
+
+.campus-requests__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.campus-request-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.campus-request-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 20px;
+}
+
+.campus-request-item > div {
+  display: grid;
+  gap: 4px;
+}
+
+.campus-request-item > div span {
+  color: var(--ink-soft);
+  font-size: 0.86rem;
+}
+
+.campus-request-status {
+  flex: 0 0 auto;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: var(--pastel-butter);
+  font-size: 0.78rem;
+  font-weight: 650;
+}
+
+.campus-request-status--approved { background: var(--pastel-mint); }
+.campus-request-status--rejected { background: color-mix(in srgb, var(--red) 12%, var(--surface)); }
+
+@media (max-width: 640px) {
+  .campus-card__heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .campus-selection,
+  .campus-request-form {
+    grid-template-columns: 1fr;
+  }
+
+  .campus-field--wide,
+  .campus-selection .campus-field,
+  .campus-form-note {
+    grid-column: auto;
+  }
+
+  .campus-selection > .button,
+  .campus-request-form > .button,
+  .campus-request-toggle {
+    width: 100%;
+  }
+
+  .campus-request-item {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+.campus-review-link,
+.campus-review-back {
+  display: inline-flex;
+  align-self: flex-start;
+  color: var(--accent-ink);
+  font-weight: 650;
+  text-underline-offset: 4px;
+}
+
+.campus-review-page { max-width: 1040px; }
+.campus-review-list { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; }
+.campus-review-item { display: grid; gap: 20px; }
+.campus-review-item__heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.campus-review-item__heading .eyebrow { margin-bottom: 6px; font-size: 0.72rem; }
+.campus-review-item__heading h2 { margin: 0 0 4px; font-size: clamp(1.3rem, 4vw, 1.8rem); }
+.campus-review-item__heading p:last-child { margin: 0; color: var(--ink-soft); }
+.campus-review-request-details { padding: 14px 16px; border-radius: 14px; background: color-mix(in srgb, var(--pastel-butter) 42%, var(--surface)); }
+.campus-review-request-details p { margin: 5px 0 0; white-space: pre-wrap; }
+.campus-review-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.campus-review-form .campus-field--wide { grid-column: 1 / -1; }
+.campus-review-actions { display: flex; flex-wrap: wrap; gap: 10px; grid-column: 1 / -1; }
+.campus-review-outcome { color: var(--ink-soft); }
+.campus-review-outcome p { margin: 0 0 8px; }
+.campus-review-notice { display: grid; gap: 8px; max-width: 700px; }
+.campus-review-notice h2,
+.campus-review-notice p { margin: 0; }
+.campus-review-notice p { color: var(--ink-soft); }
+
+@media (max-width: 640px) {
+  .campus-review-item__heading { align-items: flex-start; flex-direction: column; }
+  .campus-review-form { grid-template-columns: 1fr; }
+  .campus-review-form .campus-field--wide,
+  .campus-review-actions { grid-column: auto; }
+  .campus-review-actions { flex-direction: column; }
+  .campus-review-actions .button { width: 100%; }
+}

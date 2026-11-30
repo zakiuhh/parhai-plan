@@ -67,6 +67,24 @@ ul.l.sm li{font-size:30px;padding:8px 0 8px 54px}ul.l.sm li:before{top:16px}
 .contact-links{gap:14px;margin-top:18px}
 .contact-links .link-button{min-height:58px;padding:12px 20px;font-size:24px}
 .contact-links .link-button svg{width:22px;height:22px}
+.preview-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.preview-card{min-height:390px;padding:28px 30px}
+.preview-label{font:700 22px var(--fb);letter-spacing:2px;text-transform:uppercase;color:var(--o);margin-bottom:18px}
+.preview-row{display:flex;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:2px solid var(--c2);font-size:26px}
+.preview-row span{color:var(--mut);text-align:right}
+.preview-blocks{display:flex;gap:8px;margin:24px 0 16px}
+.preview-blocks i{flex:1;height:48px;border:3px solid var(--ink);border-radius:10px;background:var(--l)}
+.preview-blocks i.break{background:var(--y)}.preview-blocks i.blocked{background:repeating-linear-gradient(45deg,#d9ccb0,#d9ccb0 8px,#fff8ea 8px,#fff8ea 16px)}
+.preview-caption{font-size:24px;color:var(--mut);margin-top:24px}
+.quote-layout{display:grid;grid-template-columns:1.55fr 1fr;gap:32px;align-items:stretch}
+.quote-card{background:var(--g);color:var(--p);border:4px solid var(--ink);border-radius:28px;padding:42px;box-shadow:10px 10px 0 var(--ink);display:flex;flex-direction:column;justify-content:space-between;min-height:480px}
+.quote-card blockquote{font:700 42px/1.22 var(--fd);letter-spacing:-.5px}
+.quote-byline{font-size:27px;color:#cfe0d2;margin-top:28px}
+.quote-note{font-size:22px;color:#cfe0d2;margin-top:12px}
+.feedback-stack{display:flex;flex-direction:column;gap:22px}
+.feedback-prompt{background:#fff8ea;border:3px dashed var(--o);border-radius:24px;padding:26px 30px;flex:1}
+.feedback-prompt h3{font-size:30px}
+.feedback-prompt p{font-size:25px;color:var(--mut)}
 .nav-hint{position:absolute;left:44px;bottom:28px;font-size:22px;opacity:.72}
 .hud{position:absolute;left:0;right:0;bottom:0;height:10px;background:rgba(0,0,0,.15)}.hud b{display:block;height:100%;width:0;background:var(--o);transition:width .5s}
 .cnt{position:absolute;right:44px;bottom:28px;font:700 24px var(--fd);opacity:.6}
@@ -98,114 +116,177 @@ ul.l.sm li{font-size:30px;padding:8px 0 8px 54px}ul.l.sm li:before{top:16px}
 
 <!-- === 1. TITLE === -->
 <section class="slide dark active visible">
-<svg class="cup pop" role="img" aria-label="Illustration of a cup of chai"><use href="#cup"/></svg>
-<div class="k reveal">GDGoC COMSATS Lahore · Problem to Product</div>
-<h1 class="reveal" style="--d:1">Parhai<br>Plan</h1>
-<div class="tag reveal" style="--d:2">Paper aa raha hai, plan bana lo.</div>
-<p class="sub reveal mut" style="--d:3">A study planner and campus space for Pakistani university students. Theme 03: Education.</p>
-<p class="nav-hint mut">Use ← →, scroll, or swipe to explore · links open directly</p>
+  <svg class="cup pop" role="img" aria-label="Illustration of a cup of chai"><use href="#cup"/></svg>
+  <div class="k reveal">GDGoC COMSATS Lahore · Problem to Product</div>
+  <h1 class="reveal" style="--d:1">Parhai<br>Plan</h1>
+  <div class="tag reveal" style="--d:2">Paper aa raha hai, plan bana lo.</div>
+  <p class="sub reveal mut" style="--d:3">A study planner and campus community for Pakistani university students.</p>
+  <p class="nav-hint mut">Use ← →, scroll, or swipe to explore · links open directly</p>
 </section>
 
 <!-- === 2. PROBLEM === -->
 <section class="slide">
-<div class="row"><div>
-<div class="k reveal">The problem</div>
-<h2 class="reveal" style="--d:1">Exam season is a pile-up.</h2>
-<div class="reveal" style="--d:2"><span class="chip a">Exam dates</span><span class="chip">Assignments</span><span class="chip b">Classes</span><span class="chip c">Daily commitments</span></div>
-<p class="sub reveal" style="--d:3">Everything lands at once. Without a clear routine, deadlines and revision sessions turn into last-minute panic.</p>
-</div>
-<div class="reveal" style="--d:2"><div class="cal" id="cal" role="img" aria-label="A crowded month calendar with exams, quizzes and assignments"></div>
-<p class="mut" style="font-size:26px;margin-top:22px">Orange: exams. Yellow: quizzes. Green: assignments.</p></div></div>
+  <div class="row">
+    <div>
+      <div class="k reveal">The problem</div>
+      <h2 class="reveal" style="--d:1">Exam season is a pile-up.</h2>
+      <div class="reveal" style="--d:2"><span class="chip a">Exam dates</span><span class="chip">Assignments</span><span class="chip b">Classes</span><span class="chip c">Daily commitments</span></div>
+      <p class="sub reveal" style="--d:3">When everything lands at once, deadlines and revision can turn into last-minute panic.</p>
+    </div>
+    <div class="reveal" style="--d:2">
+      <div class="cal" id="cal" role="img" aria-label="Illustrative month calendar showing exams, quizzes, and assignments"></div>
+      <p class="mut" style="font-size:26px;margin-top:22px">A busy exam month, at a glance.</p>
+    </div>
+  </div>
 </section>
 
-<!-- === 3. SOLUTION FLOW === -->
+<!-- === 3. STUDENT JOURNEY === -->
 <section class="slide">
-<div class="k reveal">The solution</div>
-<h2 class="reveal" style="--d:1">One exam-season flow, start to finish.</h2>
-<div class="tl">
-<div class="reveal" style="--d:3"><div class="num">1</div><h3>Add</h3><p class="mut">Exams, subjects, difficulty, daily hours, free days and blocked time.</p></div>
-<div class="reveal" style="--d:4"><div class="num">2</div><h3>Plan</h3><p class="mut">A day-by-day schedule in 30-minute blocks that you can adjust.</p></div>
-<div class="reveal" style="--d:5"><div class="num">3</div><h3>Focus</h3><p class="mut">A timer linked to each block, with Chai, stretch and walk breaks.</p></div>
-<div class="reveal" style="--d:6"><div class="num">4</div><h3>Review</h3><p class="mut">Logged time, streaks, activity breakdowns and trends.</p></div>
-</div>
-<p class="sub reveal" style="--d:7">From last-minute preparation to a steady, organised routine.</p>
+  <div class="k reveal">The student journey</div>
+  <h2 class="reveal" style="--d:1">From assessment dates to a reviewable plan.</h2>
+  <div class="tl">
+    <div class="reveal" style="--d:2"><div class="num">1</div><h3>Add</h3><p class="mut">Subjects, exams, difficulty, prep needs and availability.</p></div>
+    <div class="reveal" style="--d:3"><div class="num">2</div><h3>Plan</h3><p class="mut">Generate a day-by-day routine in adjustable 30-minute blocks.</p></div>
+    <div class="reveal" style="--d:4"><div class="num">3</div><h3>Focus</h3><p class="mut">Start a session from a plan block, with breaks between study.</p></div>
+    <div class="reveal" style="--d:5"><div class="num">4</div><h3>Review</h3><p class="mut">Log sessions and see study time, streaks and trends.</p></div>
+  </div>
+  <p class="sub reveal" style="--d:6">A connected routine—not another disconnected checklist.</p>
 </section>
 
-<!-- === 4. FEATURES === -->
+<!-- === 4. PRODUCT WALKTHROUGH === -->
 <section class="slide">
-<div class="k reveal">What is inside</div>
-<h2 class="reveal" style="--d:1">Built for how students really study.</h2>
-<div class="g3">
-<div class="cd pop" style="--d:2"><h3>Home dashboard</h3><p>Upcoming papers, the next exam and study progress.</p></div>
-<div class="cd pop" style="--d:3"><h3>Personalised plan</h3><p>Hours, study window, free days and blocked commitments.</p></div>
-<div class="cd pop" style="--d:4"><h3>Calendar</h3><p>Exams, quizzes, assignments and vivas by date.</p></div>
-<div class="cd pop" style="--d:5"><h3>Focus timer</h3><p>Finish and log a session to tick off its linked block.</p></div>
-<div class="cd pop" style="--d:6"><h3>Study reports</h3><p>Streaks, trends, sessions and activity breakdowns.</p></div>
-<div class="cd pop" style="--d:7"><h3>English + Roman Urdu</h3><p>Light and dark themes, in a casual local voice.</p></div>
-</div>
+  <div class="k reveal">A look inside</div>
+  <h2 class="reveal" style="--d:1">One flow, from dates to focused study.</h2>
+  <div class="preview-cards">
+    <div class="cd preview-card pop" style="--d:2">
+      <div class="preview-label">01 · Assessments</div><h3>Know what is coming.</h3>
+      <div class="preview-row"><b>Subject</b><span>Exam date</span></div>
+      <div class="preview-row"><b>Difficulty</b><span>Prep estimate</span></div>
+      <div class="preview-row"><b>Calendar</b><span>Exams · quizzes · tasks</span></div>
+    </div>
+    <div class="cd preview-card pop" style="--d:3">
+      <div class="preview-label">02 · Study plan</div><h3>Fit study into your day.</h3>
+      <div class="preview-row"><b>Availability</b><span>Hours + study window</span></div>
+      <div class="preview-blocks"><i></i><i></i><i class="break"></i><i></i><i class="blocked"></i><i></i></div>
+      <p class="mut" style="font-size:25px">Study · break · blocked time</p>
+    </div>
+    <div class="cd preview-card pop" style="--d:4">
+      <div class="preview-label">03 · Focus + review</div><h3>Turn sessions into progress.</h3>
+      <div class="preview-row"><b>Focus timer</b><span>Start · pause · finish</span></div>
+      <div class="preview-row"><b>Log session</b><span>Update linked block</span></div>
+      <div class="preview-row"><b>Study report</b><span>Review time + trends</span></div>
+    </div>
+  </div>
+  <p class="preview-caption reveal" style="--d:5">Illustrative product-flow preview—not a live screenshot or student data.</p>
 </section>
 
 <!-- === 5. PLANNER LOGIC === -->
 <section class="slide">
-<div class="k reveal">How the planner thinks</div>
-<h2 class="reveal" style="--d:1">Your inputs in, a suggested day out.</h2>
-<div class="row"><ul class="l reveal" style="--d:2"><li>Assessment dates and difficulty</li><li>Estimated preparation needed</li><li>Daily hours and study window</li><li>Free weekdays and blocked times</li></ul>
-<div class="reveal" style="--d:3"><div class="blks" id="blks" role="img" aria-label="A day of 30-minute blocks: study, breaks and blocked time"></div>
-<p style="font-size:28px"><span class="chip b" style="font-size:26px;padding:6px 20px">Study</span><span class="chip" style="font-size:26px;padding:6px 20px">Break</span><span class="chip c" style="font-size:26px;padding:6px 20px">Blocked</span></p>
-<p class="mut" style="font-size:30px;margin-top:10px">Closer papers and higher difficulty get more of the remaining blocks. Add prayer, meals and classes as blocked time; prayer times are not fetched automatically. It is a suggestion, not a guarantee of readiness.</p></div></div>
+  <div class="k reveal">How the planner thinks</div>
+  <h2 class="reveal" style="--d:1">Student inputs shape a flexible suggestion.</h2>
+  <div class="row">
+    <ul class="l reveal" style="--d:2">
+      <li>Assessment dates, difficulty and prep needs</li>
+      <li>Daily study hours and study window</li>
+      <li>Free weekdays and blocked commitments</li>
+      <li>Adjust the plan when life changes</li>
+    </ul>
+    <div class="reveal" style="--d:3">
+      <div class="blks" id="blks" role="img" aria-label="Illustrative day of 30-minute study, break, and blocked-time segments"></div>
+      <p style="font-size:28px"><span class="chip b" style="font-size:26px;padding:6px 20px">Study</span><span class="chip" style="font-size:26px;padding:6px 20px">Break</span><span class="chip c" style="font-size:26px;padding:6px 20px">Blocked</span></p>
+      <p class="mut" style="font-size:27px;margin-top:10px"><strong>Before:</strong> dates and commitments compete for attention. <strong>After:</strong> an adjustable suggestion with study blocks, breaks and blocked time. Prayer times are not fetched automatically; add them yourself. The plan is not a guarantee of readiness.</p>
+    </div>
+  </div>
 </section>
 
-<!-- === 6. WHY NOT NOTION === -->
+<!-- === 6. DIFFERENTIATION === -->
 <section class="slide">
-<div class="k reveal">Why not just Notion or Google Calendar?</div>
-<h2 class="reveal" style="--d:1">Not better at everything. Focused on one job.</h2>
-<div class="g2">
-<div class="cd reveal" style="--d:2"><h3>General tools</h3><ul class="l sm"><li>Great and flexible if they already fit how you study</li><li>You build the system yourself</li><li>Timer and reports live elsewhere</li></ul></div>
-<div class="cd reveal" style="--d:3;background:var(--y)"><h3>Parhai Plan</h3><ul class="l sm"><li>Dates and availability in, schedule out</li><li>Timer, plan and reports connected</li><li>Roman Urdu and desi-flavoured breaks</li></ul></div>
-</div>
+  <div class="k reveal">Why Parhai Plan?</div>
+  <h2 class="reveal" style="--d:1">Focused on one job: exam-season planning.</h2>
+  <div class="g2">
+    <div class="cd reveal" style="--d:2"><h3>General-purpose tools</h3><ul class="l sm"><li>Flexible if your current setup already works</li><li>You assemble the workflow yourself</li><li>Timer and study reports may live elsewhere</li></ul></div>
+    <div class="cd reveal" style="--d:3;background:var(--y)"><h3>Parhai Plan</h3><ul class="l sm"><li>Assessment dates and availability shape a suggested schedule</li><li>Plan, focus timer and study reports connect</li><li>English, Roman Urdu and locally familiar breaks</li></ul></div>
+  </div>
+  <p class="sub reveal" style="--d:4">Not better at everything—purpose-built for this student workflow.</p>
 </section>
 
-<!-- === 7. CAMPUS COMMUNITY === -->
+<!-- === 7. STUDENT VOICE === -->
 <section class="slide">
-<div class="row"><div style="flex:.9">
-<div class="k reveal">Beyond the planner</div>
-<h2 class="reveal" style="--d:1">A campus community space.</h2>
-<ul class="l sm reveal" style="--d:2"><li>Pick a campus or request a missing one</li><li>Join classes by request or invite code</li><li>CRs share announcements, resources and events</li><li>Discussion threads and class notifications</li><li>Campus Admin access is campus-scoped</li></ul></div>
-<div class="stairs" role="img" aria-label="Role levels from Student up to Website Admin">
-<div class="pop" style="--d:3"><b>Student</b><span>Joins classes</span></div><div class="pop" style="--d:4"><b>CR</b><span>Runs a class</span></div><div class="pop" style="--d:5"><b>Campus Admin</b><span>Assigned campuses</span></div><div class="pop" style="--d:6"><b>Website Admin</b><span>Site-wide</span></div></div></div>
+  <div class="k reveal">Student voice</div>
+  <h2 class="reveal" style="--d:1">Designed to feel useful, not like more admin.</h2>
+  <div class="quote-layout">
+    <article class="quote-card pop" style="--d:2">
+      <blockquote>“Bhai saab, Design is so much apppealinggg. plus main pehlay bhi kuch tools use keay thayyyyy, but this was worth it.”</blockquote>
+      <div><p class="quote-byline">Taqi Haider · CUI – ABTD Campus</p><p class="quote-note">One shared comment; broader student feedback has not yet been validated.</p></div>
+    </article>
+    <div class="feedback-stack">
+      <article class="feedback-prompt reveal" style="--d:3"><h3>Next feedback to collect</h3><p>What changed in your exam-prep routine after trying Parhai Plan?</p></article>
+      <article class="feedback-prompt reveal" style="--d:4"><h3>Next feedback to collect</h3><p>Which feature helped most—and what still felt difficult?</p></article>
+    </div>
+  </div>
 </section>
 
-<!-- === 8. TECH STACK === -->
+<!-- === 8. CAMPUS COMMUNITY === -->
 <section class="slide">
-<div class="k reveal">Under the hood</div>
-<h2 class="reveal" style="--d:1">React on the front, Supabase behind it.</h2>
-<div class="arch reveal" style="--d:2"><div class="cd"><h3>Browser</h3><p>React 19, Vite 8, React Router 7. Local cache for resilience.</p></div><div class="ar">⇄</div>
-<div class="cd" style="background:var(--y)"><h3>Supabase</h3><p>Auth, PostgreSQL with row-level security, Edge Functions.</p></div><div class="ar">⇄</div>
-<div class="cd"><h3>Vercel</h3><p>Frontend deployment.</p></div></div>
-<p class="sub reveal mut" style="--d:4">Planner data syncs to the signed-in account and is cached locally. The Vercel frontend is live; the Supabase role-hierarchy migration and first Website Admin setup are still pending.</p>
+  <div class="row">
+    <div style="flex:.9">
+      <div class="k reveal">Beyond the planner</div>
+      <h2 class="reveal" style="--d:1">Campus workflows, with scoped roles.</h2>
+      <ul class="l sm reveal" style="--d:2"><li>Choose a campus or request a missing one</li><li>Join a class by request or invite code</li><li>CRs share announcements, resources and events</li><li>Members join discussions and receive class updates</li><li>Campus Admin permissions are campus-scoped</li></ul>
+    </div>
+    <div class="stairs" role="img" aria-label="Illustrative role levels from Student to Website Admin">
+      <div class="pop" style="--d:3"><b>Student</b><span>Joins classes</span></div><div class="pop" style="--d:4"><b>CR</b><span>Runs a class</span></div><div class="pop" style="--d:5"><b>Campus Admin</b><span>Assigned campuses</span></div><div class="pop" style="--d:6"><b>Website Admin</b><span>Site-wide</span></div>
+    </div>
+  </div>
 </section>
 
-<!-- === 9. DEMO + STATUS === -->
+<!-- === 9. ARCHITECTURE + PRIVACY === -->
 <section class="slide">
-<div class="k reveal">Try it</div>
-<h2 class="reveal" style="--d:1">A judge journey, and an honest status.</h2>
-<div class="g2">
-<div class="cd reveal" style="--d:2"><h3>Sandbox account</h3><ul class="l sm"><li>Use a disposable account: demo data replaces its planner data</li><li>Plan: tweak hours and blocked time</li><li>Calendar, then start a focus timer</li><li>Log a session after at least five minutes to show it in Report</li><li>Switch to Roman Urdu and dark mode</li></ul></div>
-<div class="cd reveal" style="--d:3;background:var(--c2)"><h3>Where we are</h3><ul class="l sm"><li>Vercel frontend, planner, timer and reports are live</li><li>Student feedback has not yet been documented</li><li>Supabase role migration and first Website Admin setup are pending</li></ul></div>
-</div>
-<div class="link-actions reveal" style="--d:4;margin-top:28px"><a class="link-button" href="https://parhaiplan.vercel.app" target="_blank" rel="noopener noreferrer">Open the live app<svg class="lucide lucide-arrow-up-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a></div>
+  <div class="k reveal">Under the hood</div>
+  <h2 class="reveal" style="--d:1">React on the front, Supabase behind it.</h2>
+  <div class="arch reveal" style="--d:2">
+    <div class="cd"><h3>Browser</h3><p>React 19, Vite 8, React Router 7. Local cache for resilience.</p></div><div class="ar">⇄</div>
+    <div class="cd" style="background:var(--y)"><h3>Supabase</h3><p>Auth, PostgreSQL with row-level security, Edge Functions.</p></div><div class="ar">⇄</div>
+    <div class="cd"><h3>Vercel</h3><p>Frontend deployment.</p></div>
+  </div>
+  <p class="sub reveal mut" style="--d:4">Planner data syncs to the signed-in account and is cached locally. Clearing browser data clears the local cache, not the cloud account. Never use real student records in a public demo.</p>
 </section>
 
-<!-- === 10. CLOSING === -->
+<!-- === 10. JUDGE DEMO === -->
+<section class="slide">
+  <div class="k reveal">Try it</div>
+  <h2 class="reveal" style="--d:1">A safe, hands-on judge journey.</h2>
+  <div class="g2">
+    <div class="cd reveal" style="--d:2"><h3>Student workflow</h3><ul class="l sm"><li>Sign in to a disposable sandbox account</li><li>Load demo data only if it is safe to replace that account’s planner data</li><li>Adjust study hours or blocked time; browse Calendar</li><li>Run a focus session for at least five minutes, then finish and log it</li><li>Open Report; try Roman Urdu and dark mode</li></ul></div>
+    <div class="cd reveal" style="--d:3;background:var(--c2)"><h3>What to explain</h3><ul class="l sm"><li>The plan is adjustable guidance, not a readiness guarantee</li><li>Logged focus time can update its linked block and report</li><li>Prayer times must be added as blocked time manually</li><li>Use test accounts and avoid real student records</li></ul></div>
+  </div>
+  <div class="link-actions reveal" style="--d:4;margin-top:28px"><a class="link-button" href="https://parhaiplan.vercel.app" target="_blank" rel="noopener noreferrer">Open the live app<svg class="lucide lucide-arrow-up-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a></div>
+</section>
+
+<!-- === 11. STATUS + ROADMAP === -->
+<section class="slide">
+  <div class="k reveal">Honest status</div>
+  <h2 class="reveal" style="--d:1">Live today. Clear about what is next.</h2>
+  <div class="g2">
+    <div class="cd reveal" style="--d:2"><h3>Available now</h3><ul class="l sm"><li>Vercel frontend, core planner, timer and reports are live</li><li>Supabase Auth, RLS-backed data and active Edge Functions</li><li>One attributed student comment; broader feedback is not validated</li><li>Planner data syncs to the signed-in account and caches locally</li></ul></div>
+    <div class="cd reveal" style="--d:3;background:var(--c2)"><h3>Pending / planned</h3><ul class="l sm"><li>Role-hierarchy migration and first Website Admin bootstrap are pending</li><li>Optional WhatsApp reminders</li><li>University timetable import</li><li>Shared study groups</li><li>Next: permissioned student interviews and usability testing</li></ul></div>
+  </div>
+  <p class="preview-caption reveal" style="--d:4">The planner is a suggestion, not a guarantee of exam readiness.</p>
+</section>
+
+<!-- === 12. CLOSING === -->
 <section class="slide dark">
-<svg class="cup pop" style="width:520px;height:560px;top:120px" role="img" aria-label="Illustration of a cup of chai"><use href="#cup"/></svg>
-<div class="k reveal">Next up</div>
-<h2 class="reveal" style="--d:1">Paper aa raha hai,<br>plan bana lo.</h2>
-<ul class="l reveal" style="--d:2"><li>Optional WhatsApp reminders</li><li>University timetable import</li><li>Shared study groups</li></ul>
-<div class="url link-actions reveal" style="--d:3"><a class="link-button" href="https://parhaiplan.vercel.app" target="_blank" rel="noopener noreferrer">Visit Parhai Plan<svg class="lucide lucide-arrow-up-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a></div>
-<div class="contact-links link-actions reveal" style="--d:4"><a class="link-button" href="https://github.com/zakiuhh/parhai-plan" target="_blank" rel="noopener noreferrer"><svg class="lucide lucide-github" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>GitHub</a><a class="link-button" href="mailto:zakiulhassan105@gmail.com"><svg class="lucide lucide-mail" viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>Email</a><a class="link-button" href="https://linkedin.com/in/zakiuh" target="_blank" rel="noopener noreferrer"><svg class="lucide lucide-linkedin" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg>LinkedIn</a></div>
+  <svg class="cup pop" style="width:520px;height:560px;top:120px" role="img" aria-label="Illustration of a cup of chai"><use href="#cup"/></svg>
+  <div class="k reveal">Parhai Plan</div>
+  <h2 class="reveal" style="--d:1">Paper aa raha hai,<br>plan bana lo.</h2>
+  <p class="sub reveal mut" style="--d:2">Help students move from last-minute prep to a steadier routine.</p>
+  <div class="url link-actions reveal" style="--d:3"><a class="link-button" href="https://parhaiplan.vercel.app" target="_blank" rel="noopener noreferrer">Visit Parhai Plan<svg class="lucide lucide-arrow-up-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a></div>
+  <div class="contact-links link-actions reveal" style="--d:4">
+    <a class="link-button" href="https://github.com/zakiuhh/parhai-plan" target="_blank" rel="noopener noreferrer"><svg class="lucide lucide-github" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>GitHub</a>
+    <a class="link-button" href="mailto:zakiulhassan105@gmail.com"><svg class="lucide lucide-mail" viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>Email</a>
+    <a class="link-button" href="https://linkedin.com/in/zakiuh" target="_blank" rel="noopener noreferrer"><svg class="lucide lucide-linkedin" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg>LinkedIn</a>
+  </div>
 </section>
-
 </main>
 <div class="hud"><b id="bar"></b></div><div class="cnt" id="cnt"></div>
 <div class="hot" id="hot" title="Edit mode (E)"></div></div>

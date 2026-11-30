@@ -11,29 +11,42 @@ students with their campus classes and classroom updates.
 
 ## Contents
 
-- [The problem and who faces it](#the-problem-and-who-faces-it)
+- [Problem and solution](#problem-and-solution)
 - [Student feedback](#student-feedback)
 - [Features](#features)
 - [Why not just Notion or Google Calendar?](#why-not-just-notion-or-google-calendar)
 - [Planner assumptions](#planner-assumptions)
-- [Demo steps for judges](#demo-steps-for-judges)
+- [Judge demo workflow](#judge-demo-workflow)
+- [Advanced role workflows](#advanced-role-workflows)
 - [Tech stack](#tech-stack)
 - [Folder structure](#folder-structure)
 - [Setup](#setup)
 - [Live app](#live-app)
+- [Production readiness](#production-readiness)
 - [Design credits](#design-credits)
 - [Future improvements](#future-improvements)
 - [Data and privacy](#data-and-privacy)
 - [Contact](#contact)
 
-## The problem and who faces it
+## Problem and solution
 
-During exam season, students have to keep dates, revision, classes, and everyday
-commitments in view at once. Parhai Plan explores a focused way to bring exam
-dates, a day-by-day study plan, a focus timer, and progress reports into one
-workflow. It is built with Pakistani university students in mind. This is the
-problem the project is designed to address, not a claim that it has been
-validated by student research yet.
+During exam season, university students struggle to manage exam dates, revision,
+classes, assignments, and everyday commitments all at once. Important deadlines
+and study sessions can easily become overwhelming without a clear routine.
+
+Parhai Plan is a study planner designed with Pakistani university students in
+mind. It brings assessment tracking, personalized day-by-day study scheduling, a
+focus timer, and study progress reports into one place. Students can enter their
+exam dates, subjects, difficulty levels, available study hours, and blocked time
+to generate a manageable study routine. It also supports English and Roman Urdu,
+making the experience more accessible to local students.
+
+The goal is to help students move from last-minute preparation to a more
+organized and consistent study routine.
+
+This is the project's problem-and-solution framing, not a claim of validated
+user research. See [Student feedback](#student-feedback) for what evidence still
+needs to be collected before making research claims.
 
 ## Student feedback
 
@@ -45,8 +58,10 @@ validated by student research yet.
 ## Features
 
 - **Home dashboard:** Review upcoming papers, study progress, and the next exam.
-- **Study plan:** Set daily study hours, a study window, free days, and blocked
-time, then generate a day-by-day plan.
+- **Personalized study plan:** Add subjects and assessments with dates,
+  difficulty, and estimated preparation needs. Set available study hours, a
+  study window, free days, and blocked commitments, then generate an adjustable
+  day-by-day plan in 30-minute blocks.
 - **Calendar:** Add and review exams, quizzes, assignments, vivas, and other
 assessments by date.
 - **Focus timer:** Start a focus session from a scheduled block or use a custom
@@ -56,15 +71,21 @@ walking.
 trends, and sessions.
 - **Personalization:** Use English or Roman Urdu, and switch between light and
   dark themes.
-- **Account and profile:** Sign in, maintain personal and institutional contact
-  details, and sync planner data across devices.
+- **Accounts and onboarding:** Sign up or sign in with Supabase Auth, complete
+  profile onboarding, and keep planner data associated with the signed-in
+  account. Planner changes sync through Supabase and are cached in the browser
+  for resilience.
+- **Profile settings:** Maintain display name and contact details, choose a
+  university campus, and manage account preferences.
 - **Campus directory:** Choose a university campus, request a missing campus,
   and track submitted campus requests.
-- **Classes and roles:** Join classes with invite codes. Class Representatives
-  can review join requests and manage classroom content. Campus Admin access is
-  scoped to assigned campuses; Website Admins have site-wide administration tools.
-- **Classrooms:** Share class announcements, documents, and events, and use
-  discussion threads with notifications for classroom activity.
+- **Campus classes and membership:** Find classes for a selected campus, ask to
+  join, or use an invite code. Class Representatives (CRs) manage the classes
+  where they have an active CR membership. Campus Admin permissions are scoped
+  to assigned campuses; Website Admins have site-wide administration tools.
+- **Classrooms:** CRs can publish announcements, share resources, and create
+  class events. Members can read classroom content and participate in discussion
+  threads; classroom activity can generate notifications.
 - **Personal notifications:** Review exam, calendar, and focus reminders
   separately from classroom updates.
 - **Demo data:** Load sample study data to explore the planner.
@@ -89,26 +110,83 @@ already fits the way you study.
 - Review and adjust the generated plan when your workload or availability
   changes.
 
-## Demo steps for judges
+## Judge demo workflow
 
-1. Start from a fresh test account if possible. On **Home**, select **Load demo data / Demo data load karo**. If confirmation appears, note that loading demo data replaces the planner data for the signed-in account.
-2. Explore the **Home** dashboard to see the sample papers, next exam, and study progress.
-3. Open **Calendar**, select a date with an assessment, and browse the month and upcoming assessment list.
-4. Open **Plan** and review the generated schedule. Expand availability settings to see the study-hours goal and blocked-time summary.
-5. Tick a scheduled study block, then use its timer link to open **Timer** with that block selected.
-6. Start the focus timer and pause/resume it to try the controls. For a short presentation, choose a custom focus duration longer than five minutes.
-7. Let it run for at least five minutes, then choose **Finish and log** before the countdown ends. A linked study block is marked complete when its session is logged.
-8. Open **Report** to see the logged session and updated study summary.
-9. If time allows, switch the language or theme from the header, then revisit a page to see the preference applied.
-10. With the Supabase campus migrations configured, open **Profile** to choose a campus, join a class with an invite code, and explore its classroom. Administrative actions require the matching test role.
+Use a dedicated sandbox account, not a personal account. The demo-data action
+replaces planner data for the signed-in account; use it only when that is safe.
+If a judge account has not been provided, use a fresh account only if live
+signup and email verification are available.
+
+### Core student journey
+
+1. Open the [live app](https://parhaiplan.vercel.app) and sign in to a sandbox
+   account. For a new account, complete profile onboarding first.
+2. On **Home**, load demo data if the account is disposable, and review upcoming
+   assessments, the next exam, and study progress.
+3. Open **Plan**. Review subjects and study blocks, then adjust study hours,
+   study window, free days, or blocked time to show how the routine responds to a
+   student's availability.
+4. Open **Calendar** to browse the assessment schedule and upcoming deadlines.
+5. Open a scheduled block's timer, or select a custom focus activity. Start,
+   pause, and resume a focus session. To demonstrate logging, let a session run
+   for at least five minutes, then choose **Finish and log** before the timer
+   ends. A linked block is marked complete when its session is logged.
+6. Open **Report** to show the newly logged session and updated study summary.
+7. Switch between English and Roman Urdu, and try the light/dark theme setting.
+
+### What to explain while presenting
+
+- The planner is a suggestion based on student-entered assessment dates,
+  difficulty, preparation needs, availability, and blocked commitments; it is
+  not a guarantee of exam readiness.
+- The focus timer is connected to the study plan so a completed, logged session
+  can update the linked block and appear in reports.
+- Planner data belongs to the signed-in account and is also cached locally for
+  resilience. Do not use real student records in a public demo.
+
+## Advanced role workflows
+
+These flows need separate sandbox accounts with the matching roles; do not grant
+roles to a judge's personal account just for a demo.
+
+### Student and campus reviewer
+
+1. In **Profile**, select a campus from the directory. The production directory
+   currently has a small starter set, so use a matching test campus.
+2. If the campus is missing, submit a campus request. A reviewer can open
+   `/campus/review` and approve or reject requests only when that account has
+   reviewer access. Notification delivery depends on production SMTP
+   configuration; verify it separately if email delivery is part of the demo.
+
+### Class Representative and classroom
+
+1. Use a test student account to select the same campus and request to join a
+   test class, or redeem a valid class invite.
+2. Sign in as the CR for that class to review requests and demonstrate classroom
+   announcements, resources, events, and threads.
+3. Return to the student account to show the classroom experience and
+   notifications available to class members.
+
+### Campus Admin and Website Admin
+
+- Campus Admin access is limited to assigned campuses and is intended for CR
+  access management—not global site administration.
+- Website Admins manage site-wide user and campus roles. The first Website Admin
+  must be bootstrapped by a trusted project owner; role assignment is not public
+  self-service.
+- For the final role hierarchy, use an isolated Supabase test project and
+  separate test accounts. The production hierarchy migration is currently
+  pending; see [Production readiness](#production-readiness) before planning a
+  live role-management demo.
 
 ## Tech stack
 
-- React 19 and Vite 8
-- React Router 7
-- Framer Motion
-- `@doodle-icons/react`
-- CSS
+- React 19, Vite 8, and React Router 7
+- Supabase Auth and PostgreSQL with row-level security (RLS)
+- Supabase Edge Functions for secure user management and campus-request
+  notifications
+- Framer Motion, `@doodle-icons/react`, and CSS
+- Vercel for the frontend deployment
 
 ## Folder structure
 
@@ -137,11 +215,12 @@ profile, campus, and classroom features.
 1. Configure `.env.local` with `VITE_SUPABASE_URL` and
    `VITE_SUPABASE_PUBLISHABLE_KEY` (see `.env.example`). The publishable key is
    intended for browser use; never put a service-role key in frontend variables.
-2. Apply the database migrations and deploy the `manage-users` Edge Function to
-   a dedicated development Supabase project. See
-   [`supabase/STAGE_3_SETUP.md`](supabase/STAGE_3_SETUP.md) for role setup and
-   development checks. Do not push migrations to production unless you intend
-   to deploy them there.
+2. Use a dedicated development Supabase project. Apply the migrations in
+   timestamp order and deploy `campus-request-notification` and `manage-users`.
+   Configure `SMTP_HOSTNAME`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_FROM`, and
+   `CAMPUS_REQUEST_NOTIFY_EMAIL` as Supabase Edge Function secrets only. Never
+   put SMTP credentials or the service-role key in frontend variables. Do not
+   push migrations to production unless you intend to deploy them there.
 3. Install dependencies from the project root:
 
    ```sh
@@ -164,6 +243,34 @@ npm run preview
 ## Live app
 
 [Visit Parhai Plan](https://parhaiplan.vercel.app)
+
+## Production readiness
+
+The frontend is deployed on Vercel. Supabase database migrations and Edge
+Functions are deployed separately; a successful Vercel build does not apply
+Supabase changes.
+
+At the latest production check (2026-11-30):
+
+- Production migrations are applied through
+  `20261130060000_profile_onboarding_website_admins.sql`.
+- `20261130070000_role_hierarchy_permissions.sql` is still pending. It changes
+  the role hierarchy and makes Website Admins the campus-review authority.
+- `campus-request-notification` and `manage-users` are active Edge Functions.
+  The required SMTP secret names are configured in Supabase; secret values are
+  never stored in this repository.
+- A first Website Admin has not yet been bootstrapped. The existing campus
+  reviewer is not automatically promoted by the pending migration. A trusted
+  project owner must decide which account should be the first Website Admin and
+  seed its authenticated user UUID before applying the migration.
+
+Until a Website Admin is seeded and the pending migration is applied and
+verified, do not describe production role management as fully deployed. Before
+rolling it out, a trusted project owner must seed the first Website Admin and
+decide whether the existing campus reviewer should also receive that role. Apply
+the role migration only after that access change is intentional, then verify
+reviewer and admin workflows with separate accounts. SMTP credentials belong in
+Supabase Edge Function secrets, never in this repository or frontend settings.
 
 ## Design credits
 

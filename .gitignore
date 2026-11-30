@@ -3,3 +3,7 @@ dist
 .env
 .env.*
 !.env.example
+
+# Project-owner Supabase deployment runbooks
+/supabase/STAGE_2_SETUP.md
+/supabase/STAGE_3_SETUP.md

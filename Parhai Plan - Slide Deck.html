@@ -1,95 +1,237 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Parhai Plan | GDGoC COMSATS Lahore Hackathon</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap">
 <style>
-/* === THEME TOKENS (edit colors/fonts here) === */
-:root{--blue:#4285f4;--red:#ea4335;--yellow:#fbbc04;--green:#34a853;--ink:#202124;--mut:#5f6368;--line:#dadce0;--soft:#f1f3f4;
---h:"Bricolage Grotesque","Trebuchet MS",sans-serif;--b:"Figtree","Segoe UI",sans-serif}
-/* === FIXED 1920x1080 STAGE === */
-*{box-sizing:border-box;margin:0}
-html,body{height:100%;background:#202124;overflow:hidden;font-family:var(--b);color:var(--ink)}
-#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center;background:#fff;overflow:hidden}
-.slide{position:absolute;inset:0;padding:90px 120px;visibility:hidden;opacity:0;pointer-events:none;transition:opacity .36s ease,visibility .36s}
-.slide.active{visibility:visible;opacity:1;pointer-events:auto}
-/* === ENTRANCE REVEALS === */
-.active .rv{animation:up .6s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0)*90ms)}
-@keyframes up{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.slide{transition:none}.active .rv{animation:none}}
-/* === SHARED SLIDE PARTS === */
-.bar{position:absolute;left:0;top:0;width:100%;height:14px;display:flex}
-.bar i{flex:1}.bar i:nth-child(1){background:var(--blue)}.bar i:nth-child(2){background:var(--red)}.bar i:nth-child(3){background:var(--yellow)}.bar i:nth-child(4){background:var(--green)}
-.k{font:600 28px var(--b);letter-spacing:.14em;text-transform:uppercase;color:var(--blue)}
-h2{font:800 84px/1.02 var(--h);letter-spacing:-.025em;margin:14px 0 12px}
-.lead{font-size:34px;line-height:1.4;color:var(--mut);max-width:1500px}
-.pill{display:inline-block;font:600 26px var(--b);padding:6px 22px;border-radius:99px;margin-left:20px;vertical-align:middle;letter-spacing:0;text-transform:none}
-.ip{background:var(--yellow);color:var(--ink)}.cur{background:var(--blue);color:#fff}.pl{background:var(--soft);color:var(--mut)}
-.grid{display:grid;gap:28px;margin-top:44px}
-.card{background:var(--soft);border-radius:20px;padding:30px 34px;border-top:10px solid var(--c)}
-.card b{display:block;font:800 38px var(--h);margin-bottom:10px}
-.card p{font-size:30px;line-height:1.35;color:var(--mut)}
-.foot{position:absolute;left:120px;right:120px;bottom:36px;display:flex;justify-content:space-between;font-size:24px;color:var(--mut)}
-/* === CUSTOM SLIDES === */
-.cover{display:grid;grid-template-columns:1.5fr 1fr;padding:0}
-.cover .l{padding:120px 100px 100px 120px;display:flex;flex-direction:column;justify-content:space-between}
-.cover h1{font:800 190px/.95 var(--h);letter-spacing:-.04em;margin:30px 0}
-.cover .r{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
-.cover .r div{display:flex;align-items:flex-end;padding:36px;font:800 44px var(--h);color:#fff}
-.shot{border:4px dashed var(--line);border-radius:24px;height:660px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:30px;color:var(--mut);padding:40px}
-.flow{display:flex;align-items:center;gap:24px;margin-top:60px}
-.node{flex:1;border-radius:22px;padding:34px;color:#fff;min-height:300px}
-.node b{display:block;font:800 40px var(--h);margin-bottom:12px}.node p{font-size:29px;line-height:1.35}
-.arrow{font-size:60px;color:var(--mut)}
-table{border-collapse:collapse;width:100%;margin-top:40px;font-size:32px}
-th,td{text-align:left;padding:22px 26px;border-bottom:2px solid var(--line)}
-th{font:800 30px var(--h);color:var(--mut);text-transform:uppercase;letter-spacing:.08em}
-.chain{display:flex;gap:18px;margin-top:44px;align-items:stretch}
-.br{flex:1;border-radius:18px;padding:24px;font:600 26px/1.3 var(--b);background:var(--soft);border-left:10px solid var(--c)}
-.br b{display:block;font:800 30px var(--h)}
-#ui{position:fixed;left:0;right:0;bottom:0;height:6px;background:#3c4043;z-index:1000}#pg{height:100%;background:var(--yellow);width:0;transition:width .3s}
+/* === THEME TOKENS: edit these to restyle the deck === */
+:root{--p:#fbf3e4;--c2:#f1e0c0;--ink:#16241d;--g:#12382c;--l:#1f7a5a;--o:#d2691e;--y:#eab543;--mut:#4f5f54;
+--fd:'Bricolage Grotesque',Georgia,serif;--fb:'DM Sans',Georgia,sans-serif}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden;background:#0c211a;font-family:var(--fb)}
 
-@media(prefers-reduced-motion:reduce){#pg{transition:none}}
+/* === FIXED 16:9 STAGE (1920x1080, scaled by JS) === */
+.vp{position:fixed;inset:0;overflow:hidden}
+.stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
+.slide{position:absolute;inset:0;padding:90px 110px;display:flex;flex-direction:column;justify-content:center;
+font-size:34px;line-height:1.35;color:var(--ink);
+background:radial-gradient(circle at 92% 6%,rgba(234,181,67,.3),transparent 38%),radial-gradient(circle at 4% 100%,rgba(31,122,90,.16),transparent 40%),var(--p);
+opacity:0;visibility:hidden;pointer-events:none;transform:scale(.975);
+transition:opacity .45s ease,transform .55s cubic-bezier(.2,.75,.25,1),visibility 0s linear .45s}
+.slide.active{opacity:1;visibility:visible;pointer-events:auto;transform:none;transition-delay:0s}
+.dark{color:var(--p);background:radial-gradient(circle at 78% 35%,rgba(210,105,30,.38),transparent 46%),var(--g)}
+
+/* === TYPE === */
+h1{font:800 150px/1 var(--fd);letter-spacing:-4px}
+h2{font:800 78px/1.05 var(--fd);letter-spacing:-2px;margin-bottom:46px}
+h3{font:800 40px/1.1 var(--fd);margin-bottom:12px}
+.k{font:800 26px var(--fd);letter-spacing:5px;text-transform:uppercase;color:var(--o);margin-bottom:26px}
+.dark .k{color:var(--y)}
+.sub{font-size:40px;max-width:1000px;margin-top:34px}
+.mut{color:var(--mut)}.dark .mut{color:#cfe0d2}
+.tag{font:800 54px var(--fd);color:var(--y);margin-top:30px}
+
+/* === LAYOUT + COMPONENTS (doodle / sticker style) === */
+.row{display:flex;gap:80px;align-items:center}.row>*{flex:1}
+.g2,.g3{display:grid;gap:36px}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}
+.cd{background:#fff8ea;border:4px solid var(--ink);border-radius:28px;padding:32px 38px;box-shadow:10px 10px 0 var(--ink)}
+.cd p{font-size:30px;color:var(--mut)}
+.chip{display:inline-block;border:4px solid var(--ink);border-radius:999px;padding:12px 30px;font:800 34px var(--fd);margin:0 14px 18px 0;background:var(--y)}
+.chip.a{background:var(--o);color:#fff}.chip.b{background:var(--l);color:#fff}.chip.c{background:#fff8ea}
+.num{width:96px;height:96px;border-radius:50%;background:var(--o);color:#fff;border:4px solid var(--ink);font:800 48px/88px var(--fd);text-align:center;margin-bottom:24px;position:relative;z-index:1}
+.tl{position:relative;display:flex;gap:36px;margin-top:30px}
+.tl:before{content:"";position:absolute;left:0;right:0;top:46px;height:6px;background:var(--ink);transform:scaleX(0);transform-origin:left;transition:transform 1s cubic-bezier(.65,0,.35,1)}
+.visible .tl:before{transform:scaleX(1)}.tl>div{flex:1}
+ul.l{list-style:none}ul.l li{padding:12px 0 12px 54px;position:relative;font-size:34px}
+ul.l li:before{content:"";position:absolute;left:0;top:22px;width:28px;height:28px;border-radius:50%;background:var(--o);border:4px solid var(--ink)}
+ul.l.sm li{font-size:30px;padding:8px 0 8px 54px}ul.l.sm li:before{top:16px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:12px;background:#fff8ea;border:4px solid var(--ink);border-radius:28px;padding:28px;box-shadow:10px 10px 0 var(--ink)}
+.cal i{font:700 30px/74px var(--fd);text-align:center;border-radius:16px;font-style:normal;background:var(--c2)}
+.cal i.e{background:var(--o);color:#fff}.cal i.q{background:var(--y)}.cal i.a{background:var(--l);color:#fff}
+.blks{display:flex;gap:8px;margin:24px 0}.blks i{flex:1;height:96px;border:4px solid var(--ink);border-radius:12px;background:var(--l)}
+.blks i.b{background:var(--y)}.blks i.x{background:repeating-linear-gradient(45deg,#d9ccb0,#d9ccb0 10px,#fff8ea 10px,#fff8ea 20px)}
+.stairs{display:flex;align-items:flex-end;gap:28px;height:430px}.stairs>div{flex:1;border:4px solid var(--ink);border-radius:24px 24px 0 0;padding:26px 28px;background:var(--y);box-shadow:8px 8px 0 var(--ink)}
+.stairs>div:nth-child(1){height:44%}.stairs>div:nth-child(2){height:62%;background:#f6c978}.stairs>div:nth-child(3){height:80%;background:var(--o);color:#fff}.stairs>div:nth-child(4){height:100%;background:var(--l);color:#fff}
+.stairs b{font:800 36px var(--fd);display:block;margin-bottom:6px}.stairs span{font-size:27px}
+.arch{display:flex;align-items:center;gap:26px}.arch .cd{flex:1}.ar{font:800 70px var(--fd);color:var(--o)}
+.url{margin-top:34px}
+.link-actions{display:flex;flex-wrap:wrap;align-items:center;gap:18px;margin-top:28px}
+.link-button{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:68px;padding:16px 26px;border:3px solid var(--ink);border-radius:999px;background:var(--g);color:var(--p);font:700 28px/1 var(--fb);text-decoration:none;box-shadow:5px 5px 0 var(--ink);transition:transform .2s ease,background-color .2s ease,color .2s ease,box-shadow .2s ease}
+.link-button:hover{background:var(--y);color:var(--ink);transform:translateY(-2px);box-shadow:5px 7px 0 var(--ink)}
+.link-button:focus-visible{outline:4px solid var(--o);outline-offset:7px}
+.link-button svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dark .link-button{background:var(--y);color:var(--ink);border-color:var(--y);box-shadow:5px 5px 0 rgba(0,0,0,.3)}
+.dark .link-button:hover{background:#ffd36a;color:var(--ink)}
+.contact-links{gap:14px;margin-top:18px}
+.contact-links .link-button{min-height:58px;padding:12px 20px;font-size:24px}
+.contact-links .link-button svg{width:22px;height:22px}
+.nav-hint{position:absolute;left:44px;bottom:28px;font-size:22px;opacity:.72}
+.hud{position:absolute;left:0;right:0;bottom:0;height:10px;background:rgba(0,0,0,.15)}.hud b{display:block;height:100%;width:0;background:var(--o);transition:width .5s}
+.cnt{position:absolute;right:44px;bottom:28px;font:700 24px var(--fd);opacity:.6}
+.cup{position:absolute;right:70px;top:150px;width:700px;height:740px}.steam{fill:none;stroke:var(--y);stroke-width:10;stroke-linecap:round;animation:steam 3s ease-in infinite}
+.steam:nth-of-type(2){animation-delay:1s}.steam:nth-of-type(3){animation-delay:2s}
+@keyframes steam{0%{transform:translateY(24px);opacity:0}40%{opacity:.9}100%{transform:translateY(-30px);opacity:0}}
+
+/* === MOTION: fade and lift reveal, triggered by .visible === */
+.reveal{opacity:0;transform:translateY(30px);transition:opacity .6s cubic-bezier(.16,1,.3,1),transform .6s cubic-bezier(.16,1,.3,1);transition-delay:calc(var(--d,0)*90ms)}
+.visible .reveal{opacity:1;transform:none}
+.pop{opacity:0;transform:scale(.9);transition:opacity .5s ease,transform .7s cubic-bezier(.2,1.35,.4,1);transition-delay:calc(var(--d,0)*90ms)}
+.visible .pop{opacity:1;transform:none}
+[contenteditable=true]{outline:3px dashed var(--o);outline-offset:6px}
+.hot{position:fixed;top:0;left:0;width:70px;height:70px;z-index:9}
+
+/* === REDUCED MOTION === */
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal,.pop{opacity:1!important;transform:none!important}.tl:before{transform:none!important}}
 </style>
 </head>
 <body>
-<div id="stage"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="cup" viewBox="0 0 400 440">
+<path class="steam" d="M110 150q-34-36 0-66t0-60"/><path class="steam" d="M190 150q-34-36 0-66t0-60"/><path class="steam" d="M270 150q-34-36 0-66t0-60"/>
+<ellipse cx="185" cy="395" rx="175" ry="30" fill="#eab543" stroke="#16241d" stroke-width="8"/>
+<path d="M55 190h260v80q0 110-130 110T55 270z" fill="#fbf3e4" stroke="#16241d" stroke-width="8"/>
+<path d="M315 215h30q42 0 42 42t-42 42h-34" fill="none" stroke="#16241d" stroke-width="8"/>
+<path d="M72 215h226" stroke="#d2691e" stroke-width="26"/><path d="M72 262h226" stroke="#1f7a5a" stroke-width="10"/></symbol></svg>
 
-<div id="ui" aria-hidden="true"><div id="pg"></div></div>
+<div class="vp"><main class="stage" id="st">
+
+<!-- === 1. TITLE === -->
+<section class="slide dark active visible">
+<svg class="cup pop" role="img" aria-label="Illustration of a cup of chai"><use href="#cup"/></svg>
+<div class="k reveal">GDGoC COMSATS Lahore · Problem to Product</div>
+<h1 class="reveal" style="--d:1">Parhai<br>Plan</h1>
+<div class="tag reveal" style="--d:2">Paper aa raha hai, plan bana lo.</div>
+<p class="sub reveal mut" style="--d:3">A study planner and campus space for Pakistani university students. Theme 03: Education.</p>
+<p class="nav-hint mut">Use ← →, scroll, or swipe to explore · links open directly</p>
+</section>
+
+<!-- === 2. PROBLEM === -->
+<section class="slide">
+<div class="row"><div>
+<div class="k reveal">The problem</div>
+<h2 class="reveal" style="--d:1">Exam season is a pile-up.</h2>
+<div class="reveal" style="--d:2"><span class="chip a">Exam dates</span><span class="chip">Assignments</span><span class="chip b">Classes</span><span class="chip c">Daily commitments</span></div>
+<p class="sub reveal" style="--d:3">Everything lands at once. Without a clear routine, deadlines and revision sessions turn into last-minute panic.</p>
+</div>
+<div class="reveal" style="--d:2"><div class="cal" id="cal" role="img" aria-label="A crowded month calendar with exams, quizzes and assignments"></div>
+<p class="mut" style="font-size:26px;margin-top:22px">Orange: exams. Yellow: quizzes. Green: assignments.</p></div></div>
+</section>
+
+<!-- === 3. SOLUTION FLOW === -->
+<section class="slide">
+<div class="k reveal">The solution</div>
+<h2 class="reveal" style="--d:1">One exam-season flow, start to finish.</h2>
+<div class="tl">
+<div class="reveal" style="--d:3"><div class="num">1</div><h3>Add</h3><p class="mut">Exams, subjects, difficulty, daily hours, free days and blocked time.</p></div>
+<div class="reveal" style="--d:4"><div class="num">2</div><h3>Plan</h3><p class="mut">A day-by-day schedule in 30-minute blocks that you can adjust.</p></div>
+<div class="reveal" style="--d:5"><div class="num">3</div><h3>Focus</h3><p class="mut">A timer linked to each block, with Chai, stretch and walk breaks.</p></div>
+<div class="reveal" style="--d:6"><div class="num">4</div><h3>Review</h3><p class="mut">Logged time, streaks, activity breakdowns and trends.</p></div>
+</div>
+<p class="sub reveal" style="--d:7">From last-minute preparation to a steady, organised routine.</p>
+</section>
+
+<!-- === 4. FEATURES === -->
+<section class="slide">
+<div class="k reveal">What is inside</div>
+<h2 class="reveal" style="--d:1">Built for how students really study.</h2>
+<div class="g3">
+<div class="cd pop" style="--d:2"><h3>Home dashboard</h3><p>Upcoming papers, the next exam and study progress.</p></div>
+<div class="cd pop" style="--d:3"><h3>Personalised plan</h3><p>Hours, study window, free days and blocked commitments.</p></div>
+<div class="cd pop" style="--d:4"><h3>Calendar</h3><p>Exams, quizzes, assignments and vivas by date.</p></div>
+<div class="cd pop" style="--d:5"><h3>Focus timer</h3><p>Finish and log a session to tick off its linked block.</p></div>
+<div class="cd pop" style="--d:6"><h3>Study reports</h3><p>Streaks, trends, sessions and activity breakdowns.</p></div>
+<div class="cd pop" style="--d:7"><h3>English + Roman Urdu</h3><p>Light and dark themes, in a casual local voice.</p></div>
+</div>
+</section>
+
+<!-- === 5. PLANNER LOGIC === -->
+<section class="slide">
+<div class="k reveal">How the planner thinks</div>
+<h2 class="reveal" style="--d:1">Your inputs in, a suggested day out.</h2>
+<div class="row"><ul class="l reveal" style="--d:2"><li>Assessment dates and difficulty</li><li>Estimated preparation needed</li><li>Daily hours and study window</li><li>Free weekdays and blocked times</li></ul>
+<div class="reveal" style="--d:3"><div class="blks" id="blks" role="img" aria-label="A day of 30-minute blocks: study, breaks and blocked time"></div>
+<p style="font-size:28px"><span class="chip b" style="font-size:26px;padding:6px 20px">Study</span><span class="chip" style="font-size:26px;padding:6px 20px">Break</span><span class="chip c" style="font-size:26px;padding:6px 20px">Blocked</span></p>
+<p class="mut" style="font-size:30px;margin-top:10px">Closer papers and higher difficulty get more of the remaining blocks. Add prayer, meals and classes as blocked time; prayer times are not fetched automatically. It is a suggestion, not a guarantee of readiness.</p></div></div>
+</section>
+
+<!-- === 6. WHY NOT NOTION === -->
+<section class="slide">
+<div class="k reveal">Why not just Notion or Google Calendar?</div>
+<h2 class="reveal" style="--d:1">Not better at everything. Focused on one job.</h2>
+<div class="g2">
+<div class="cd reveal" style="--d:2"><h3>General tools</h3><ul class="l sm"><li>Great and flexible if they already fit how you study</li><li>You build the system yourself</li><li>Timer and reports live elsewhere</li></ul></div>
+<div class="cd reveal" style="--d:3;background:var(--y)"><h3>Parhai Plan</h3><ul class="l sm"><li>Dates and availability in, schedule out</li><li>Timer, plan and reports connected</li><li>Roman Urdu and desi-flavoured breaks</li></ul></div>
+</div>
+</section>
+
+<!-- === 7. CAMPUS COMMUNITY === -->
+<section class="slide">
+<div class="row"><div style="flex:.9">
+<div class="k reveal">Beyond the planner</div>
+<h2 class="reveal" style="--d:1">A campus community space.</h2>
+<ul class="l sm reveal" style="--d:2"><li>Pick a campus or request a missing one</li><li>Join classes by request or invite code</li><li>CRs share announcements, resources and events</li><li>Discussion threads and class notifications</li><li>Campus Admin access is campus-scoped</li></ul></div>
+<div class="stairs" role="img" aria-label="Role levels from Student up to Website Admin">
+<div class="pop" style="--d:3"><b>Student</b><span>Joins classes</span></div><div class="pop" style="--d:4"><b>CR</b><span>Runs a class</span></div><div class="pop" style="--d:5"><b>Campus Admin</b><span>Assigned campuses</span></div><div class="pop" style="--d:6"><b>Website Admin</b><span>Site-wide</span></div></div></div>
+</section>
+
+<!-- === 8. TECH STACK === -->
+<section class="slide">
+<div class="k reveal">Under the hood</div>
+<h2 class="reveal" style="--d:1">React on the front, Supabase behind it.</h2>
+<div class="arch reveal" style="--d:2"><div class="cd"><h3>Browser</h3><p>React 19, Vite 8, React Router 7. Local cache for resilience.</p></div><div class="ar">⇄</div>
+<div class="cd" style="background:var(--y)"><h3>Supabase</h3><p>Auth, PostgreSQL with row-level security, Edge Functions.</p></div><div class="ar">⇄</div>
+<div class="cd"><h3>Vercel</h3><p>Frontend deployment.</p></div></div>
+<p class="sub reveal mut" style="--d:4">Planner data syncs to the signed-in account and is cached locally. The Vercel frontend is live; the Supabase role-hierarchy migration and first Website Admin setup are still pending.</p>
+</section>
+
+<!-- === 9. DEMO + STATUS === -->
+<section class="slide">
+<div class="k reveal">Try it</div>
+<h2 class="reveal" style="--d:1">A judge journey, and an honest status.</h2>
+<div class="g2">
+<div class="cd reveal" style="--d:2"><h3>Sandbox account</h3><ul class="l sm"><li>Use a disposable account: demo data replaces its planner data</li><li>Plan: tweak hours and blocked time</li><li>Calendar, then start a focus timer</li><li>Log a session after at least five minutes to show it in Report</li><li>Switch to Roman Urdu and dark mode</li></ul></div>
+<div class="cd reveal" style="--d:3;background:var(--c2)"><h3>Where we are</h3><ul class="l sm"><li>Vercel frontend, planner, timer and reports are live</li><li>Student feedback has not yet been documented</li><li>Supabase role migration and first Website Admin setup are pending</li></ul></div>
+</div>
+<div class="link-actions reveal" style="--d:4;margin-top:28px"><a class="link-button" href="https://parhaiplan.vercel.app" target="_blank" rel="noopener noreferrer">Open the live app<svg class="lucide lucide-arrow-up-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a></div>
+</section>
+
+<!-- === 10. CLOSING === -->
+<section class="slide dark">
+<svg class="cup pop" style="width:520px;height:560px;top:120px" role="img" aria-label="Illustration of a cup of chai"><use href="#cup"/></svg>
+<div class="k reveal">Next up</div>
+<h2 class="reveal" style="--d:1">Paper aa raha hai,<br>plan bana lo.</h2>
+<ul class="l reveal" style="--d:2"><li>Optional WhatsApp reminders</li><li>University timetable import</li><li>Shared study groups</li></ul>
+<div class="url link-actions reveal" style="--d:3"><a class="link-button" href="https://parhaiplan.vercel.app" target="_blank" rel="noopener noreferrer">Visit Parhai Plan<svg class="lucide lucide-arrow-up-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a></div>
+<div class="contact-links link-actions reveal" style="--d:4"><a class="link-button" href="https://github.com/zakiuhh/parhai-plan" target="_blank" rel="noopener noreferrer"><svg class="lucide lucide-github" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>GitHub</a><a class="link-button" href="mailto:zakiulhassan105@gmail.com"><svg class="lucide lucide-mail" viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>Email</a><a class="link-button" href="https://linkedin.com/in/zakiuh" target="_blank" rel="noopener noreferrer"><svg class="lucide lucide-linkedin" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg>LinkedIn</a></div>
+</section>
+
+</main>
+<div class="hud"><b id="bar"></b></div><div class="cnt" id="cnt"></div>
+<div class="hot" id="hot" title="Edit mode (E)"></div></div>
+
 <script>
-/* === SLIDE DATA: edit text here === */
-const C=['var(--blue)','var(--red)','var(--yellow)','var(--green)'];
-const cards=(a,cols)=>`<div class="grid" style="grid-template-columns:repeat(${cols},1fr)">`+a.map((x,i)=>`<div class="card rv" style="--c:${C[i%4]};--i:${i+2}"><b>${x[0]}</b><p>${x[1]}</p></div>`).join('')+'</div>';
-const head=(k,t,l,pill)=>`<div class="bar"><i></i><i></i><i></i><i></i></div><div class="k rv">${k}${pill?pill:''}</div><h2 class="rv" style="--i:1">${t}</h2>${l?`<p class="lead rv" style="--i:2">${l}</p>`:''}`;
-const ip='<span class="pill ip">In progress</span>',cur='<span class="pill cur">Current stage</span>',pl='<span class="pill pl">Planned</span>';
-const S=[
-`<div class="cover"><div class="l"><div><div class="k rv">GDGoC COMSATS Lahore · Hackathon</div><h1 class="rv" style="--i:1">Parhai<br>Plan</h1><p class="lead rv" style="--i:2">A study planner that starts private and grows into a class community.</p></div><div class="lead rv" style="--i:3;font-size:30px">Zaki Ul Hassan · github.com/zakiuhh/parhai-plan</div></div><div class="r"><div style="background:var(--blue)">Auth</div><div style="background:var(--red)">Campuses</div><div style="background:var(--yellow);color:var(--ink)">Communities</div><div style="background:var(--green)">CR tools</div></div></div>`,
-head('The problem','Study plans are personal, and classes are not',null)+cards([['Plans are scattered','Each student keeps their own plan, so there is no single trusted place for it.'],['Classes coordinate informally','Schedules and announcements travel through ad-hoc channels.'],['Privacy matters','A planner should keep each person’s data theirs unless they choose to join a class.']],3),
-head('The app today','Your datesheet, made doable','Parhai Plan turns exam dates into a realistic day-by-day study plan, with room for hard papers, blocked time and breaks. The homepage tagline is “A calm way to exam day.”')+cards([['Plan around your papers','Set study hours and blocked time, then shape a schedule that fits your week.'],['See what’s coming','Keep exams, quizzes, assignments and vivas together in one calendar.'],['Make focus count','Use the timer to work in sessions and log time toward your papers.']],3),
-head('A sample day','A day that feels doable','Focused blocks make a big workload easier to approach. This is the planner preview from the homepage.')+`<table class="rv" style="--i:3"><tr><th>Block</th><th>Length</th><th>Type</th></tr><tr><td>Biology revision</td><td>45 min</td><td>Focus</td></tr><tr><td>Chai break</td><td>10 min</td><td>Reset</td></tr><tr><td>Chemistry practice</td><td>30 min</td><td>Practice</td></tr></table><p class="lead rv" style="--i:4;margin-top:36px;font-size:30px">The planner has three views: Plan, Calendar and Timer. Your plan is saved privately to your account.</p>`,
-head('How it works','From datesheet to done','Start simply. Adjust as you go. Your plan is a helpful suggestion, and it can change when your week does.')+cards([['1. Add your papers','Enter exam dates and how much preparation each one needs.'],['2. Shape your week','Set your study window, daily goal, free days and blocked commitments.'],['3. Take the next block','Work through a session, log it, and use your progress to adjust.']],3),
-head('Purpose','Built around real student routines','Created for GDG on Campus COMSATS Lahore’s Problem to Product hackathon. Parhai Plan brings datesheets, prayer routines and realistic study time together in one place.')+cards([['Prayer routines','Part of the plan alongside papers, so study time stays realistic.'],['Breaks built in','Short resets, like a 10-minute chai break, sit between focus blocks.'],['Roman Urdu','A language toggle in the footer switches the interface to Roman Urdu.'],['Dark mode','A theme toggle sits in the footer, and the homepage is dark by default.'],['Private by design','Your planner is saved privately to your account.'],['Progress over pressure','One paper, one session, one cup of chai at a time.']],3),
-head('Architecture','Browser app on a hosted Supabase backend','No local database server is needed: Supabase hosts the database.')+`<div class="flow"><div class="node rv" style="--i:3;background:var(--blue)"><b>Web app</b><p>Student-facing planner in the browser.</p></div><div class="arrow">→</div><div class="node rv" style="--i:4;background:var(--red)"><b>Supabase Auth</b><p>Email/password and magic-link sign-in.</p></div><div class="arrow">→</div><div class="node rv" style="--i:5;background:var(--green)"><b>Supabase database</b><p>Planner, campus and class data, guarded by database policies.</p></div></div>`,
-head('Stage 1','Authentication and personal data',null,ip)+cards([['Sign up and sign in','Email/password accounts, plus magic links.'],['Private by default','Each person’s planner data is saved privately in Supabase.'],['Import or start fresh','New accounts choose to import old browser data or begin clean.'],['Still to finish','Code is on feature/supabase-stage-1, uncommitted. The SQL migration and an end-to-end test remain.']],2),
-head('Stage 2','Universities, campuses and missing-campus requests',null,pl)+cards([['Campus directory','Students pick their university and campus from a list.'],['Request a missing campus','If theirs is absent, they submit a request that is stored for review.'],['Secure notification','SMTP credentials stay server-side, never in frontend .env variables.'],['Separate email setup','Supabase Auth emails and campus-request notifications may need different email configuration.']],2),
-head('Stage 3','Communities and class membership',null,cur)+`<table class="rv" style="--i:2"><tr><th>Role</th><th>Purpose</th></tr><tr><td>Student</td><td>Joins a community or class under clear invite or approval rules</td></tr><tr><td>CR</td><td>Class representative with approved controls for their own class</td></tr><tr><td>Admin</td><td>Oversees the platform, including campus requests</td></tr></table><p class="lead rv" style="--i:3;margin-top:36px;font-size:30px">Roles are enforced by database policies, not just the interface.</p>`,
-head('Security','Access rules live in the database',null)+cards([['Policy-enforced roles','Student, CR and admin permissions are checked by the database.'],['Private personal data','Each person can only reach their own planner data.'],['Class-limited power','A CR’s permissions stop at their own class.'],['Tests to come','Access rules and account separation are tested in the polish stage.']],2),
-head('Stage 4','CR class tools',null,pl)+cards([['Manage class details','Approved controls for the CR’s own class.'],['Share announcements','Post updates to classmates in one place.'],['Coordinate schedules','Keep the class timetable aligned.']],3),
-head('Stage 5','Polish and rollout',null,pl)+cards([['Test access rules','Verify permissions and account separation.'],['Deployment settings','Prepare configuration for release.'],['Later additions','WhatsApp reminders, timetable import and shared study groups.']],3),
-head('Roadmap','One branch per stage, built in order','Stage 2 branches from Stage 1, not main, because campus accounts depend on authentication. Later stages build on the preceding branch. main changes only when explicitly merged.')+`<div class="chain rv" style="--i:3"><div class="br" style="--c:var(--blue)"><b>Stage 1</b>feature/supabase-stage-1</div><div class="br" style="--c:var(--red)"><b>Stage 2</b>Campuses, from Stage 1</div><div class="br" style="--c:var(--yellow)"><b>Stage 3</b>Communities</div><div class="br" style="--c:var(--green)"><b>Stage 4–5</b>CR tools, rollout</div></div>`,
-`<div class="bar"><i></i><i></i><i></i><i></i></div><div class="k rv">Where it stands</div><h2 class="rv" style="--i:1;font-size:120px">Planner to<br>class community</h2><p class="lead rv" style="--i:2;margin-top:30px">Work has reached Stage 3. Stage 1 needs its SQL migration and an end-to-end test; Stages 4 and 5 come next.</p><p class="lead rv" style="--i:3;margin-top:30px;color:var(--ink)"><b>Zaki Ul Hassan</b> · github.com/zakiuhh/parhai-plan</p>`
-];
-/* === DECK ENGINE: scaling, navigation, progress === */
-const st=document.getElementById('stage');let n=0;
-st.innerHTML=S.map((h,i)=>`<section class="slide${i?'':' active'}">${h}${i&&i<S.length-1?`<div class="foot"><span>Parhai Plan · GDGoC COMSATS Lahore Hackathon</span><span>${i+1} / ${S.length}</span></div>`:''}</section>`).join('');
-const sl=[...st.children];
-function go(i){n=Math.max(0,Math.min(S.length-1,i));sl.forEach((s,j)=>s.classList.toggle('active',j===n));document.getElementById('pg').style.width=((n+1)/S.length*100)+'%'}
-function fit(){st.style.transform=`translate(-50%,-50%) scale(${Math.min(innerWidth/1920,innerHeight/1080)})`}
+/* === BUILD DECORATIVE ELEMENTS === */
+const cal=document.getElementById('cal'),T={4:'e',9:'q',12:'a',17:'e',20:'q',23:'a',26:'e'};
+for(let d=1;d<=28;d++){const c=document.createElement('i');c.textContent=d;c.className='reveal '+(T[d]||'');c.style.setProperty('--d',d/3);cal.appendChild(c)}
+const blks=document.getElementById('blks');
+'SSSSbSSSXXSSSbSS'.split('').forEach((t,n)=>{const c=document.createElement('i');c.className=t=='b'?'b pop':t=='X'?'x pop':'pop';c.style.setProperty('--d',n/2);blks.appendChild(c)});
+
+/* === SLIDE CONTROLLER === */
+const S=[...document.querySelectorAll('.slide')],st=document.getElementById('st');let i=0,edit=false,lock=0;
+function fit(){const f=Math.min(innerWidth/1920,innerHeight/1080);st.style.transform=`translate(${(innerWidth-1920*f)/2}px,${(innerHeight-1080*f)/2}px) scale(${f})`}
+function go(n){i=Math.max(0,Math.min(n,S.length-1));S.forEach((s,k)=>{s.classList.toggle('active',k==i);s.classList.toggle('visible',k==i)});
+document.getElementById('bar').style.width=(i+1)/S.length*100+'%';document.getElementById('cnt').textContent=(i+1)+' / '+S.length}
+function toggleEdit(){edit=!edit;st.querySelectorAll('h1,h2,h3,p,li,.tag').forEach(e=>e.contentEditable=edit)}
 addEventListener('resize',fit);fit();go(0);
-addEventListener('keydown',e=>{if(e.target.isContentEditable||['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName))return;if(['ArrowRight','ArrowDown',' ','PageDown'].includes(e.key)){e.preventDefault();go(n+1)}if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();go(n-1)}if(e.key==='Home')go(0);if(e.key==='End')go(S.length-1)});
-let x0=null;addEventListener('touchstart',e=>x0=e.touches[0].clientX,{passive:true});addEventListener('touchend',e=>{if(x0===null)return;const d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>40)go(n+(d<0?1:-1));x0=null},{passive:true});
+addEventListener('keydown',e=>{if(edit&&e.key!='Escape'&&e.key.toLowerCase()!='e'||e.target.isContentEditable)return;
+if(['ArrowRight','ArrowDown',' ','PageDown'].includes(e.key)){e.preventDefault();go(i+1)}
+else if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();go(i-1)}
+else if(e.key.toLowerCase()=='e'||e.key=='Escape'&&edit)toggleEdit()});
+let x0=0;addEventListener('touchstart',e=>x0=e.touches[0].clientX);
+addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>50&&!edit)go(i+(d<0?1:-1))});
+addEventListener('wheel',e=>{if(edit||Date.now()-lock<700)return;lock=Date.now();go(i+(e.deltaY>0?1:-1))});
+document.getElementById('hot').addEventListener('click',toggleEdit);
 </script>
 </body>
 </html>

@@ -17,6 +17,7 @@ const landingNavItems = [
   { id: 'home', href: '/#landing-main' },
   { id: 'features', href: '/#features' },
   { id: 'steps', href: '/#how-it-works' },
+  { id: 'reviews', href: '/#student-reviews' },
   { id: 'about', href: '/#about' },
   { id: 'faq', href: '/#faq' },
   { id: 'signIn', to: '/login' },
@@ -26,6 +27,7 @@ const landingSections = [
   { id: 'home', sectionId: 'landing-main' },
   { id: 'features', sectionId: 'features' },
   { id: 'steps', sectionId: 'how-it-works' },
+  { id: 'reviews', sectionId: 'student-reviews' },
   { id: 'about', sectionId: 'about' },
   { id: 'faq', sectionId: 'faq' },
 ]
@@ -34,6 +36,7 @@ function isLandingItemActive(id, pathname, hash) {
   if (id === 'home') return pathname === '/' && (!hash || hash === '#landing-main')
   if (id === 'features') return pathname === '/' && hash === '#features'
   if (id === 'steps') return pathname === '/' && hash === '#how-it-works'
+  if (id === 'reviews') return pathname === '/' && hash === '#student-reviews'
   if (id === 'about') return (pathname === '/about' && hash !== '#about-faq') || (pathname === '/' && hash === '#about')
   if (id === 'faq') return (pathname === '/about' && hash === '#about-faq') || (pathname === '/' && hash === '#faq')
   return false

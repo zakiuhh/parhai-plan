@@ -6,6 +6,7 @@
     "navigation": "Main navigation",
     "featuresLink": "What you get",
     "stepsLink": "How it works",
+    "reviewsLink": "Reviews",
     "signIn": "Sign in",
     "backHome": "Back to landing page",
     "eyebrow": "A calmer way to exam day",
@@ -85,6 +86,13 @@
         "description": "Work through a session, log it, and use your progress to adjust."
       }
     },
+    "reviewsEyebrow": "Student feedback · Roman Urdu",
+    "reviewsTitle": "What students are saying.",
+    "reviewsDescription": "Comments shared by students, presented in Roman Urdu. Their feedback helps us make Parhai Plan more useful.",
+    "reviewsInviteEyebrow": "Your turn",
+    "reviewsInviteTitle": "Submit your feedback",
+    "reviewsInviteDescription": "Tell us what helped, what could be better, or what you would like to see next.",
+    "reviewsInviteAction": "Send feedback",
     "closingEyebrow": "A little room to breathe",
     "closingTitle": "Your next paper can feel more manageable.",
     "closingDescription": "Start with your datesheet. We’ll help you turn it into smaller next steps."

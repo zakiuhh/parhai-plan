@@ -6,6 +6,7 @@
     "navigation": "Navigation",
     "featuresLink": "Iskat Features",
     "stepsLink": "Working",
+    "reviewsLink": "Students ki rai",
     "signIn": "Sign in karain",
     "backHome": "Landing page par wapis jayein",
     "eyebrow": "Exam day tak thora sa sukoon",
@@ -85,6 +86,13 @@
         "description": "Session main Focus karain, phir progress dekh kar plan badlain."
       }
     },
+    "reviewsEyebrow": "Students ki feedback · Roman Urdu",
+    "reviewsTitle": "Students kya keh rahay hain.",
+    "reviewsDescription": "Students ke comments Roman Urdu mein. Unki feedback se hum Parhai Plan ko mazeed behtar banatay hain.",
+    "reviewsInviteEyebrow": "Ab aapki baari",
+    "reviewsInviteTitle": "Apni feedback bhejein",
+    "reviewsInviteDescription": "Batayein ke kya acha laga, kya behtar ho sakta hae, ya aap agay konsa feature dekhna chahtay hain.",
+    "reviewsInviteAction": "Feedback email karain",
     "closingEyebrow": "Thora sa Gap lay saktay hain?",
     "closingTitle": "Agla paper thora manageable ho sakta hae.",
     "closingDescription": "Datesheet ka deta add karain, and we'll help you break it in simpler Steps."

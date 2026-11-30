@@ -410,6 +410,38 @@
 .landing-feature-card__action .landing-icon { width: 17px; height: 17px; }
 .landing-feature-card__action:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px;}
 
+.landing-reviews { margin-bottom: 88px; scroll-margin-top: 110px; }
+.landing-reviews .landing-section-heading { max-width: 720px; }
+.landing-reviews__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.landing-review-card {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 250px;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: clamp(22px, 3vw, 30px);
+  overflow: hidden;
+  border: 1.5px solid color-mix(in srgb, var(--line) 15%, transparent);
+  border-radius: 22px;
+  background: var(--surface);
+  box-shadow: 3px 4px 0 color-mix(in srgb, var(--ink) 7%, transparent);
+}
+.landing-review-card__quote-mark { position: absolute; top: 12px; right: 24px; color: color-mix(in srgb, var(--accent) 42%, transparent); font-family: var(--font-heading); font-size: 5rem; line-height: 1; pointer-events: none; }
+.landing-review-card blockquote { max-width: 54ch; margin: 0; color: var(--ink); font-family: var(--font-display); font-size: 1rem; font-weight: 600; line-height: 1.75; }
+.landing-review-card__byline { display: grid; gap: 4px; margin-top: auto; padding-top: 22px; }
+.landing-review-card__byline strong { font-size: 0.9rem; }
+.landing-review-card__byline span { color: var(--ink-soft); font-size: 0.78rem; }
+.landing-review-card--submit { justify-content: center; border-color: color-mix(in srgb, var(--accent) 24%, var(--line)); background: color-mix(in srgb, var(--pastel-mint) 62%, var(--surface)); }
+.landing-review-card--submit .eyebrow { margin: 0 0 8px; color: var(--accent-ink); }
+.landing-review-card--submit h3 { margin: 0; font-family: var(--font-display); font-size: 1.35rem; letter-spacing: -0.035em; }
+.landing-review-card__description { max-width: 42ch; margin: 10px 0 0; color: var(--ink-soft); font-size: 0.88rem; line-height: 1.6; }
+.landing-review-card__action { display: inline-flex; align-items: center; gap: 8px; margin-top: 18px; color: var(--accent-ink); font-size: 0.88rem; font-weight: 750; text-decoration-color: color-mix(in srgb, var(--accent) 65%, transparent); text-underline-offset: 4px; }
+.landing-review-card__action .landing-icon { width: 19px; height: 19px; }
+.landing-review-card__email { margin-top: 8px; color: var(--ink-soft); font-size: 0.8rem; text-underline-offset: 4px; }
+.landing-review-card__action:focus-visible,
+.landing-review-card__email:focus-visible { border-radius: 4px; outline: 2px solid var(--accent); outline-offset: 4px; }
+
 .landing-how {
   display: grid;
   grid-template-columns: minmax(230px, 0.75fr) minmax(0, 1.25fr);
@@ -569,6 +601,8 @@
   .landing-feature-card,
   .landing-feature-card:last-child { min-height: 0; grid-column: auto; padding: 21px; }
   .landing-feature-card h3 { margin-top: 16px; }
+  .landing-reviews { margin-bottom: 54px; }
+  .landing-reviews__grid { grid-template-columns: 1fr; gap: 12px; }
   .landing-how { gap: 24px; margin-bottom: 54px; padding: 24px 18px; border-radius: 21px; }
   .landing-about { gap: 18px; margin-bottom: 54px; padding: 24px 18px; border-radius: 21px; }
   .landing-about__copy h2 { font-size: clamp(2.1rem, 9vw, 2.8rem); }

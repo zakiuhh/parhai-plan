@@ -50,10 +50,29 @@ needs to be collected before making research claims.
 
 ## Student feedback
 
-> **TODO:** Replace this placeholder with real student feedback before
-> presenting research results. Add permissioned quotes, the honest number of
-> students who gave feedback, when and how it was collected, and what changed in
-> the product as a result. Do not invent quotes or counts.
+These comments were shared by students and are presented in Roman Urdu on the
+landing page. They reflect individual experiences and are not a representative
+user study.
+
+> "Main zyada tar apni exam dates WhatsApp ya Notes waghera mein rakhta hoon,
+> and Now, Parhai plan has solved this Problem."
+>
+> — Ahmed Ali (University of Sialkot - BBA)
+
+> "Lovedthe Study plan generator ideaaaa. Aur It's so cool too.
+> And yeh meray paas available time kay according chalta hae."
+>
+> — Ms Hifza (Preparing for LAT)
+
+> "Focus timer is damn simple and Useful. Ismain aur bhi Extra Customization kay
+> option hon to, it would be more better."
+>
+> — Taqi Haider (CUI - Abbotabad Campus)
+
+### Feedback collection
+
+We are collecting feedback from university students to understand
+their study habits, identify usability issues, and improve **Parhai Plan**.
 
 ## Features
 

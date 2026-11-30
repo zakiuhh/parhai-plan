@@ -580,7 +580,7 @@
 
 @media (max-width: 1024px) {
   .site-header { flex-wrap: wrap; justify-content: space-between; gap: 10px 16px; }
-  .pill-nav { order: 3; width: 100%; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; overflow: visible; }
+  .pill-nav { order: 3; width: 100%; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; overflow: visible; }
   .empty-dashboard__hero { grid-template-columns: minmax(0, 1fr) minmax(260px, 0.82fr); gap: 24px; }
   .page-intro__card .card__content { gap: 24px; }
   .subject-overview__list { grid-template-columns: 1fr; }

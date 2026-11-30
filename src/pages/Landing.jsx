@@ -4,6 +4,7 @@ import { ArrowCircleDown, ArrowCircleRight, Bookmark, Calendar, Checklist, Clock
 import { Link } from 'react-router-dom'
 import { t } from '../i18n'
 import { ChaiCupDoodle } from '../components/Doodles'
+import { LandingReviews } from '../components/LandingReviews'
 import './landing.css'
 
 const previewModes = [
@@ -290,6 +291,8 @@ export function LandingPage({ language }) {
             ))}
           </div>
         </section>
+
+        <LandingReviews language={language} reduceMotion={reduceMotion} />
 
         <motion.section
           className="landing-about"

@@ -151,6 +151,7 @@ function App() {
 
       features: t('landing.featuresLink', language),
       steps: t('landing.stepsLink', language),
+      reviews: t('landing.reviewsLink', language),
       faq: t('pages.about.jumpFaq', language),
       signIn: t('landing.signIn', language),
     },

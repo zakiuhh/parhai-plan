@@ -4,7 +4,6 @@ import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { useAppState } from './AppStateContext'
 import { useAuth } from './auth/AuthContext'
 import {
-  AccountBar,
   AuthLoadingScreen,
   AuthScreen,
   ImportLegacyDataScreen,
@@ -15,15 +14,20 @@ import { Layout } from './components/Layout'
 import { PublicSiteLayout } from './components/PublicSiteLayout'
 import { SubjectFormDialog } from './components/SubjectFormDialog'
 import { useTheme } from './hooks/useTheme'
+import { supabase } from './lib/supabase'
 import { t } from './i18n'
 import { createId } from './utils/ids'
 import { createDemoData } from './data/demo'
 import { AboutPage } from './pages/About'
 import { CalendarPage } from './pages/Calendar'
-import { CampusPage } from './pages/Campus'
+
 import { CampusReviewPage } from './pages/CampusReview'
+import { ClassroomPage } from './pages/Classroom'
 import { HomePage } from './pages/Home'
 import { NotFoundPage } from './pages/NotFound'
+import { OnboardingPage } from './pages/Onboarding'
+import { ProfilePage } from './pages/Profile'
+import { AdminUsersPage } from './pages/AdminUsers'
 import { PlanPage } from './pages/Plan'
 import { ReportPage } from './pages/Report'
 import { TimerPage } from './pages/Timer'
@@ -70,6 +74,7 @@ function App() {
     logs,
     settings,
     blocks,
+    timer,
     replaceStudyData,
     loadStatus,
     ownerId,
@@ -86,10 +91,36 @@ function App() {
   const [editingSubject, setEditingSubject] = useState(null)
   const [subjectToDelete, setSubjectToDelete] = useState(null)
   const [demoConfirmationOpen, setDemoConfirmationOpen] = useState(false)
+  const [onboardingCompleted, setOnboardingCompleted] = useState(null)
   const preferredLanguage = migrationData?.prefs?.language ?? prefs.language
   const language = supportedLanguages.has(preferredLanguage) ? preferredLanguage : 'en'
   const updateTheme = useCallback((theme) => setPrefs({ theme }), [setPrefs])
   const { theme, toggleTheme } = useTheme({ theme: prefs.theme, onThemeChange: updateTheme })
+
+  useEffect(() => {
+    if (!auth.user || !supabase) {
+      setOnboardingCompleted(null)
+      return undefined
+    }
+    let active = true
+    setOnboardingCompleted(null)
+    supabase.from('profiles').select('onboarding_completed_at').eq('id', auth.user.id).maybeSingle()
+      .then((profileResult) => {
+        if (!active) return
+        if (profileResult.error) {
+          console.error('Could not check profile onboarding status:', profileResult.error)
+          setOnboardingCompleted(false)
+        } else {
+          setOnboardingCompleted(Boolean(profileResult.data?.onboarding_completed_at))
+        }
+      })
+      .catch((error) => {
+        if (!active) return
+        console.error('Could not load profile onboarding status:', error)
+        setOnboardingCompleted(false)
+      })
+    return () => { active = false }
+  }, [auth.user?.id])
 
   useEffect(() => {
     document.documentElement.lang = language === 'en' ? 'en' : 'ur-Latn'
@@ -116,6 +147,8 @@ function App() {
       timer: t('nav.timer', language),
       report: t('nav.report', language),
       about: t('nav.about', language),
+      profile: t('nav.profile', language),
+
       features: t('landing.featuresLink', language),
       steps: t('landing.stepsLink', language),
       faq: t('pages.about.jumpFaq', language),
@@ -129,6 +162,10 @@ function App() {
     brand: t('brand', language),
     tagline: t('tagline', language),
     footerNote: t('footer.note', language),
+    settingsLabel: t('footer.settings', language),
+    switchLanguage: t('header.switchLanguage', language),
+    languageTarget: t(language === 'en' ? 'language.romanUrdu' : 'language.english', language),
+    themeMode: t('header.themeMode', language),
   }
 
   const toggleLanguage = useCallback((origin) => {
@@ -231,7 +268,9 @@ function App() {
       />
     )
   }
-  if (ownerId !== auth.user.id || loadStatus === 'loading') return <AuthLoadingScreen language={language} />
+  if (ownerId !== auth.user.id || loadStatus === 'loading' || onboardingCompleted === null) return <AuthLoadingScreen language={language} />
+  if (!onboardingCompleted && location.pathname !== '/onboarding') return <Navigate to="/onboarding" replace />
+  if (onboardingCompleted && location.pathname === '/onboarding') return <Navigate to="/dashboard" replace />
   if (loadStatus === 'migration') {
     return (
       <ImportLegacyDataScreen
@@ -252,15 +291,6 @@ function App() {
         headerLabels={headerLabels}
         footerLabels={footerLabels}
         chaiLabel={t('chai.break', language)}
-        account={(
-          <AccountBar
-            email={auth.user.email}
-            language={language}
-            syncStatus={syncStatus}
-            onSignOut={auth.signOut}
-            onRetrySync={retrySync}
-          />
-        )}
       >
         <Routes>
           <Route
@@ -270,6 +300,10 @@ function App() {
                 language={language}
                 subjects={subjects}
                 logs={logs}
+                blocks={blocks}
+                timer={timer}
+                prefs={prefs}
+                setPrefs={setPrefs}
                 onLoadDemo={requestLoadDemo}
                 onAddSubject={openAddSubject}
                 onEditSubject={openEditSubject}
@@ -284,6 +318,10 @@ function App() {
                 language={language}
                 subjects={subjects}
                 logs={logs}
+                blocks={blocks}
+                timer={timer}
+                prefs={prefs}
+                setPrefs={setPrefs}
                 onLoadDemo={requestLoadDemo}
                 onAddSubject={openAddSubject}
                 onEditSubject={openEditSubject}
@@ -292,8 +330,12 @@ function App() {
             )}
           />
           <Route path="/plan" element={<PlanPage language={language} />} />
-          <Route path="/campus" element={<CampusPage language={language} />} />
+          <Route path="/campus" element={<Navigate to="/profile#campus-settings" replace />} />
+          <Route path="/campus/classes/:classId" element={<ClassroomPage language={language} />} />
           <Route path="/campus/review" element={<CampusReviewPage language={language} />} />
+          <Route path="/profile" element={<ProfilePage language={language} syncStatus={syncStatus} onRetrySync={retrySync} />} />
+          <Route path="/admin/users" element={<AdminUsersPage language={language} />} />
+          <Route path="/onboarding" element={<OnboardingPage language={language} onComplete={() => setOnboardingCompleted(true)} />} />
           <Route
             path="/calendar"
             element={(

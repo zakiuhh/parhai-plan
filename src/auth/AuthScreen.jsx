@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { AnimatePresence, m as motion, useReducedMotion } from 'framer-motion'
 import { ArrowCircleLeft, ArrowCircleRight, Lock, Star } from '@doodle-icons/react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { t } from '../i18n'
 import { Button } from '../components/Button'
 import './auth.css'
@@ -31,6 +31,7 @@ export function AuthScreen({ language, auth }) {
   const [verificationCode, setVerificationCode] = useState('')
   const [resending, setResending] = useState(false)
   const [resendCooldown, setResendCooldown] = useState(0)
+  const navigate = useNavigate()
   const reduceMotion = useReducedMotion()
 
   useEffect(() => {
@@ -88,6 +89,7 @@ export function AuthScreen({ language, auth }) {
       } else {
         const { error } = await auth.verifyEmailCode(email.trim(), verificationCode, pendingVerification)
         if (error) setErrorMessage(error.message)
+        else if (pendingVerification === 'signup') navigate('/onboarding', { replace: true })
       }
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : t('auth.requestFailed', language))
@@ -202,6 +204,8 @@ export function AuthScreen({ language, auth }) {
         setErrorMessage(result.error.message)
       } else if (mode === 'signup' && !result.data.session) {
         beginVerification('signup')
+      } else if (mode === 'signup') {
+        navigate('/onboarding', { replace: true })
       } else if (mode === 'magic') {
         beginVerification('email')
       }
@@ -631,7 +635,6 @@ export function AccountBar({ email, language, syncStatus, onSignOut, onRetrySync
         {errorMessage ? <span className="account-bar__error" role="alert">{errorMessage}</span> : null}
       </div>
       <div className="account-bar__actions">
-        <Link className="account-bar__campus" to="/campus">{t('campus.manage', language)}</Link>
         <button
           className="account-bar__signout"
           disabled={signingOut || syncStatus === 'saving'}

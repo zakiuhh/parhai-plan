@@ -16,6 +16,7 @@ const featureCards = [
   { id: 'plan', Icon: Checklist, tone: 'mint' },
   { id: 'calendar', Icon: Calendar, tone: 'peach' },
   { id: 'focus', Icon: Clock, tone: 'sky' },
+  { id: 'community', Icon: Bookmark, tone: 'butter', to: '/login' },
 ]
 
 const steps = [
@@ -226,7 +227,7 @@ export function LandingPage({ language }) {
             <p>{t('landing.featuresDescription', language)}</p>
           </motion.div>
           <div className="landing-feature-grid">
-            {featureCards.map(({ id, Icon, tone }, index) => (
+            {featureCards.map(({ id, Icon, tone, to }, index) => (
               <motion.article
                 className="landing-feature-card"
                 key={id}
@@ -242,15 +243,22 @@ export function LandingPage({ language }) {
                 <span className="landing-feature-card__number">0{index + 1}</span>
                 <h3>{t(`landing.features.${id}.title`, language)}</h3>
                 <p>{t(`landing.features.${id}.description`, language)}</p>
-                <button
-                  aria-label={`${t('landing.explore', language)}: ${t(`landing.features.${id}.title`, language)}`}
-                  className="landing-feature-card__action"
-                  onClick={() => selectFeaturePreview(id)}
-                  type="button"
-                >
-                  <span>{t('landing.explore', language)}</span>
-                  <ArrowCircleRight aria-hidden="true" className="landing-icon" />
-                </button>
+                {id === 'community' ? (
+                  <Link className="landing-feature-card__action" to={to}>
+                    <span>{t(`landing.features.${id}.action`, language)}</span>
+                    <ArrowCircleRight aria-hidden="true" className="landing-icon" />
+                  </Link>
+                ) : (
+                  <button
+                    aria-label={`${t('landing.explore', language)}: ${t(`landing.features.${id}.title`, language)}`}
+                    className="landing-feature-card__action"
+                    onClick={() => selectFeaturePreview(id)}
+                    type="button"
+                  >
+                    <span>{t('landing.explore', language)}</span>
+                    <ArrowCircleRight aria-hidden="true" className="landing-icon" />
+                  </button>
+                )}
               </motion.article>
             ))}
           </div>

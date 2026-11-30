@@ -4,9 +4,10 @@
   <p><strong>Paper aa raha hai, plan bana lo.</strong></p>
 </div>
 
-Parhai Plan is a study planner for Pakistani university students. It helps turn
-exam and assessment dates into a manageable routine, with time for study,
-blocked commitments, and breaks.
+Parhai Plan is a study planner and campus community space for Pakistani
+university students. It turns exam and assessment dates into a manageable
+routine, with time for study, blocked commitments, and breaks, while connecting
+students with their campus classes and classroom updates.
 
 ## Contents
 
@@ -54,8 +55,19 @@ walking.
 - **Study reports:** Review logged study time, streaks, activity breakdowns,
 trends, and sessions.
 - **Personalization:** Use English or Roman Urdu, and switch between light and
-dark themes.
-- **Demo data:** Load sample study data to explore the app.
+  dark themes.
+- **Account and profile:** Sign in, maintain personal and institutional contact
+  details, and sync planner data across devices.
+- **Campus directory:** Choose a university campus, request a missing campus,
+  and track submitted campus requests.
+- **Classes and roles:** Join classes with invite codes. Class Representatives
+  can review join requests and manage classroom content. Campus Admin access is
+  scoped to assigned campuses; Website Admins have site-wide administration tools.
+- **Classrooms:** Share class announcements, documents, and events, and use
+  discussion threads with notifications for classroom activity.
+- **Personal notifications:** Review exam, calendar, and focus reminders
+  separately from classroom updates.
+- **Demo data:** Load sample study data to explore the planner.
 
 ## Why not just Notion or Google Calendar?
 
@@ -79,7 +91,7 @@ already fits the way you study.
 
 ## Demo steps for judges
 
-1. Start from a fresh browser profile if possible. On **Home**, select **Load demo data / Demo data load karo**. If confirmation appears, note that loading demo data replaces this browser's saved study data.
+1. Start from a fresh test account if possible. On **Home**, select **Load demo data / Demo data load karo**. If confirmation appears, note that loading demo data replaces the planner data for the signed-in account.
 2. Explore the **Home** dashboard to see the sample papers, next exam, and study progress.
 3. Open **Calendar**, select a date with an assessment, and browse the month and upcoming assessment list.
 4. Open **Plan** and review the generated schedule. Expand availability settings to see the study-hours goal and blocked-time summary.
@@ -88,6 +100,7 @@ already fits the way you study.
 7. Let it run for at least five minutes, then choose **Finish and log** before the countdown ends. A linked study block is marked complete when its session is logged.
 8. Open **Report** to see the logged session and updated study summary.
 9. If time allows, switch the language or theme from the header, then revisit a page to see the preference applied.
+10. With the Supabase campus migrations configured, open **Profile** to choose a campus, join a class with an invite code, and explore its classroom. Administrative actions require the matching test role.
 
 ## Tech stack
 
@@ -108,29 +121,38 @@ src/
   data/               Demo data
   hooks/               Reusable React hooks
   i18n/                English and Roman Urdu translations
-  pages/               Home, About, Plan, Calendar, Timer, and Report pages
+  pages/               Home, Profile, Campus, Classroom, About, and planner pages
   styles/              Global and component styles
   utils/               Date, planner, progress, and helper logic
   App.jsx              App routes and top-level behavior
-  AppStateContext.jsx  Browser-persisted app state
+  AppStateContext.jsx  Synced planner state and local cache
   main.jsx             React entry point
 ```
 
 ## Setup
 
-Requirements: Node.js and npm.
+Requirements: Node.js, npm, and a configured Supabase project for account,
+profile, campus, and classroom features.
 
-1. Install dependencies from the project root:
+1. Configure `.env.local` with `VITE_SUPABASE_URL` and
+   `VITE_SUPABASE_PUBLISHABLE_KEY` (see `.env.example`). The publishable key is
+   intended for browser use; never put a service-role key in frontend variables.
+2. Apply the database migrations and deploy the `manage-users` Edge Function to
+   a dedicated development Supabase project. See
+   [`supabase/STAGE_3_SETUP.md`](supabase/STAGE_3_SETUP.md) for role setup and
+   development checks. Do not push migrations to production unless you intend
+   to deploy them there.
+3. Install dependencies from the project root:
 
    ```sh
    npm install
    ```
-2. Start the local development server:
+4. Start the local development server:
 
    ```sh
    npm run dev
    ```
-3. Open the local URL printed by Vite.
+5. Open the local URL printed by Vite.
 
 To create and preview a production build:
 
@@ -159,9 +181,11 @@ npm run preview
 
 ## Data and privacy
 
-Study data and preferences are saved in the browser's local storage. The app
-works without an account or server-side database. Clearing this browser's site
-data removes the saved information.
+Study data syncs to the signed-in user's Supabase account and is also cached in
+this browser for resilience. Profile, campus, class membership, and classroom
+content are managed by Supabase under database access policies. Clearing this
+browser's site data removes the local cache but does not delete the cloud account
+or synced planner data. Account deletion is a separate, permanent action.
 
 ## Contact
 

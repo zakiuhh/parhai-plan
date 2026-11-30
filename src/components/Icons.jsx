@@ -17,6 +17,17 @@ function IconFrame({ children, className = '' }) {
   )
 }
 
+export function BellIcon({ className = '' }) {
+  return (
+    <IconFrame className={className}>
+      <path d="M12 34h24l-3.5-4.5V20a8.5 8.5 0 0 0-17 0v9.5L12 34Z" fill="#E9C46A" />
+      <path d="M12 34h24l-3.5-4.5V20a8.5 8.5 0 0 0-17 0v9.5L12 34Z" />
+      <path d="M20 39c1.5 4 6.5 4 8 0" />
+      <path d="M8 19c.7-3 2.3-5.5 4.6-7.2M40 19c-.7-3-2.3-5.5-4.6-7.2" stroke="#E76F51" />
+    </IconFrame>
+  )
+}
+
 export function StarIcon({ className = '' }) {
   return (
     <IconFrame className={className}>

@@ -591,7 +591,11 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 12px 2px 16px;
+  padding: 14px 18px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: var(--shadow-soft);
 }
 
 .account-bar__identity { display: grid; min-width: 0; gap: 3px; }
@@ -611,17 +615,6 @@
 }
 .account-bar__error { color: var(--red); font-size: 0.78rem; }
 .account-bar__actions { display: flex; flex: 0 0 auto; align-items: center; gap: 10px; }
-.account-bar__campus {
-  padding: 8px 13px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  color: var(--ink);
-  background: var(--surface);
-  font-size: 0.88rem;
-  text-decoration: none;
-}
-.account-bar__campus:hover { background: var(--pastel-butter); }
-.account-bar__campus:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 3px; }
 .account-bar__signout {
   flex: 0 0 auto;
   padding: 8px 13px;
@@ -681,7 +674,6 @@
   .auth-tabs__button { padding-inline: 4px; font-size: 0.76rem; }
   .account-bar { align-items: flex-start; }
   .account-bar__actions { flex-wrap: wrap; justify-content: flex-end; }
-  .account-bar__campus,
   .account-bar__signout { padding: 7px 10px; font-size: 0.88rem; }
   .auth-actions > .button { flex: 1 1 100%; }
 }

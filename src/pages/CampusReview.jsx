@@ -101,7 +101,7 @@ export function CampusReviewPage({ language }) {
   }
 
   return (
-    <main className="page-content campus-page campus-review-page">
+    <div className="campus-page campus-review-page">
       <header className="campus-page__intro">
         <p className="eyebrow">{t('campus.reviewEyebrow', language)}</p>
         <h1>{t('campus.reviewTitle', language)}</h1>
@@ -233,6 +233,6 @@ export function CampusReviewPage({ language }) {
           {t('campus.refresh', language)}
         </Button>
       ) : null}
-    </main>
+    </div>
   )
 }

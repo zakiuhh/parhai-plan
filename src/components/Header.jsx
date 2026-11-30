@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { AnimatePresence, m as motion, useReducedMotion } from 'framer-motion'
+import { m as motion, useReducedMotion } from 'framer-motion'
 import { Link, NavLink, useLocation } from 'react-router-dom'
-import { MoonIcon, SunIcon } from './Icons'
+
 
 const appNavItems = [
   { id: 'home', to: '/', end: true },
@@ -10,6 +10,7 @@ const appNavItems = [
   { id: 'timer', to: '/timer' },
   { id: 'report', to: '/report' },
   { id: 'about', to: '/about' },
+  { id: 'profile', to: '/profile' },
 ]
 
 const landingNavItems = [
@@ -38,7 +39,7 @@ function isLandingItemActive(id, pathname, hash) {
   return false
 }
 
-export function Header({ language, onLanguageToggle, theme, onThemeToggle, labels, variant = 'app' }) {
+export function Header({ labels, variant = 'app' }) {
   const reduceMotion = useReducedMotion()
   const { pathname, hash } = useLocation()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
@@ -208,54 +209,7 @@ export function Header({ language, onLanguageToggle, theme, onThemeToggle, label
           )
         })}
       </nav>
-      <div className="site-header__tools">
-        <motion.button
-          className="header-tool"
-          type="button"
-          onClick={(event) => onLanguageToggle(event.currentTarget)}
-          aria-label={labels.switchLanguage}
-          whileHover={reduceMotion ? undefined : { y: -1 }}
-          whileTap={reduceMotion ? undefined : { scale: 0.96 }}
-          transition={popTransition}
-        >
-          <AnimatePresence initial={false} mode="wait">
-            <motion.span
-              key={labels.languageTarget}
-              initial={reduceMotion ? false : { opacity: 0, y: 5 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={reduceMotion ? undefined : { opacity: 0, y: -5 }}
-              transition={{ duration: 0.16 }}
-            >
-              {labels.languageTarget}
-            </motion.span>
-          </AnimatePresence>
-        </motion.button>
-        <motion.button
-          className="header-tool header-tool--theme"
-          type="button"
-          onClick={(event) => onThemeToggle(event.currentTarget)}
-          aria-pressed={theme === 'dark'}
-          aria-label={labels.themeMode}
-          title={labels.themeMode}
-          whileHover={reduceMotion ? undefined : { y: -1 }}
-          whileTap={reduceMotion ? undefined : { scale: 0.96 }}
-          transition={popTransition}
-        >
-          <AnimatePresence initial={false} mode="wait">
-            <motion.span
-              className="header-tool__icon-frame"
-              key={theme}
-              initial={reduceMotion ? false : { opacity: 0, rotate: -35, scale: 0.72 }}
-              animate={{ opacity: 1, rotate: 0, scale: 1 }}
-              exit={reduceMotion ? undefined : { opacity: 0, rotate: 35, scale: 0.72 }}
-              transition={popTransition}
-            >
-              {theme === 'dark' ? <MoonIcon /> : <SunIcon />}
-            </motion.span>
-          </AnimatePresence>
-          <span>{labels.themeMode}</span>
-        </motion.button>
-      </div>
+
       <motion.button
         className={`mobile-nav-toggle${mobileMenuOpen ? ' is-open' : ''}`}
         type="button"

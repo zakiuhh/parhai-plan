@@ -2,10 +2,12 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useAuth } from '../auth/AuthContext'
 import { Link } from 'react-router-dom'
 import { Button } from '../components/Button'
+import { CampusJourney } from '../components/CampusJourney'
 import { CustomSelect } from '../components/CustomSelect'
 import { PresetInput } from '../components/PresetInput'
 import { t } from '../i18n'
 import { supabase } from '../lib/supabase'
+import { CampusClasses } from './CampusClasses'
 import './campus.css'
 
 function getErrorMessage(error) {
@@ -28,11 +30,13 @@ function CampusReviewLink({ language }) {
   return <Link className="campus-review-link" to="/campus/review">{t('campus.openReviewQueue', language)}</Link>
 }
 
-export function CampusPage({ language }) {
+export function CampusPage({ language, embedded = false }) {
   const { user } = useAuth()
   const [universities, setUniversities] = useState([])
   const [campuses, setCampuses] = useState([])
   const [campusId, setCampusId] = useState('')
+  const [savedCampusId, setSavedCampusId] = useState('')
+  const [campusSelectorOpen, setCampusSelectorOpen] = useState(true)
   const [selectedUniversityId, setSelectedUniversityId] = useState('')
   const [requests, setRequests] = useState([])
   const [universitySearch, setUniversitySearch] = useState('')
@@ -85,6 +89,8 @@ export function CampusPage({ language }) {
       const savedCampus = campusRows.find((campus) => campus.id === savedCampusId)
       const savedUniversity = universityRows.find((university) => university.id === savedCampus?.university_id)
       setCampusId(savedCampus?.id ?? '')
+      setSavedCampusId(savedCampus?.id ?? '')
+      setCampusSelectorOpen(!savedCampus)
       setSelectedUniversityId(savedUniversity?.id ?? '')
       setUniversitySearch(savedUniversity?.name ?? '')
     } catch (error) {
@@ -118,6 +124,9 @@ export function CampusPage({ language }) {
     })),
   ], [language, selectedUniversityCampuses])
 
+  const currentCampus = campuses.find((campus) => campus.id === savedCampusId)
+  const currentUniversity = universities.find((university) => university.id === currentCampus?.university_id)
+
   const selectUniversity = (universityNameValue) => {
     const university = universities.find((item) => item.name === universityNameValue)
     if (!university) return
@@ -135,6 +144,8 @@ export function CampusPage({ language }) {
     try {
       const { error } = await supabase.rpc('set_my_campus', { p_campus_id: campusId })
       if (error) throw error
+      setSavedCampusId(campusId)
+      setCampusSelectorOpen(false)
       setSuccessMessage(t('campus.selectionSaved', language))
     } catch (error) {
       console.error('Could not save campus selection:', error)
@@ -172,83 +183,127 @@ export function CampusPage({ language }) {
   }
 
   return (
-    <main className="page-content campus-page">
-      <header className="campus-page__intro">
-        <p className="eyebrow">{t('campus.eyebrow', language)}</p>
-        <h1>{t('campus.title', language)}</h1>
-        <p>{t('campus.description', language)}</p>
-        <CampusReviewLink language={language} />
-      </header>
+    <div id={embedded ? 'campus-settings' : undefined} className={`campus-page${embedded ? ' campus-page--embedded' : ''}`}>
+      {!embedded ? (
+        <header className="campus-page__intro">
+          <p className="eyebrow">{t('campus.eyebrow', language)}</p>
+          <h1>{t('campus.title', language)}</h1>
+          <p>{t('campus.description', language)}</p>
+          <CampusReviewLink language={language} />
+        </header>
+      ) : null}
+
+      {!embedded ? <CampusJourney step={savedCampusId && savedCampusId === campusId ? 2 : 1} language={language} /> : null}
 
       {errorMessage ? <p className="campus-message campus-message--error" role="alert">{errorMessage}</p> : null}
       {successMessage ? <p className="campus-message campus-message--success" role="status">{successMessage}</p> : null}
 
-      <section className="card campus-card" aria-labelledby="campus-directory-title">
-        <div className="campus-card__heading">
-          <div>
-            <p className="eyebrow">{t('campus.directoryEyebrow', language)}</p>
-            <h2 id="campus-directory-title">{t('campus.directoryTitle', language)}</h2>
+      {savedCampusId && savedCampusId === campusId && !campusSelectorOpen ? (
+        <section className="card campus-current-selection" aria-label={t('campus.directoryTitle', language)}>
+          <Button
+            aria-controls="campus-directory-panel"
+            aria-expanded={campusSelectorOpen}
+            className="campus-current-selection__button"
+            onClick={() => setCampusSelectorOpen(true)}
+            type="button"
+            variant="outline"
+          >
+            <span><span className="eyebrow">{t('campus.currentUniversity', language)}</span>{currentUniversity?.name}</span>
+            <span><span className="eyebrow">{t('campus.currentCampus', language)}</span>{currentCampus?.name} · {currentCampus?.city}</span>
+            <span className="campus-current-selection__action">{t('campus.changeSelection', language)}</span>
+          </Button>
+        </section>
+      ) : (
+        <section className="card campus-card" id="campus-directory-panel" aria-labelledby="campus-directory-title">
+          <div className="campus-card__heading">
+            <div>
+              <p className="eyebrow">{t('campus.directoryEyebrow', language)}</p>
+              <h2 id="campus-directory-title">{t('campus.directoryTitle', language)}</h2>
+            </div>
+            <p>{t('campus.directoryDescription', language)}</p>
           </div>
-          <p>{t('campus.directoryDescription', language)}</p>
-        </div>
 
-        {loading ? <p role="status">{t('campus.loading', language)}</p> : (
-          <form className="campus-selection" onSubmit={saveCampus}>
-            {universities.length ? (
-              <>
-                <label className="campus-field">
-                  <span>{t('campus.searchUniversityLabel', language)}</span>
-                  <PresetInput
-                    id="campus-university-search"
-                    onChange={(value) => {
-                      setUniversitySearch(value)
-                      setSelectedUniversityId('')
-                      setCampusId('')
-                    }}
-                    onSelect={selectUniversity}
-                    options={universities.map((university) => university.name)}
-                    placeholder={t('campus.searchUniversityPlaceholder', language)}
-                    type="search"
-                    value={universitySearch}
-                  />
-                </label>
-                {universitySearch.trim() && !matchingUniversities.length ? (
-                  <p className="campus-empty">{t('campus.noUniversitiesFound', language)}</p>
-                ) : null}
-                {selectedUniversityId && selectedUniversityCampuses.length === 1 ? (
-                  <p className="campus-main-campus">
-                    {t('campus.singleMainCampus', language)} <strong>{selectedUniversityCampuses[0].name}</strong>
-                  </p>
-                ) : null}
-                {selectedUniversityId && selectedUniversityCampuses.length > 1 ? (
-                  <label className="campus-field campus-field--wide">
-                    <span>{t('campus.selectLabel', language)}</span>
-                    <CustomSelect
-                      ariaLabel={t('campus.selectLabel', language)}
-                      id="campus-location-select"
-                      onChange={setCampusId}
-                      options={campusOptions}
-                      value={campusId}
+          {loading ? <p role="status">{t('campus.loading', language)}</p> : (
+            <form className="campus-selection" onSubmit={saveCampus}>
+              {universities.length ? (
+                <>
+                  <label className="campus-field">
+                    <span>{t('campus.searchUniversityLabel', language)}</span>
+                    <PresetInput
+                      id="campus-university-search"
+                      onChange={(value) => {
+                        setUniversitySearch(value)
+                        setSelectedUniversityId('')
+                        setCampusId('')
+                      }}
+                      onSelect={selectUniversity}
+                      options={universities.map((university) => university.name)}
+                      placeholder={t('campus.searchUniversityPlaceholder', language)}
+                      type="search"
+                      value={universitySearch}
                     />
                   </label>
+                  {universitySearch.trim() && !matchingUniversities.length ? (
+                    <p className="campus-empty">{t('campus.noUniversitiesFound', language)}</p>
+                  ) : null}
+                  {selectedUniversityId && selectedUniversityCampuses.length === 1 ? (
+                    <p className="campus-main-campus">
+                      {t('campus.singleMainCampus', language)} <strong>{selectedUniversityCampuses[0].name}</strong>
+                    </p>
+                  ) : null}
+                  {selectedUniversityId && selectedUniversityCampuses.length > 1 ? (
+                    <label className="campus-field campus-field--wide">
+                      <span>{t('campus.selectLabel', language)}</span>
+                      <CustomSelect
+                        ariaLabel={t('campus.selectLabel', language)}
+                        id="campus-location-select"
+                        onChange={setCampusId}
+                        options={campusOptions}
+                        value={campusId}
+                      />
+                    </label>
+                  ) : null}
+                  {selectedUniversityId && !selectedUniversityCampuses.length ? (
+                    <p className="campus-empty">{t('campus.noCampusesForUniversity', language)}</p>
+                  ) : null}
+                </>
+              ) : <p className="campus-empty">{t('campus.emptyDirectory', language)}</p>}
+              <div className="campus-selection__actions">
+                <Button disabled={savingCampus || loading || !campusId} type="submit">
+                  {savingCampus ? t('campus.saving', language) : t('campus.saveSelection', language)}
+                </Button>
+                {savedCampusId ? (
+                  <Button
+                    onClick={() => {
+                      setCampusId(savedCampusId)
+                      setSelectedUniversityId(currentUniversity?.id ?? '')
+                      setUniversitySearch(currentUniversity?.name ?? '')
+                      setCampusSelectorOpen(false)
+                    }}
+                    type="button"
+                    variant="outline"
+                  >
+                    {t('campus.cancelSelectionChange', language)}
+                  </Button>
                 ) : null}
-                {selectedUniversityId && !selectedUniversityCampuses.length ? (
-                  <p className="campus-empty">{t('campus.noCampusesForUniversity', language)}</p>
-                ) : null}
-              </>
-            ) : <p className="campus-empty">{t('campus.emptyDirectory', language)}</p>}
-            <Button disabled={savingCampus || loading || !campusId} type="submit">
-              {savingCampus ? t('campus.saving', language) : t('campus.saveSelection', language)}
-            </Button>
-          </form>
-        )}
-      </section>
+              </div>
+            </form>
+          )}
+        </section>
+      )}
 
-      <div className="campus-request-panel" id="campus-request-panel">
+      {savedCampusId && savedCampusId === campusId ? (
+        <CampusClasses campusId={savedCampusId} language={language} compact={embedded} />
+      ) : null}
+
+      <details className="campus-secondary-options">
+        <summary>{t('campus.secondaryOptions', language)}</summary>
+        {embedded ? <CampusReviewLink language={language} /> : null}
+        <div className="campus-request-panel" id="campus-request-panel">
         {!requestFormOpen ? (
           <Button
             aria-controls="campus-request-panel"
-            aria-expanded={false}
+            aria-expanded={requestFormOpen}
             className="campus-request-toggle"
             onClick={() => setRequestFormOpen(true)}
             type="button"
@@ -294,29 +349,33 @@ export function CampusPage({ language }) {
         )}
       </div>
 
-      <section className="campus-requests" aria-labelledby="campus-requests-title">
-        <div className="campus-requests__heading">
-          <h2 id="campus-requests-title">{t('campus.myRequests', language)}</h2>
-          <Button disabled={loading} onClick={loadCampusData} type="button" variant="outline">
-            {t('campus.refresh', language)}
-          </Button>
-        </div>
-        {requests.length ? (
-          <ul className="campus-request-list">
-            {requests.map((request) => (
-              <li className="card campus-request-item" key={request.id}>
-                <div>
-                  <strong>{request.campus_name}</strong>
-                  <span>{request.university_name} · {request.city}</span>
-                </div>
-                <span className={`campus-request-status campus-request-status--${request.status}`}>
-                  {t(`campus.status.${request.status}`, language)}
-                </span>
-              </li>
-            ))}
-          </ul>
-        ) : <p className="campus-empty">{t('campus.noRequests', language)}</p>}
-      </section>
-    </main>
+      {requests.length ? (
+        <details className="campus-requests-disclosure">
+          <summary>{t('campus.myRequests', language)} <span>{requests.length}</span></summary>
+          <section className="campus-requests" aria-labelledby="campus-requests-title">
+            <div className="campus-requests__heading">
+              <h2 id="campus-requests-title">{t('campus.myRequests', language)}</h2>
+              <Button disabled={loading} onClick={loadCampusData} type="button" variant="outline">
+                {t('campus.refresh', language)}
+              </Button>
+            </div>
+            <ul className="campus-request-list">
+              {requests.map((request) => (
+                <li className="card campus-request-item" key={request.id}>
+                  <div>
+                    <strong>{request.campus_name}</strong>
+                    <span>{request.university_name} · {request.city}</span>
+                  </div>
+                  <span className={`campus-request-status campus-request-status--${request.status}`}>
+                    {t(`campus.status.${request.status}`, language)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </details>
+      ) : null}
+      </details>
+    </div>
   )
 }

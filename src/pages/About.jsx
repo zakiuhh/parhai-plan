@@ -11,6 +11,7 @@ const features = [
   { key: 'realistic', Icon: Checklist, to: '/plan' },
   { key: 'prayer', Icon: Heart, to: '/plan' },
   { key: 'focus', Icon: Clock, to: '/timer' },
+  { key: 'community', Icon: Bookmark, to: '/profile#profile-campus' },
 ]
 const steps = [
   { key: 'add', to: '/calendar' },

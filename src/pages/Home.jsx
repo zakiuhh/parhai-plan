@@ -10,8 +10,14 @@ import { CircledNumeral } from '../components/CircledNumeral'
 import { ScallopDivider } from '../components/ScallopDivider'
 import { Badge } from '../components/Badge'
 import { ArrowUpRightIcon } from '../components/Icons'
+import { PersonalNotificationCenter } from './PersonalNotificationCenter'
 
 const romanNumerals = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X']
+const communityFeatures = [
+  { key: 'campus', to: '/profile#profile-campus' },
+  { key: 'classroom', to: '/profile#profile-campus' },
+  { key: 'profile', to: '/profile#profile-account' },
+]
 
 function urgencyFor(days, language) {
   if (days === 0) return { label: t('home.today', language), variant: 'red' }
@@ -79,10 +85,37 @@ function SubjectCard({ subject, index, language, logs, passed, onEditSubject, on
   )
 }
 
+function HomeCommunity({ language }) {
+  return (
+    <section className="home-community" aria-labelledby="home-community-title">
+      <div className="home-community__heading">
+        <p className="eyebrow">{t('home.communityEyebrow', language)}</p>
+        <h2 id="home-community-title">{t('home.communityTitle', language)}</h2>
+        <p>{t('home.communityDescription', language)}</p>
+      </div>
+      <div className="home-community__grid">
+        {communityFeatures.map(({ key, to }, index) => (
+          <Card as="article" className="home-community__card" key={key} motionDelay={index * 0.06}>
+            <h3>{t(`home.communityFeatures.${key}.title`, language)}</h3>
+            <p>{t(`home.communityFeatures.${key}.description`, language)}</p>
+            <Link className="home-community__link" to={to}>
+              {t(`home.communityFeatures.${key}.action`, language)} <ArrowUpRightIcon />
+            </Link>
+          </Card>
+        ))}
+      </div>
+    </section>
+  )
+}
+
 export function HomePage({
   language,
   subjects = [],
   logs = [],
+  blocks = [],
+  timer,
+  prefs = {},
+  setPrefs,
   onAddSubject,
   onLoadDemo,
   onEditSubject,
@@ -102,6 +135,7 @@ export function HomePage({
 
     return (
       <>
+        <PersonalNotificationCenter language={language} subjects={subjects} blocks={blocks} logs={logs} timer={timer} prefs={prefs} setPrefs={setPrefs} />
         <section className="subject-overview">
           <div className="subject-overview__heading">
             <div>
@@ -155,6 +189,7 @@ export function HomePage({
             {t('home.openPlan', language)}
           </Link>
         </section>
+        <HomeCommunity language={language} />
         <ScallopDivider />
       </>
     )
@@ -162,6 +197,7 @@ export function HomePage({
 
   return (
     <>
+      <PersonalNotificationCenter language={language} subjects={subjects} blocks={blocks} logs={logs} timer={timer} prefs={prefs} setPrefs={setPrefs} />
       <section className="empty-dashboard" aria-labelledby="empty-dashboard-title">
         <motion.div
           className="empty-dashboard__hero"
@@ -310,6 +346,7 @@ export function HomePage({
           </div>
         </motion.section>
       </section>
+      <HomeCommunity language={language} />
       <ScallopDivider />
     </>
   )

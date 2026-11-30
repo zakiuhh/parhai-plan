@@ -18,16 +18,14 @@ export function PublicSiteLayout({
     <>
       <GrainOverlay />
       <div className={shellClassName}>
-        <Header
-          language={language}
-          onLanguageToggle={onLanguageToggle}
-          theme={theme}
-          onThemeToggle={onThemeToggle}
-          labels={headerLabels}
-          variant="landing"
-        />
+        <Header labels={headerLabels} variant="landing" />
         {children}
-        <Footer labels={footerLabels} />
+        <Footer
+          labels={footerLabels}
+          theme={theme}
+          onLanguageToggle={onLanguageToggle}
+          onThemeToggle={onThemeToggle}
+        />
       </div>
     </>
   )

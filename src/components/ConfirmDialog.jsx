@@ -9,6 +9,9 @@ export function ConfirmDialog({
   cancelLabel,
   onConfirm,
   onCancel,
+  children,
+  confirmDisabled = false,
+  closeOnConfirm = true,
 }) {
   const dialogRef = useRef(null)
   const confirmingRef = useRef(false)
@@ -27,9 +30,10 @@ export function ConfirmDialog({
   }
 
   function handleConfirm() {
-    confirmingRef.current = true
+    if (confirmDisabled) return
+    confirmingRef.current = closeOnConfirm
     onConfirm?.()
-    dialogRef.current?.close()
+    if (closeOnConfirm) dialogRef.current?.close()
   }
 
   return (
@@ -37,9 +41,10 @@ export function ConfirmDialog({
       <div className="confirm-dialog__body">
         <h2>{title}</h2>
         <p>{message}</p>
+        {children}
         <div className="confirm-dialog__actions">
           <Button variant="outline" onClick={() => dialogRef.current?.close()}>{cancelLabel}</Button>
-          <Button onClick={handleConfirm}>{confirmLabel}</Button>
+          <Button disabled={confirmDisabled} onClick={handleConfirm}>{confirmLabel}</Button>
         </div>
       </div>
     </dialog>

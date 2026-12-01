@@ -4,6 +4,7 @@
 .personal-notifications-trigger__badge { display: inline-grid; min-width: 21px; height: 21px; place-items: center; padding-inline: 5px; border-radius: 999px; color: var(--surface); background: var(--accent-ink); font-size: 0.72rem; font-weight: 750; }
 .personal-notifications-dropdown { position: absolute; z-index: 50; top: calc(100% + 10px); right: 0; box-sizing: border-box; width: min(580px, calc(100vw - 32px)); max-height: min(78vh, 680px); max-height: min(78dvh, 680px); overflow-y: auto; overscroll-behavior: contain; transform-origin: top right; }
 .personal-notifications { display: grid; min-height: 0; align-content: start; gap: 18px; padding: clamp(18px, 3vw, 26px); border: 1px solid var(--line); border-radius: 18px; background: var(--surface); box-shadow: 0 16px 44px color-mix(in srgb, var(--ink) 18%, transparent); }
+.personal-notifications__mark-all { justify-self: end; }
 
 .personal-notifications__filters { display: flex; gap: 7px; overflow-x: auto; padding: 2px 1px 5px; }
 .personal-notifications__filter { display: inline-flex; min-height: 38px; flex: 0 0 auto; align-items: center; gap: 7px; padding: 7px 12px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink-soft); background: var(--surface); font: inherit; font-size: 0.82rem; font-weight: 650; cursor: pointer; }

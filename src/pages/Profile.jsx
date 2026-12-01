@@ -18,8 +18,8 @@ function profileTabFromHash(hash) {
   return 'details'
 }
 
-export function ProfilePage({ language, syncStatus, onRetrySync }) {
-  const { user, signOut } = useAuth()
+export function ProfilePage({ language, syncStatus, onRetrySync, onSignOut }) {
+  const { user } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
   const reduceMotion = useReducedMotion()
@@ -125,7 +125,7 @@ export function ProfilePage({ language, syncStatus, onRetrySync }) {
       if (error) throw error
       if (data?.error) throw new Error(data.error)
       setDeleteDialogOpen(false)
-      await signOut()
+      await onSignOut()
       navigate('/', { replace: true })
     } catch (error) {
       console.error('Could not delete the account:', error)
@@ -255,7 +255,7 @@ export function ProfilePage({ language, syncStatus, onRetrySync }) {
           </div>
         </div>
 
-        <AccountBar email={user.email} language={language} syncStatus={syncStatus} onSignOut={signOut} onRetrySync={onRetrySync} />
+        <AccountBar email={user.email} language={language} syncStatus={syncStatus} onSignOut={onSignOut} onRetrySync={onRetrySync} />
 
         {isWebsiteAdmin ? (
           <section className="account-card account-admin-link">

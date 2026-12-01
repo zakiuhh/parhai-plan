@@ -55,6 +55,27 @@ function userStorageKey(userId) {
   return `${STORAGE_KEY}:user:${userId}`
 }
 
+function pauseRunningTimer(timer, pausedAt = Date.now()) {
+  if (!isRecord(timer) || !Number.isFinite(timer.endTs)) return null
+  const { endTs, ...pausedTimer } = timer
+  return {
+    ...pausedTimer,
+    remainingMs: Math.max(0, endTs - pausedAt),
+    resumeAfterInterruption: true,
+  }
+}
+
+function resumeTimerAfterInterruption(timer, resumedAt = Date.now()) {
+  if (!isRecord(timer) || timer.resumeAfterInterruption !== true || Number.isFinite(timer.endTs)) return null
+  const { remainingMs, resumeAfterInterruption, ...pausedTimer } = timer
+  const remaining = Number.isFinite(remainingMs) ? Math.max(0, remainingMs) : Math.max(0, Number(timer.durationMs) || 0)
+  return {
+    ...pausedTimer,
+    endTs: resumedAt + remaining,
+    startedAt: timer.startedAt ?? resumedAt,
+  }
+}
+
 function describeLoadError(error) {
   if (typeof error === 'string') return error
   if (!error || typeof error !== 'object') return String(error)
@@ -130,6 +151,8 @@ export function AppStateProvider({ children }) {
         if (cancelled) return
 
         const [subjectRows, blockRows, logRows, settingsResult, preferencesResult, timerResult] = results
+        const cachedAccountState = readLocalState(userStorageKey(userId))
+        const cachedTimer = isRecord(cachedAccountState) ? cachedAccountState.timer : null
         const hasCloudData = subjectRows.data.length > 0
           || blockRows.data.length > 0
           || logRows.data.length > 0
@@ -144,7 +167,9 @@ export function AppStateProvider({ children }) {
             logs: logRows.data.map((row) => row.data),
             settings: settingsResult.data?.data,
             prefs: preferencesResult.data?.data,
-            timer: timerResult.data?.data,
+            timer: cachedTimer?.resumeAfterInterruption === true
+              ? cachedTimer
+              : timerResult.data?.data,
           })
           setStoredState(nextState)
           try {
@@ -157,7 +182,6 @@ export function AppStateProvider({ children }) {
           return
         }
 
-        const cachedAccountState = readLocalState(userStorageKey(userId))
         if (isRecord(cachedAccountState)) {
           setStoredState(normalizeState(cachedAccountState))
           setOwnerId(userId)
@@ -318,6 +342,64 @@ export function AppStateProvider({ children }) {
     })
   }, [])
 
+  const pauseTimerForInterruption = useCallback(async ({ syncCloud = false } = {}) => {
+    const pausedTimer = pauseRunningTimer(state.timer)
+    if (!pausedTimer) return false
+
+    const nextState = normalizeState({ ...state, timer: pausedTimer })
+    const cacheKey = userId ? userStorageKey(userId) : STORAGE_KEY
+    latestSnapshot.current = nextState
+    setStoredState(nextState)
+    try {
+      window.localStorage.setItem(cacheKey, JSON.stringify(nextState))
+    } catch {
+      // Timer state remains available in memory while the page is open.
+    }
+
+    if (syncCloud && userId && ownerId === userId && loadStatus === 'ready') {
+      const syncRequest = syncQueue.current.catch(() => undefined).then(async () => {
+        const { error } = await supabase.rpc('save_user_planner_data', { p_state: nextState })
+        if (error) throw error
+      })
+      syncQueue.current = syncRequest
+      try {
+        await syncRequest
+      } catch (error) {
+        console.error('Could not save the paused focus timer before sign-out:', error)
+      }
+    }
+
+    return true
+  }, [loadStatus, ownerId, state, userId])
+
+  const resumeInterruptedTimer = useCallback(() => {
+    setStoredState((current) => {
+      const normalized = normalizeState(current)
+      const resumedTimer = resumeTimerAfterInterruption(normalized.timer)
+      return resumedTimer ? { ...normalized, timer: resumedTimer } : current
+    })
+  }, [])
+
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') pauseTimerForInterruption()
+      else resumeInterruptedTimer()
+    }
+    const handlePageHide = () => pauseTimerForInterruption()
+
+    document.addEventListener('visibilitychange', handleVisibilityChange)
+    window.addEventListener('pagehide', handlePageHide)
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange)
+      window.removeEventListener('pagehide', handlePageHide)
+    }
+  }, [pauseTimerForInterruption, resumeInterruptedTimer])
+
+  useEffect(() => {
+    if (!userId || ownerId !== userId || loadStatus !== 'ready' || document.visibilityState === 'hidden') return
+    resumeInterruptedTimer()
+  }, [loadStatus, ownerId, resumeInterruptedTimer, state.timer, userId])
+
   const addLog = useCallback((entry) => {
     setStoredState((current) => {
       const normalized = normalizeState(current)
@@ -356,6 +438,7 @@ export function AppStateProvider({ children }) {
     setBlocks,
     replaceStudyData,
     setTimer,
+    pauseTimerForInterruption,
     addLog,
     removeLog,
     setPrefs,
@@ -376,6 +459,7 @@ export function AppStateProvider({ children }) {
     setBlocks,
     replaceStudyData,
     setTimer,
+    pauseTimerForInterruption,
     addLog,
     removeLog,
     setPrefs,

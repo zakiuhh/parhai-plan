@@ -213,6 +213,16 @@ export function PersonalNotificationCenter({ language, subjects = [], blocks = [
             variants={{ closed: { opacity: 0, y: -8, scale: 0.98 }, open: { opacity: 1, y: 0, scale: 1 } }}
           >
 
+      <Button
+        className="personal-notifications__mark-all"
+        disabled={unreadCount === 0}
+        onClick={() => markRead(items.filter((item) => !readIdSet.has(item.id)).map((item) => item.id))}
+        type="button"
+        variant="outline"
+      >
+        {t('homeNotifications.markAllRead', language)}
+      </Button>
+
       <div className="personal-notifications__filters" aria-label={t('homeNotifications.filtersLabel', language)} role="group">
         {filters.map(([id, key]) => (
           <button

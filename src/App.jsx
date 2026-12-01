@@ -84,6 +84,7 @@ function App() {
     completeMigration,
     retryLoad,
     retrySync,
+    pauseTimerForInterruption,
   } = useAppState()
   const [subjectDialogOpen, setSubjectDialogOpen] = useState(false)
   const [subjectDialogDate, setSubjectDialogDate] = useState('')
@@ -97,6 +98,10 @@ function App() {
   const updateTheme = useCallback((theme) => setPrefs({ theme }), [setPrefs])
   const { theme, toggleTheme } = useTheme({ theme: prefs.theme, onThemeChange: updateTheme })
   const themeModeLabel = t(theme === 'dark' ? 'header.themeModeLight' : 'header.themeModeDark', language)
+  const signOut = useCallback(async () => {
+    await pauseTimerForInterruption({ syncCloud: true })
+    return auth.signOut()
+  }, [auth.signOut, pauseTimerForInterruption])
 
   useEffect(() => {
     if (!auth.user || !supabase) {
@@ -266,7 +271,7 @@ function App() {
         language={language}
         error={loadError}
         onRetry={retryLoad}
-        onSignOut={auth.signOut}
+        onSignOut={signOut}
       />
     )
   }
@@ -335,7 +340,7 @@ function App() {
           <Route path="/campus" element={<Navigate to="/profile#campus-settings" replace />} />
           <Route path="/campus/classes/:classId" element={<ClassroomPage language={language} />} />
           <Route path="/campus/review" element={<CampusReviewPage language={language} />} />
-          <Route path="/profile" element={<ProfilePage language={language} syncStatus={syncStatus} onRetrySync={retrySync} />} />
+          <Route path="/profile" element={<ProfilePage language={language} syncStatus={syncStatus} onRetrySync={retrySync} onSignOut={signOut} />} />
           <Route path="/admin/users" element={<AdminUsersPage language={language} />} />
           <Route path="/onboarding" element={<OnboardingPage language={language} onComplete={() => setOnboardingCompleted(true)} />} />
           <Route

@@ -1,7 +1,7 @@
 <div align="center">
   <img src="public/assets/icon-192.png" alt="Parhai Plan logo" width="128" />
   <h1>Parhai Plan</h1>
-  <p><strong>Paper aa raha hai, plan bana lo.</strong></p>
+  <p><strong>Paper aa raha hai, let's plan.</strong></p>
 </div>
 
 Parhai Plan is a study planner and campus community space for Pakistani

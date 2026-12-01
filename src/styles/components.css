@@ -869,12 +869,27 @@
 .planner-schedule { display: grid; gap: 20px; max-width: 1120px; margin: clamp(36px, 6vw, 64px) auto 0; }
 .planner-schedule__heading { align-items: center; }
 .planner-schedule__heading .button { flex: 0 0 auto; }
-.planner-days { column-count: 2; column-gap: 14px; column-fill: balance; }
-.planner-day { display: inline-grid; width: 100%; min-width: 0; margin: 0 0 14px; break-inside: avoid; vertical-align: top; padding: clamp(16px, 2.5vw, 24px); transition: border-color 180ms ease, background-color 180ms ease; }
+.planner-weeks { display: grid; gap: 12px; }
+.planner-week { overflow: hidden; border: 1px solid color-mix(in srgb, var(--line) 24%, transparent); border-radius: 20px; background: var(--surface); }
+.planner-week.is-open { border-color: color-mix(in srgb, var(--accent-ink) 34%, var(--line)); }
+.planner-week__toggle { display: grid; width: 100%; grid-template-columns: minmax(0, 1fr) 16px; align-items: center; gap: 16px; padding: 17px 20px; border: 0; color: var(--ink); background: transparent; font: inherit; text-align: left; cursor: pointer; }
+.planner-week__toggle:hover { background: color-mix(in srgb, var(--accent) 6%, var(--surface)); }
+.planner-week__toggle:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 42%, transparent); outline-offset: -3px; }
+.planner-week__title { display: grid; gap: 4px; }
+.planner-week__title .eyebrow { margin: 0; }
+.planner-week__range { font-size: clamp(1rem, 2.4vw, 1.2rem); }
+.planner-week__chevron { width: 10px; height: 10px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translateY(-2px); transition: transform 180ms ease; }
+.planner-week.is-open .planner-week__chevron { transform: rotate(225deg) translate(-2px, -1px); }
+.planner-week__content { padding-inline: 14px; }
+.planner-days { position: relative; display: grid; gap: 14px; padding-bottom: 14px; }
+.planner-days::before { position: absolute; top: 24px; bottom: 24px; left: 23px; width: 2px; content: ''; background: color-mix(in srgb, var(--accent-ink) 30%, var(--line)); }
+.planner-day-row { position: relative; display: grid; grid-template-columns: 48px minmax(0, 1fr); align-items: stretch; gap: 12px; }
+.planner-day__marker { position: relative; z-index: 1; display: grid; width: 48px; height: 48px; place-items: center; margin-top: 18px; border: 1px solid color-mix(in srgb, var(--line) 35%, var(--surface)); border-radius: 50%; color: var(--ink-soft); background: var(--bg); font-family: var(--font-label); font-size: 0.68rem; font-weight: 700; }
+.planner-day__marker--today { border-color: var(--accent-ink); color: var(--surface); background: var(--accent-ink); }
+.planner-day { min-width: 0; margin: 0; padding: clamp(16px, 2.5vw, 24px); transition: border-color 180ms ease, background-color 180ms ease; }
 .planner-day .card__content { display: grid; gap: 15px; }
 .planner-day--today { border-color: color-mix(in srgb, var(--accent) 42%, var(--line)); background: color-mix(in srgb, var(--pastel-butter) 42%, var(--surface)); }
-.planner-day__heading { padding-bottom: 12px; border-bottom: 1px solid color-mix(in srgb, var(--line) 14%, transparent); }
-.planner-day__heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.planner-day__heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid color-mix(in srgb, var(--line) 14%, transparent); }
 .planner-day__heading h3 { margin: 0; font-size: clamp(1.35rem, 3vw, 1.8rem); }
 .planner-day__heading .eyebrow { margin-bottom: 5px; }
 .planner-day__exams { display: grid; gap: 6px; padding: 12px 14px; border-left: 3px solid var(--accent); border-radius: 0 12px 12px 0; background: color-mix(in srgb, var(--pastel-peach) 55%, var(--surface)); }
@@ -907,7 +922,13 @@
 .planner-empty--compact { max-width: 100%; margin: 0; }
 
 @media (max-width: 640px) {
-  .planner-days { column-count: 1; }
+  .planner-week { border-radius: 16px; }
+  .planner-week__toggle { gap: 10px; padding: 14px; }
+  .planner-week__content { padding-inline: 8px; }
+  .planner-days { padding-bottom: 8px; }
+  .planner-days::before { left: 17px; }
+  .planner-day-row { grid-template-columns: 36px minmax(0, 1fr); gap: 9px; }
+  .planner-day__marker { width: 36px; height: 36px; margin-top: 15px; font-size: 0.6rem; }
   .planner-schedule__heading { align-items: flex-start; flex-direction: column; }
   .planner-schedule__heading .button { width: 100%; }
   .planner-block { grid-template-columns: 26px minmax(0, 1fr); gap: 9px; }

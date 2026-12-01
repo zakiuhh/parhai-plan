@@ -75,6 +75,13 @@ function blocksMatch(current, generated) {
   })
 }
 
+function weekStartForDate(value) {
+  const date = parseLocalDate(value)
+  if (!date) return null
+  date.setDate(date.getDate() - ((date.getDay() + 6) % 7))
+  return todayLocal(date)
+}
+
 export function PlanPage({ language }) {
   const reduceMotion = useReducedMotion()
   const {
@@ -90,6 +97,7 @@ export function PlanPage({ language }) {
   } = useAppState()
 
   const [settingsExpanded, setSettingsExpanded] = useState(() => Object.keys(settings ?? {}).length === 0)
+  const [expandedWeekKeys, setExpandedWeekKeys] = useState(null)
   const today = todayLocal()
   const values = useMemo(() => ({
     ...defaultSettings,
@@ -190,6 +198,16 @@ export function PlanPage({ language }) {
     }
   }
   const displayDays = [...dayMap.values()].sort((left, right) => left.date.localeCompare(right.date))
+  const weekMap = new Map()
+  for (const day of displayDays) {
+    const key = weekStartForDate(day.date) ?? day.date
+    if (!weekMap.has(key)) weekMap.set(key, { key, days: [] })
+    weekMap.get(key).days.push(day)
+  }
+  const displayWeeks = [...weekMap.values()]
+  const currentWeekKey = weekStartForDate(today)
+  const defaultExpandedWeekKey = displayWeeks.find((week) => week.key === currentWeekKey)?.key ?? displayWeeks[0]?.key
+  const openWeekKeys = expandedWeekKeys ?? new Set(defaultExpandedWeekKey ? [defaultExpandedWeekKey] : [])
   const activeBlockedSlotCount = values.blockedSlots.filter((slot) => slot.enabled).length
 
   return (
@@ -439,83 +457,145 @@ export function PlanPage({ language }) {
               <p>{interpolate('pages.plan.warningMessage', { hours: planningResult.warning.hoursShort.toFixed(1) }, language)}</p>
             </motion.div>
           ) : null}
-          {displayDays.length > 0 ? (
-            <div className="planner-days">
-              {displayDays.map((day, dayIndex) => {
-                const date = parseLocalDate(day.date)
-                const weekday = date ? t(`pages.plan.weekdays.${date.getDay()}`, language) : ''
-                const dayBlocks = displayBlocks
-                  .filter((block) => block.date === day.date)
-                  .sort((left, right) => left.start.localeCompare(right.start))
+          {displayWeeks.length > 0 ? (
+            <div className="planner-weeks">
+              {displayWeeks.map((week) => {
+                const weekExpanded = openWeekKeys.has(week.key)
+                const weekId = `planner-week-${week.key}`
+                const weekHeadingId = `${weekId}-heading`
+                const firstDate = week.days[0].date
+                const lastDate = week.days[week.days.length - 1].date
+                const weekRange = firstDate === lastDate
+                  ? formatDate(firstDate)
+                  : `${formatDate(firstDate)} – ${formatDate(lastDate)}`
                 return (
-                  <Card
-                    as="section"
-                    className={`planner-day${day.date === today ? ' planner-day--today' : ''}${day.isFree ? ' planner-day--free' : ''}`}
-                    key={day.date}
-                    animateOnMount
-                    motionDelay={reduceMotion ? 0 : Math.min(dayIndex * 0.045, 0.22)}
-                    aria-labelledby={`planner-day-${day.date}`}
-                  >
-                    <div className="planner-day__heading">
-                      <div>
-                        {day.date === today ? <p className="eyebrow">{t('pages.plan.today', language)}</p> : null}
-                        <h3 id={`planner-day-${day.date}`}>{weekday}, {formatDate(day.date)}</h3>
+                  <section className={`planner-week${weekExpanded ? ' is-open' : ''}`} key={week.key}>
+                    <button
+                      aria-controls={weekId}
+                      aria-expanded={weekExpanded}
+                      className="planner-week__toggle"
+                      id={weekHeadingId}
+                      onClick={() => setExpandedWeekKeys((current) => {
+                        const next = new Set(current ?? (defaultExpandedWeekKey ? [defaultExpandedWeekKey] : []))
+                        if (next.has(week.key)) next.delete(week.key)
+                        else next.add(week.key)
+                        return next
+                      })}
+                      type="button"
+                    >
+                      <span className="planner-week__title">
+                        <span className="eyebrow">
+                          {week.key === currentWeekKey
+                            ? t('pages.plan.currentWeek', language)
+                            : interpolate('pages.plan.weekOf', { date: formatDate(week.key) }, language)}
+                        </span>
+                        <strong className="planner-week__range">{weekRange}</strong>
+                      </span>
+                      <span className="planner-week__chevron" aria-hidden="true" />
+                    </button>
+                    <AnimatePresence initial={false}>
+                      {weekExpanded ? (
+                        <motion.div
+                          animate={{ height: 'auto', opacity: 1 }}
+                          className="planner-week__content"
+                          exit={reduceMotion ? undefined : { height: 0, opacity: 0 }}
+                          id={weekId}
+                          initial={reduceMotion ? false : { height: 0, opacity: 0 }}
+                          role="region"
+                          aria-labelledby={weekHeadingId}
+                          style={{ overflow: 'hidden' }}
+                          transition={{ duration: reduceMotion ? 0 : 0.24, ease: [0.22, 0.7, 0.25, 1] }}
+                        >
+                          <div className="planner-days">
+                            {week.days.map((day, dayIndex) => {
+                              const date = parseLocalDate(day.date)
+                              const weekday = date ? t(`pages.plan.weekdays.${date.getDay()}`, language) : ''
+                              const dayBlocks = displayBlocks
+                                .filter((block) => block.date === day.date)
+                                .sort((left, right) => left.start.localeCompare(right.start))
+                              return (
+                                <div className="planner-day-row" key={day.date}>
+                    <span
+                      className={`planner-day__marker${day.date === today ? ' planner-day__marker--today' : ''}`}
+                      aria-hidden="true"
+                    >
+                      {String(dayIndex + 1).padStart(2, '0')}
+                    </span>
+                    <Card
+                      as="section"
+                      className={`planner-day${day.date === today ? ' planner-day--today' : ''}${day.isFree ? ' planner-day--free' : ''}`}
+                      animateOnMount
+                      motionDelay={reduceMotion ? 0 : Math.min(dayIndex * 0.045, 0.22)}
+                      aria-labelledby={`planner-day-${day.date}`}
+                    >
+                      <div className="planner-day__heading">
+                        <div>
+                          {day.date === today ? <p className="eyebrow">{t('pages.plan.today', language)}</p> : null}
+                          <h3 id={`planner-day-${day.date}`}>{weekday}, {formatDate(day.date)}</h3>
+                        </div>
+                        {day.isFree ? <Badge variant="mint">{t('pages.plan.freeDay', language)}</Badge> : null}
                       </div>
-                      {day.isFree ? <Badge variant="mint">{t('pages.plan.freeDay', language)}</Badge> : null}
-                    </div>
-                    {day.exams?.length > 0 ? (
-                      <div className="planner-day__exams">
-                        {day.exams.map((subject) => (
-                          <p key={subject.id}>{interpolate('pages.plan.paperLabel', { name: subject.name, type: subject.examType }, language)}</p>
-                        ))}
-                      </div>
-                    ) : null}
-                    {dayBlocks.length > 0 ? (
-                      <div className="planner-blocks">
-                        {dayBlocks.map((block) => {
-                          const subject = subjects.find((item) => item.id === block.subjectId)
-                          if (!subject) return null
-                          const color = pastelColors[(subjectIndexes.get(subject.id) ?? 0) % pastelColors.length]
-                          return (
-                            <motion.article
-                              className={`planner-block${block.done ? ' planner-block--done' : ''}`}
-                              key={block.id}
-                              layout={!reduceMotion}
-                              initial={reduceMotion ? false : { opacity: 0, x: -8 }}
-                              animate={{ opacity: block.done ? 0.72 : 1, x: 0, scale: block.done ? 0.99 : 1 }}
-                              whileHover={reduceMotion ? undefined : { y: -1 }}
-                              transition={{ duration: 0.2 }}
-                            >
-                              <label className="planner-block__check">
-                                <input
-                                  type="checkbox"
-                                  checked={Boolean(block.done)}
-                                  aria-label={interpolate('pages.plan.markDone', { name: subject.name }, language)}
-                                  onChange={(event) => toggleBlock(block, event.target.checked)}
-                                />
-                              </label>
-                              <div className="planner-block__main">
-                                <p className="planner-block__time">{block.start}–{block.end}</p>
-                                <span className={`planner-block__subject planner-block__subject--${color}`}>{subject.name}</span>
-                              </div>
-                              <div className="planner-block__actions">
-                                {block.kind === 'revision' ? <Badge variant="butter">{t('pages.plan.revision', language)}</Badge> : null}
-                                <Link className="ink-link" to={`/timer?block=${encodeURIComponent(block.id)}`}>
-                                  {t('pages.plan.startBlock', language)}
-                                </Link>
-                              </div>
-                            </motion.article>
-                          )
-                        })}
-                      </div>
-                    ) : (
-                      <p className="planner-day__empty">
-                        {day.isFree
-                          ? t('pages.plan.noBlocksFree', language)
-                          : t(day.exams?.length ? 'pages.plan.noBlocksExam' : 'pages.plan.noBlocks', language)}
-                      </p>
-                    )}
-                  </Card>
+                      {day.exams?.length > 0 ? (
+                        <div className="planner-day__exams">
+                          {day.exams.map((subject) => (
+                            <p key={subject.id}>{interpolate('pages.plan.paperLabel', { name: subject.name, type: subject.examType }, language)}</p>
+                          ))}
+                        </div>
+                      ) : null}
+                      {dayBlocks.length > 0 ? (
+                        <div className="planner-blocks">
+                          {dayBlocks.map((block) => {
+                            const subject = subjects.find((item) => item.id === block.subjectId)
+                            if (!subject) return null
+                            const color = pastelColors[(subjectIndexes.get(subject.id) ?? 0) % pastelColors.length]
+                            return (
+                              <motion.article
+                                className={`planner-block${block.done ? ' planner-block--done' : ''}`}
+                                key={block.id}
+                                layout={!reduceMotion}
+                                initial={reduceMotion ? false : { opacity: 0, x: -8 }}
+                                animate={{ opacity: block.done ? 0.72 : 1, x: 0, scale: block.done ? 0.99 : 1 }}
+                                whileHover={reduceMotion ? undefined : { y: -1 }}
+                                transition={{ duration: 0.2 }}
+                              >
+                                <label className="planner-block__check">
+                                  <input
+                                    type="checkbox"
+                                    checked={Boolean(block.done)}
+                                    aria-label={interpolate('pages.plan.markDone', { name: subject.name }, language)}
+                                    onChange={(event) => toggleBlock(block, event.target.checked)}
+                                  />
+                                </label>
+                                <div className="planner-block__main">
+                                  <p className="planner-block__time">{block.start}–{block.end}</p>
+                                  <span className={`planner-block__subject planner-block__subject--${color}`}>{subject.name}</span>
+                                </div>
+                                <div className="planner-block__actions">
+                                  {block.kind === 'revision' ? <Badge variant="butter">{t('pages.plan.revision', language)}</Badge> : null}
+                                  <Link className="ink-link" to={`/timer?block=${encodeURIComponent(block.id)}`}>
+                                    {t('pages.plan.startBlock', language)}
+                                  </Link>
+                                </div>
+                              </motion.article>
+                            )
+                          })}
+                        </div>
+                      ) : (
+                        <p className="planner-day__empty">
+                          {day.isFree
+                            ? t('pages.plan.noBlocksFree', language)
+                            : t(day.exams?.length ? 'pages.plan.noBlocksExam' : 'pages.plan.noBlocks', language)}
+                        </p>
+                      )}
+                    </Card>
+                                </div>
+                              )
+                            })}
+                          </div>
+                        </motion.div>
+                      ) : null}
+                    </AnimatePresence>
+                  </section>
                 )
               })}
             </div>

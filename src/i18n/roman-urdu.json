@@ -652,6 +652,8 @@
       "scheduleEyebrow": "Step 2 · Apna plan follow karain",
       "scheduleTitle": "Aapka rozana plan",
       "scheduleHelp": "Kisi block say Focus session shuru karain, ya complete honay per tick kar dain.",
+      "currentWeek": "Mojooda hafta",
+      "weekOf": "Hafta jo {date} say shuru hota hai",
       "warningTitle": "Study kay leay time kam par sakta hae",
       "warningMessage": "Taqreeban {hours} ghantay ki study abhi plan nahi hui. Rozana hours barhain ya schedule badal kar dekhain.",
       "today": "Aaj",

@@ -652,6 +652,8 @@
       "scheduleEyebrow": "Step 2 · Follow your plan",
       "scheduleTitle": "Your day-by-day plan",
       "scheduleHelp": "Start a focus session from a block, or check it off when you finish.",
+      "currentWeek": "Current week",
+      "weekOf": "Week of {date}",
       "warningTitle": "There may not be enough study time",
       "warningMessage": "About {hours} hours of study are still unplanned. Try raising your daily hours or adjusting your schedule.",
       "today": "Today",

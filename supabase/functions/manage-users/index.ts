@@ -22,6 +22,33 @@ function cleanText(value: unknown, maxLength: number) {
 const isEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
 const isUuid = (value: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value)
 
+function randomInt(maxExclusive: number) {
+  const range = 0x1_0000_0000
+  const limit = range - (range % maxExclusive)
+  const values = new Uint32Array(1)
+  do {
+    crypto.getRandomValues(values)
+  } while (values[0] >= limit)
+  return values[0] % maxExclusive
+}
+
+function generateTemporaryPassword() {
+  const groups = [
+    'ABCDEFGHJKLMNPQRSTUVWXYZ',
+    'abcdefghijkmnopqrstuvwxyz',
+    '23456789',
+    '!@#$%*-_',
+  ]
+  const alphabet = groups.join('')
+  const characters = groups.map((group) => group[randomInt(group.length)])
+  while (characters.length < 24) characters.push(alphabet[randomInt(alphabet.length)])
+  for (let index = characters.length - 1; index > 0; index -= 1) {
+    const swapIndex = randomInt(index + 1)
+    ;[characters[index], characters[swapIndex]] = [characters[swapIndex], characters[index]]
+  }
+  return characters.join('')
+}
+
 Deno.serve(async (request) => {
   if (request.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders })
   if (request.method !== 'POST') return jsonResponse({ error: 'Method not allowed' }, 405)
@@ -104,6 +131,91 @@ Deno.serve(async (request) => {
       return jsonResponse({ error: 'Account deletion failed. Please contact support.' }, 500)
     }
     return jsonResponse({ deleted: true })
+  }
+
+  if (action === 'create-class-student') {
+    const classId = cleanText(payload.classId, 64)
+    const displayName = cleanText(payload.displayName, 100)
+    const email = cleanText(payload.email, 254).toLowerCase()
+    if (!isUuid(classId) || displayName.length < 2 || !isEmail(email)) {
+      return jsonResponse({ error: 'Enter a valid class, student name, and email address' }, 400)
+    }
+
+    const { data: canManageClass, error: managerError } = await authClient
+      .rpc('is_class_manager', { p_class_id: classId })
+    if (managerError) {
+      console.error('Could not verify class manager access:', managerError.message)
+      return jsonResponse({ error: 'Could not verify class access' }, 500)
+    }
+    if (canManageClass !== true) return jsonResponse({ error: 'Class representative access is required' }, 403)
+
+    const { data: classRow, error: classError } = await authClient
+      .from('campus_classes')
+      .select('id, campus_id')
+      .eq('id', classId)
+      .eq('is_active', true)
+      .maybeSingle()
+    if (classError) {
+      console.error('Could not verify the active class:', classError.message)
+      return jsonResponse({ error: 'Could not verify the selected class' }, 500)
+    }
+    if (!classRow) return jsonResponse({ error: 'The selected class is unavailable' }, 404)
+
+    const { data: campus, error: campusError } = await adminClient
+      .from('campuses')
+      .select('id')
+      .eq('id', classRow.campus_id)
+      .eq('is_active', true)
+      .maybeSingle()
+    if (campusError) {
+      console.error('Could not verify the class campus:', campusError.message)
+      return jsonResponse({ error: 'Could not verify the class campus' }, 500)
+    }
+    if (!campus) return jsonResponse({ error: 'The class campus is unavailable' }, 409)
+
+    const temporaryPassword = generateTemporaryPassword()
+    const { data: createdUser, error: createError } = await adminClient.auth.admin.createUser({
+      email,
+      password: temporaryPassword,
+      email_confirm: true,
+      user_metadata: { display_name: displayName },
+    })
+    if (createError || !createdUser.user) {
+      if (createError?.message.toLowerCase().includes('already')) {
+        return jsonResponse({ error: 'An account already exists for this email. Use the existing-account option instead.' }, 409)
+      }
+      console.error('Could not create a class student account:', createError?.message ?? 'No user returned')
+      return jsonResponse({ error: 'Could not create the student account' }, 500)
+    }
+
+    const studentId = createdUser.user.id
+    const { data: studentProfile, error: profileError } = await adminClient.from('profiles').update({
+      campus_id: classRow.campus_id,
+      onboarding_completed_at: null,
+    }).eq('id', studentId).select('id').maybeSingle()
+    if (profileError || !studentProfile) {
+      console.error('Could not set the new student campus:', profileError?.message ?? 'Student profile was not found')
+      const { error: rollbackError } = await adminClient.auth.admin.deleteUser(studentId)
+      if (rollbackError) console.error('Could not roll back an incomplete student account:', rollbackError.message)
+      return jsonResponse({ error: 'Could not finish setting up the student account' }, 500)
+    }
+
+    const { error: membershipError } = await adminClient.from('campus_class_memberships').insert({
+      class_id: classId,
+      user_id: studentId,
+      role: 'student',
+      status: 'active',
+      reviewed_by: user.id,
+      reviewed_at: new Date().toISOString(),
+    })
+    if (membershipError) {
+      console.error('Could not add the new student to the class:', membershipError.message)
+      const { error: rollbackError } = await adminClient.auth.admin.deleteUser(studentId)
+      if (rollbackError) console.error('Could not roll back an incomplete student account:', rollbackError.message)
+      return jsonResponse({ error: 'Could not add the new account to this class' }, 500)
+    }
+
+    return jsonResponse({ email, temporaryPassword })
   }
 
   if (!isAdmin) return jsonResponse({ error: 'Website administrator access is required' }, 403)

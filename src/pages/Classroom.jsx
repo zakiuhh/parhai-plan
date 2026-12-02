@@ -4,23 +4,31 @@ import { Link, useParams } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { Button } from '../components/Button'
 import { BellIcon } from '../components/Icons'
+import { ConfirmDialog } from '../components/ConfirmDialog'
 import { t } from '../i18n'
 import { supabase } from '../lib/supabase'
 import './classroom.css'
 
-const documentTypes = new Set([
-  'application/pdf',
-  'application/msword',
-  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-  'application/vnd.ms-powerpoint',
-  'application/vnd.openxmlformats-officedocument.presentationml.presentation',
-  'application/vnd.ms-excel',
-  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-  'image/jpeg',
-  'image/png',
+const allowedDocumentHosts = new Set([
+  'drive.google.com',
+  'docs.google.com',
+  'mediafire.com',
+  'www.mediafire.com',
+  'mega.nz',
+  'www.mega.nz',
 ])
-const maxDocumentBytes = 10 * 1024 * 1024
 const classroomTabs = ['overview', 'notifications', 'announcements', 'resources', 'events', 'threads']
+
+function normalizeDocumentUrl(value) {
+  try {
+    const url = new URL(value.trim())
+    if (url.protocol !== 'https:' || !allowedDocumentHosts.has(url.hostname.toLowerCase())) return null
+    if (url.username || url.password || (url.pathname === '/' && !url.search)) return null
+    return url.href
+  } catch {
+    return null
+  }
+}
 
 class ClassroomErrorBoundary extends Component {
   state = { hasError: false }
@@ -66,6 +74,7 @@ function ClassroomContent({ language }) {
   const { classId } = useParams()
   const { user } = useAuth()
   const [classroom, setClassroom] = useState(null)
+  const [classDetails, setClassDetails] = useState({ name: '', section: '', description: '' })
   const [role, setRole] = useState('student')
   const [canManage, setCanManage] = useState(false)
   const [announcements, setAnnouncements] = useState([])
@@ -74,6 +83,9 @@ function ClassroomContent({ language }) {
   const [threads, setThreads] = useState([])
   const [members, setMembers] = useState([])
   const [memberEmail, setMemberEmail] = useState('')
+  const [newStudentName, setNewStudentName] = useState('')
+  const [newStudentEmail, setNewStudentEmail] = useState('')
+  const [studentCredentials, setStudentCredentials] = useState(null)
   const [notifications, setNotifications] = useState([])
   const [notificationError, setNotificationError] = useState('')
   const [activeTab, setActiveTab] = useState('overview')
@@ -84,7 +96,7 @@ function ClassroomContent({ language }) {
   const [announcementTitle, setAnnouncementTitle] = useState('')
   const [announcementBody, setAnnouncementBody] = useState('')
   const [resourceTitle, setResourceTitle] = useState('')
-  const [resourceFile, setResourceFile] = useState(null)
+  const [resourceUrl, setResourceUrl] = useState('')
   const [eventTitle, setEventTitle] = useState('')
   const [eventDescription, setEventDescription] = useState('')
   const [eventStart, setEventStart] = useState('')
@@ -99,7 +111,9 @@ function ClassroomContent({ language }) {
   const [loadError, setLoadError] = useState('')
   const [loadErrorKey, setLoadErrorKey] = useState('')
   const [actionError, setActionError] = useState('')
+  const [actionErrorDetail, setActionErrorDetail] = useState('')
   const [notice, setNotice] = useState('')
+  const [pendingConfirmation, setPendingConfirmation] = useState(null)
 
   const loadClassroom = useCallback(async () => {
     if (!supabase || !classId || !user) return
@@ -139,6 +153,11 @@ function ClassroomContent({ language }) {
       const isActiveMember = membershipResult.data?.status === 'active'
       if (!isManager && !isActiveMember) {
         setClassroom(classResult.data)
+        setClassDetails({
+          name: classResult.data.name,
+          section: classResult.data.section ?? '',
+          description: classResult.data.description ?? '',
+        })
         setCanManage(false)
         setAccessDenied(true)
         setLoadErrorKey('classroom.accessDeniedTitle')
@@ -149,7 +168,7 @@ function ClassroomContent({ language }) {
       const [announcementResult, resourceResult, eventResult, threadResult, memberResult] = await Promise.all([
         supabase.from('class_announcements').select('id, title, body, author_id, created_at')
           .eq('class_id', classId).order('created_at', { ascending: false }),
-        supabase.from('class_resources').select('id, title, file_name, storage_path, content_type, byte_size, created_at')
+        supabase.from('class_resources').select('id, title, file_name, storage_path, content_type, byte_size, resource_url, created_at')
           .eq('class_id', classId).order('created_at', { ascending: false }),
         supabase.from('class_events').select('id, title, description, starts_at, ends_at, location')
           .eq('class_id', classId).order('starts_at'),
@@ -164,6 +183,11 @@ function ClassroomContent({ language }) {
       if (contentError) throw contentError.error
 
       setClassroom(classResult.data)
+      setClassDetails({
+        name: classResult.data.name,
+        section: classResult.data.section ?? '',
+        description: classResult.data.description ?? '',
+      })
       setRole(isWebsiteAdmin ? 'website_admin' : currentRole)
       setCanManage(isManager)
       setAnnouncements(announcementResult.data ?? [])
@@ -263,13 +287,18 @@ function ClassroomContent({ language }) {
   const runAction = async (action, successKey) => {
     setSaving(true)
     setActionError('')
+    setActionErrorDetail('')
     setNotice('')
     try {
       await action()
       if (successKey) setNotice(t(successKey, language))
       await loadClassroom()
+      await loadNotifications()
     } catch (error) {
       console.error('Classroom action failed:', error)
+      const errorDetail = [error?.code, error?.statusCode ?? error?.status, error?.message]
+        .filter(Boolean).join(' · ').slice(0, 500)
+      setActionErrorDetail(errorDetail)
       setActionError(t(isMissingClassroomSchema(error) ? 'classroom.migrationRequired' : 'classroom.actionError', language))
     } finally {
       setSaving(false)
@@ -293,36 +322,30 @@ function ClassroomContent({ language }) {
 
   const shareResource = (event) => {
     event.preventDefault()
+    const normalizedUrl = normalizeDocumentUrl(resourceUrl)
+    if (resourceTitle.trim().length < 2) {
+      setActionError(t('classroom.resourceTitleRequired', language))
+      return
+    }
+    if (!normalizedUrl) {
+      setActionError(t('classroom.invalidDocumentLink', language))
+      return
+    }
+    setActionErrorDetail('')
     runAction(async () => {
-      if (!resourceFile) throw new Error('Choose a document first.')
-      if (resourceFile.size > maxDocumentBytes || !documentTypes.has(resourceFile.type)) {
-        throw new Error('This document type or size is not supported.')
-      }
-      const safeFileName = resourceFile.name.replace(/[^\w.-]+/g, '-').slice(-180) || 'document'
-      const path = `${classId}/${crypto.randomUUID()}-${safeFileName}`
-      const { error: uploadError } = await supabase.storage.from('class-documents').upload(path, resourceFile, {
-        contentType: resourceFile.type,
-        upsert: false,
-      })
-      if (uploadError) throw uploadError
-
-      const { error: insertError } = await supabase.from('class_resources').insert({
+      const { error } = await supabase.from('class_resources').insert({
         class_id: classId,
         uploaded_by: user.id,
-        title: resourceTitle,
-        file_name: resourceFile.name,
-        storage_path: path,
-        content_type: resourceFile.type,
-        byte_size: resourceFile.size,
+        title: resourceTitle.trim(),
+        file_name: resourceTitle.trim(),
+        storage_path: null,
+        content_type: null,
+        byte_size: null,
+        resource_url: normalizedUrl,
       })
-      if (insertError) {
-        await supabase.storage.from('class-documents').remove([path])
-        throw insertError
-      }
+      if (error) throw error
       setResourceTitle('')
-      setResourceFile(null)
-      const picker = document.getElementById('class-resource-file')
-      if (picker) picker.value = ''
+      setResourceUrl('')
     }, 'classroom.resourceShared')
   }
 
@@ -350,6 +373,23 @@ function ClassroomContent({ language }) {
       setEventEnd('')
       setEventLocation('')
     }, 'classroom.eventAdded')
+  }
+
+  const saveClassDetails = (event) => {
+    event.preventDefault()
+    runAction(async () => {
+      const { data, error } = await supabase.from('campus_classes')
+        .update({
+          name: classDetails.name.trim(),
+          section: classDetails.section.trim(),
+          description: classDetails.description.trim(),
+        })
+        .eq('id', classId)
+        .select('id')
+        .maybeSingle()
+      if (error) throw error
+      if (!data) throw new Error('You do not have permission to update this class.')
+    }, 'classroom.classDetailsSaved')
   }
 
   const createThread = (event) => {
@@ -391,6 +431,109 @@ function ClassroomContent({ language }) {
     if (error) throw error
   }, 'classroom.threadClosed')
 
+  const requestConfirmation = (messageKey, confirmLabelKey, onConfirm) => {
+    setPendingConfirmation({
+      message: t(messageKey, language),
+      confirmLabel: t(confirmLabelKey, language),
+      onConfirm,
+    })
+  }
+
+  const confirmPendingAction = () => {
+    const action = pendingConfirmation?.onConfirm
+    setPendingConfirmation(null)
+    action?.()
+  }
+
+  const deleteAnnouncement = (announcementId) => requestConfirmation(
+    'classroom.confirmDeleteAnnouncement',
+    'classroom.deleteContent',
+    () => runAction(async () => {
+      const { data, error } = await supabase.from('class_announcements').delete()
+        .eq('id', announcementId).select('id').maybeSingle()
+      if (error) throw error
+      if (!data) throw new Error('Announcement could not be deleted.')
+    }, 'classroom.announcementDeleted'),
+  )
+
+  const deleteResource = (resource) => requestConfirmation(
+    'classroom.confirmDeleteResource',
+    'classroom.deleteContent',
+    () => runAction(async () => {
+      const { data, error } = await supabase.from('class_resources').delete()
+        .eq('id', resource.id).select('storage_path').maybeSingle()
+      if (error) throw error
+      if (!data) throw new Error('Document could not be deleted.')
+      if (data.storage_path) {
+        const { error: storageError } = await supabase.storage.from('class-documents').remove([data.storage_path])
+        if (storageError) {
+          console.error('Document record was deleted but its storage file could not be removed:', storageError.message)
+          setActionError(t('classroom.resourceCleanupWarning', language))
+        }
+      }
+    }, 'classroom.resourceDeleted'),
+  )
+
+  const deleteEvent = (eventId) => requestConfirmation(
+    'classroom.confirmDeleteEvent',
+    'classroom.deleteContent',
+    () => runAction(async () => {
+      const { data, error } = await supabase.from('class_events').delete()
+        .eq('id', eventId).select('id').maybeSingle()
+      if (error) throw error
+      if (!data) throw new Error('Class event could not be deleted.')
+    }, 'classroom.eventDeleted'),
+  )
+
+  const deleteThread = (threadId) => requestConfirmation(
+    'classroom.confirmDeleteThread',
+    'classroom.deleteContent',
+    () => runAction(async () => {
+      const { data, error } = await supabase.from('class_subject_threads').delete()
+        .eq('id', threadId).select('id').maybeSingle()
+      if (error) throw error
+      if (!data) throw new Error('Subject thread could not be deleted.')
+      setSelectedThreadId('')
+      setThreadPosts([])
+    }, 'classroom.threadDeleted'),
+  )
+
+  const createStudentAccount = async (event) => {
+    event.preventDefault()
+    setSaving(true)
+    setActionError('')
+    setActionErrorDetail('')
+    setNotice('')
+    setStudentCredentials(null)
+    try {
+      const { data, error } = await supabase.functions.invoke('manage-users', {
+        body: {
+          action: 'create-class-student',
+          classId,
+          displayName: newStudentName.trim(),
+          email: newStudentEmail.trim(),
+        },
+      })
+      if (error) {
+        const responseData = error.context && typeof error.context.clone === 'function'
+          ? await error.context.clone().json().catch(() => null)
+          : null
+        throw new Error(responseData?.error || error.message)
+      }
+      if (data?.error) throw new Error(data.error)
+      if (!data?.email || !data?.temporaryPassword) throw new Error('Student account setup returned incomplete credentials')
+      setStudentCredentials({ email: data.email, password: data.temporaryPassword })
+      setNewStudentName('')
+      setNewStudentEmail('')
+      await loadClassroom()
+    } catch (error) {
+      console.error('Could not create a student account:', error)
+      setActionError(t('classroom.createStudentError', language))
+    } finally {
+      setSaving(false)
+    }
+  }
+
   const addStudent = (event) => {
     event.preventDefault()
     runAction(async () => {
@@ -403,13 +546,14 @@ function ClassroomContent({ language }) {
     }, 'classroom.studentAdded')
   }
 
-  const removeStudent = (membershipId) => {
-    if (!window.confirm(t('classroom.confirmRemoveStudent', language))) return
-    runAction(async () => {
+  const removeStudent = (membershipId) => requestConfirmation(
+    'classroom.confirmRemoveStudent',
+    'classroom.removeStudent',
+    () => runAction(async () => {
       const { error } = await supabase.rpc('remove_class_student', { p_membership_id: membershipId })
       if (error) throw error
-    }, 'classroom.studentRemoved')
-  }
+    }, 'classroom.studentRemoved'),
+  )
 
   const markNotificationRead = async (notification) => {
     if (notification.read_at) return true
@@ -479,7 +623,13 @@ function ClassroomContent({ language }) {
 
   const openResource = async (resource) => {
     setActionError('')
-    const { data, error } = await supabase.storage.from('class-documents').createSignedUrl(resource.storage_path, 60)
+    setActionErrorDetail('')
+    if (resource.resource_url) {
+      window.open(resource.resource_url, '_blank', 'noopener,noreferrer')
+      return
+    }
+    const { data, error } = await supabase.storage.from('class-documents')
+      .createSignedUrl(resource.storage_path, 60, { download: resource.file_name })
     if (error) {
       console.error('Could not open class document:', error)
       setActionError(t('classroom.actionError', language))
@@ -540,9 +690,15 @@ function ClassroomContent({ language }) {
       </header>
 
       {actionError || notice ? (
-        <p className={`campus-message ${actionError ? 'campus-message--error' : 'campus-message--success'}`} role={actionError ? 'alert' : 'status'}>
-          {actionError || notice}
-        </p>
+        <div className={`campus-message ${actionError ? 'campus-message--error' : 'campus-message--success'}`} role={actionError ? 'alert' : 'status'}>
+          <p>{actionError || notice}</p>
+          {actionError && actionErrorDetail ? (
+            <details className="classroom-error-details">
+              <summary>{t('classroom.errorDetails', language)}</summary>
+              <code>{actionErrorDetail}</code>
+            </details>
+          ) : null}
+        </div>
       ) : null}
 
       <div className={`classroom-dashboard${sidebarOpen ? '' : ' classroom-dashboard--sidebar-collapsed'}`}>
@@ -571,6 +727,7 @@ function ClassroomContent({ language }) {
             <div className="classroom-sidebar__management">
               <p>{t('classroom.managementLabel', language)}</p>
               {[
+                ['manageClassDetails', 'manageClass'],
                 ['manageAnnouncements', 'announcements'],
                 ['manageDocuments', 'resources'],
                 ['manageEvents', 'events'],
@@ -599,7 +756,54 @@ function ClassroomContent({ language }) {
 
         </aside>
 
-        <section className="classroom-content" aria-label={t(`classroom.tabs.${activeTab}`, language)}>
+        <section
+          className="classroom-content"
+          aria-label={activeTab === 'manageClass' ? t('classroom.manageClassDetails', language) : t(`classroom.tabs.${activeTab}`, language)}
+        >
+          {activeTab === 'manageClass' && canManage ? (
+            <div className="classroom-section">
+              <div className="classroom-section__heading">
+                <div>
+                  <p className="eyebrow">{t('classroom.managementLabel', language)}</p>
+                  <h2>{t('classroom.classDetailsTitle', language)}</h2>
+                  <p>{t('classroom.classDetailsHelp', language)}</p>
+                </div>
+              </div>
+              <form className="classroom-form" onSubmit={saveClassDetails}>
+                <label className="campus-field">
+                  <span>{t('classroom.classNameLabel', language)}</span>
+                  <input
+                    maxLength={120}
+                    minLength={2}
+                    onChange={(event) => setClassDetails((current) => ({ ...current, name: event.target.value }))}
+                    required
+                    value={classDetails.name}
+                  />
+                </label>
+                <label className="campus-field">
+                  <span>{t('classroom.sectionLabel', language)}</span>
+                  <input
+                    maxLength={80}
+                    onChange={(event) => setClassDetails((current) => ({ ...current, section: event.target.value }))}
+                    value={classDetails.section}
+                  />
+                </label>
+                <label className="campus-field">
+                  <span>{t('classroom.descriptionLabel', language)}</span>
+                  <textarea
+                    maxLength={2000}
+                    onChange={(event) => setClassDetails((current) => ({ ...current, description: event.target.value }))}
+                    rows={4}
+                    value={classDetails.description}
+                  />
+                </label>
+                <Button disabled={saving} type="submit">
+                  {saving ? t('classroom.savingClassDetails', language) : t('classroom.saveClassDetails', language)}
+                </Button>
+              </form>
+            </div>
+          ) : null}
+
           {activeTab === 'overview' ? (
             <div className="classroom-section">
               <div className="classroom-section__heading">
@@ -670,14 +874,41 @@ function ClassroomContent({ language }) {
               <h2>{t('classroom.tabs.members', language)}</h2>
               <span className="classroom-cr-note">{t('classroom.studentCount', language).replace('{count}', String(activeStudents.length))}</span>
             </div>
-            <form className="classroom-form classroom-member-form" onSubmit={addStudent}>
-              <h3>{t('classroom.addStudentTitle', language)}</h3>
-              <label className="campus-field"><span>{t('classroom.studentEmailLabel', language)}</span>
-                <input autoComplete="email" onChange={(event) => setMemberEmail(event.target.value)} required type="email" value={memberEmail} />
-              </label>
-              <p className="classroom-help">{t('classroom.studentEmailHelp', language)}</p>
-              <Button disabled={saving} type="submit">{saving ? t('classroom.addingStudent', language) : t('classroom.addStudent', language)}</Button>
-            </form>
+            <details className="classroom-student-add-dropdown">
+              <summary>{t('classroom.addStudents', language)}</summary>
+              <form className="classroom-form classroom-member-form" onSubmit={createStudentAccount}>
+                <h3>{t('classroom.createStudentTitle', language)}</h3>
+                <label className="campus-field"><span>{t('classroom.studentNameLabel', language)}</span>
+                  <input autoComplete="name" maxLength={100} minLength={2} onChange={(event) => setNewStudentName(event.target.value)} required value={newStudentName} />
+                </label>
+                <label className="campus-field"><span>{t('classroom.studentEmailLabel', language)}</span>
+                  <input autoComplete="email" onChange={(event) => setNewStudentEmail(event.target.value)} required type="email" value={newStudentEmail} />
+                </label>
+                <p className="classroom-help">{t('classroom.createStudentHelp', language)}</p>
+                <Button disabled={saving} type="submit">{saving ? t('classroom.creatingStudent', language) : t('classroom.createStudent', language)}</Button>
+              </form>
+            {studentCredentials ? (
+              <section className="classroom-student-credentials card" aria-labelledby="student-credentials-title" role="status">
+                <div>
+                  <h3 id="student-credentials-title">{t('classroom.studentCredentialsTitle', language)}</h3>
+                  <p>{t('classroom.studentCredentialsHelp', language)}</p>
+                </div>
+                <dl>
+                  <div><dt>{t('classroom.studentEmailLabel', language)}</dt><dd>{studentCredentials.email}</dd></div>
+                  <div><dt>{t('classroom.temporaryPasswordLabel', language)}</dt><dd><code>{studentCredentials.password}</code></dd></div>
+                </dl>
+                <Button onClick={() => setStudentCredentials(null)} type="button" variant="outline">{t('classroom.dismissCredentials', language)}</Button>
+              </section>
+            ) : null}
+              <form className="classroom-form classroom-member-form classroom-existing-student-form" onSubmit={addStudent}>
+                <h3>{t('classroom.addExistingStudentTitle', language)}</h3>
+                <label className="campus-field"><span>{t('classroom.studentEmailLabel', language)}</span>
+                  <input autoComplete="email" onChange={(event) => setMemberEmail(event.target.value)} required type="email" value={memberEmail} />
+                </label>
+                <p className="classroom-help">{t('classroom.studentEmailHelp', language)}</p>
+                <Button disabled={saving} type="submit">{saving ? t('classroom.addingStudent', language) : t('classroom.addStudent', language)}</Button>
+              </form>
+            </details>
             {activeStudents.length ? (
               <ul className="classroom-member-list">
                 {activeStudents.map((member) => (
@@ -717,7 +948,10 @@ function ClassroomContent({ language }) {
                 id={`class-announcement-${announcement.id}`}
                 key={announcement.id}
               >
-                <h3>{announcement.title}</h3>
+                <div className="classroom-item-header">
+                  <h3>{announcement.title}</h3>
+                  {canManage ? <Button className="classroom-delete-button" disabled={saving} onClick={() => deleteAnnouncement(announcement.id)} type="button" variant="outline">{t('classroom.deleteContent', language)}</Button> : null}
+                </div>
                 <time dateTime={announcement.created_at}>{new Date(announcement.created_at).toLocaleString()}</time>
                 <p>{announcement.body}</p>
               </article>
@@ -737,19 +971,30 @@ function ClassroomContent({ language }) {
                 <label className="campus-field"><span>{t('classroom.resourceTitleLabel', language)}</span>
                   <input maxLength={180} minLength={2} onChange={(event) => setResourceTitle(event.target.value)} required value={resourceTitle} />
                 </label>
-                <label className="campus-field"><span>{t('classroom.fileLabel', language)}</span>
-                  <input accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.jpg,.jpeg,.png" id="class-resource-file" onChange={(event) => setResourceFile(event.target.files?.[0] ?? null)} required type="file" />
+                <label className="campus-field"><span>{t('classroom.resourceLinkLabel', language)}</span>
+                  <input
+                    autoComplete="url"
+                    maxLength={2048}
+                    onChange={(event) => setResourceUrl(event.target.value)}
+                    placeholder="https://drive.google.com/..."
+                    required
+                    type="url"
+                    value={resourceUrl}
+                  />
                 </label>
-                <p className="classroom-help">{t('classroom.fileLimit', language)}</p>
-                <Button disabled={saving || !resourceFile} type="submit">{saving ? t('classroom.uploading', language) : t('classroom.shareDocument', language)}</Button>
+                <p className="classroom-help">{t('classroom.resourceLinkHelp', language)}</p>
+                <Button disabled={saving} type="submit">{saving ? t('classroom.savingResourceLink', language) : t('classroom.shareResourceLink', language)}</Button>
               </form>
             ) : null}
             {resources.length ? (
               <ul className="classroom-resource-list">
                 {resources.map((resource) => (
                   <li className="classroom-resource card" key={resource.id}>
-                    <div><strong>{resource.title}</strong><span>{resource.file_name} · {(resource.byte_size / 1024 / 1024).toFixed(1)} MB</span></div>
-                    <Button onClick={() => openResource(resource)} type="button" variant="outline">{t('classroom.openDocument', language)}</Button>
+                    <div><strong>{resource.title}</strong><span>{resource.resource_url ? new URL(resource.resource_url).hostname : `${resource.file_name} · ${(resource.byte_size / 1024 / 1024).toFixed(1)} MB`}</span></div>
+                    <div className="classroom-resource__actions">
+                      <Button onClick={() => openResource(resource)} type="button" variant="outline">{t(resource.resource_url ? 'classroom.openResourceLink' : 'classroom.openDocument', language)}</Button>
+                      {canManage ? <Button className="classroom-delete-button" disabled={saving} onClick={() => deleteResource(resource)} type="button" variant="outline">{t('classroom.deleteContent', language)}</Button> : null}
+                    </div>
                   </li>
                 ))}
               </ul>
@@ -786,7 +1031,10 @@ function ClassroomContent({ language }) {
             ) : null}
             {events.length ? events.map((classEvent) => (
               <article className="classroom-event card" key={classEvent.id}>
-                <h3>{classEvent.title}</h3>
+                <div className="classroom-item-header">
+                  <h3>{classEvent.title}</h3>
+                  {canManage ? <Button className="classroom-delete-button" disabled={saving} onClick={() => deleteEvent(classEvent.id)} type="button" variant="outline">{t('classroom.deleteContent', language)}</Button> : null}
+                </div>
                 <time dateTime={classEvent.starts_at}>{new Date(classEvent.starts_at).toLocaleString()}</time>
                 {classEvent.ends_at ? <p>{t('classroom.eventUntil', language)} {new Date(classEvent.ends_at).toLocaleString()}</p> : null}
                 {classEvent.location ? <p><strong>{classEvent.location}</strong></p> : null}
@@ -834,8 +1082,11 @@ function ClassroomContent({ language }) {
                 <section className="classroom-thread card" aria-label={selectedThread.title}>
                   <div className="classroom-section__heading">
                     <div><p className="eyebrow">{selectedThread.subject}</p><h3>{selectedThread.title}</h3></div>
-                    {canManage && !selectedThread.is_closed ? (
-                      <Button disabled={saving} onClick={() => closeThread(selectedThread.id)} type="button" variant="outline">{t('classroom.closeThread', language)}</Button>
+                    {canManage ? (
+                      <div className="classroom-content-actions">
+                        {!selectedThread.is_closed ? <Button disabled={saving} onClick={() => closeThread(selectedThread.id)} type="button" variant="outline">{t('classroom.closeThread', language)}</Button> : null}
+                        <Button className="classroom-delete-button" disabled={saving} onClick={() => deleteThread(selectedThread.id)} type="button" variant="outline">{t('classroom.deleteContent', language)}</Button>
+                      </div>
                     ) : null}
                   </div>
                   <div className="classroom-replies">
@@ -861,6 +1112,15 @@ function ClassroomContent({ language }) {
         ) : null}
         </section>
       </div>
+      <ConfirmDialog
+        cancelLabel={t('dialog.cancel', language)}
+        confirmLabel={pendingConfirmation?.confirmLabel ?? t('dialog.confirm', language)}
+        message={pendingConfirmation?.message ?? ''}
+        onCancel={() => setPendingConfirmation(null)}
+        onConfirm={confirmPendingAction}
+        open={Boolean(pendingConfirmation)}
+        title={t('classroom.confirmActionTitle', language)}
+      />
     </div>
   )
 }

@@ -78,15 +78,34 @@
 .classroom-member-form h3,
 .classroom-member-form .classroom-help { grid-column: 1 / -1; }
 .classroom-member-form .classroom-help { margin-top: -8px; }
+.classroom-student-add-dropdown { display: grid; gap: 14px; }
+.classroom-student-add-dropdown > summary { width: fit-content; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; color: var(--accent-ink); background: var(--surface); font-weight: 700; cursor: pointer; }
+.classroom-student-add-dropdown > summary:hover { border-color: var(--accent-ink); }
+.classroom-student-add-dropdown > summary:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 40%, transparent); outline-offset: 3px; }
 .classroom-member { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 16px; }
 .classroom-member > div { display: grid; gap: 4px; }
 .classroom-member > div span { color: var(--ink-soft); font-size: 0.82rem; }
+.classroom-student-credentials { display: grid; gap: 14px; padding: 18px; border-color: color-mix(in srgb, var(--accent-ink) 35%, var(--line)); }
+.classroom-student-credentials h3,
+.classroom-student-credentials p { margin: 0; }
+.classroom-student-credentials > div { display: grid; gap: 5px; }
+.classroom-student-credentials > div p { color: var(--ink-soft); }
+.classroom-student-credentials dl { display: grid; gap: 10px; margin: 0; }
+.classroom-student-credentials dl > div { display: grid; gap: 4px; }
+.classroom-student-credentials dt { color: var(--ink-soft); font-size: 0.8rem; font-weight: 700; }
+.classroom-student-credentials dd { margin: 0; overflow-wrap: anywhere; }
+.classroom-student-credentials code { user-select: all; }
+.classroom-student-credentials > .button { justify-self: start; }
+.classroom-existing-student-form { background: var(--surface); }
 .classroom-campus-link { color: var(--accent-ink); font-size: 0.86rem; font-weight: 650; text-underline-offset: 4px; }
 
 .classroom-role { padding: 6px 11px; border-radius: 999px; background: var(--pastel-mint); font-size: 0.8rem; font-weight: 700; }
 .classroom-notice { display: grid; gap: 10px; }
 .classroom-notice h1,
 .classroom-notice p { margin: 0; }
+.classroom-error-details { display: grid; gap: 6px; margin-top: 8px; font-size: 0.82rem; }
+.classroom-error-details summary { cursor: pointer; font-weight: 700; }
+.classroom-error-details code { overflow-wrap: anywhere; white-space: pre-wrap; }
 
 .classroom-section { display: grid; gap: 16px; }
 .classroom-section__heading { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
@@ -99,12 +118,17 @@
 .classroom-form--grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; }
 .classroom-form--grid h3,
 .classroom-form__wide { grid-column: 1 / -1; }
-.classroom-form .campus-field input[type="file"] { padding: 8px; }
 .classroom-help { grid-column: 1 / -1; margin: -6px 0 0; color: var(--ink-soft); font-size: 0.85rem; }
 .classroom-post,
 .classroom-event { display: grid; gap: 10px; padding: 20px; }
 .classroom-post h3,
 .classroom-event h3 { margin: 0; }
+.classroom-item-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.classroom-item-header h3 { min-width: 0; overflow-wrap: anywhere; }
+.classroom-content-actions,
+.classroom-resource__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.classroom-delete-button { color: var(--red); border-color: color-mix(in srgb, var(--red) 48%, var(--line)); }
+.classroom-delete-button:hover { border-color: var(--red); }
 .classroom-post--focused { scroll-margin-block: 28px; border-color: var(--accent-ink); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent); }
 .classroom-post time,
 .classroom-event time,
@@ -164,6 +188,11 @@
   .classroom-form__wide,
   .classroom-help { grid-column: auto; }
   .classroom-form > .button { width: 100%; }
+  .classroom-item-header { align-items: flex-start; flex-direction: column; }
+  .classroom-content-actions,
+  .classroom-resource__actions { width: 100%; }
+  .classroom-content-actions > .button,
+  .classroom-resource__actions > .button { flex: 1; }
   .classroom-thread-layout { grid-template-columns: 1fr; }
   .classroom-thread-list { grid-template-columns: 1fr; }
 }

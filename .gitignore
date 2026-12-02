@@ -7,3 +7,6 @@ dist
 # Project-owner Supabase deployment runbooks
 /supabase/STAGE_2_SETUP.md
 /supabase/STAGE_3_SETUP.md
+
+# Local research and testing documents
+/docs/

@@ -65,7 +65,7 @@
       },
       "community": {
         "title": "Campus and classrooms",
-        "description": "Choose your campus, join classes with an invite, and keep up with announcements, resources, events, and discussions.",
+        "description": "Join a class with an invite and follow its announcements, events, and discussions. Class Representatives can manage members, create student accounts, and share document links from Google Drive, MediaFire, or MEGA.",
         "action": "Join the community"
       }
     },
@@ -883,7 +883,7 @@
         "realistic": { "title": "A plan that fits your day", "description": "Set your study window, daily goal, free weekdays and blocked times for the things that matter.", "action": "Set availability" },
         "prayer": { "title": "Room for your routine", "description": "Keep prayer, meals and personal commitments in your schedule with editable time blocks.", "action": "Shape my plan" },
         "focus": { "title": "Focus you can feel", "description": "Use a flexible focus timer, log sessions and see your effort add up in your study report.", "action": "Try the timer" },
-        "community": { "title": "Campus and classrooms", "description": "Choose your campus, join classes with an invite, and access class announcements, resources, events, and discussions.", "action": "Explore campus" }
+        "community": { "title": "Campus and CR-led classrooms", "description": "Join with a class invite and follow announcements, events, and discussions. Class Representatives can manage membership, create student accounts, and share Google Drive, MediaFire, or MEGA document links.", "action": "Explore campus" }
       },
       "processLabel": "How it works",
       "processTitle": "Three steps, one calmer plan.",

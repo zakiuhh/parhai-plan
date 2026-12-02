@@ -65,7 +65,7 @@
       },
       "community": {
         "title": "Campus aur classrooms",
-        "description": "Apna campus choose karain, invite say class join karain aur announcements, resources, events aur discussions follow karain.",
+        "description": "Class invite say join karain aur announcements, events aur discussions dekhain. Class Representatives members manage kar saktay hain, student accounts bana saktay hain aur Google Drive, MediaFire ya MEGA kay document links share kar saktay hain.",
         "action": "Community join karain"
       }
     },
@@ -883,7 +883,7 @@
         "realistic": { "title": "Aapkay din kay mutabiq plan", "description": "Study time, rozana goal, free days aur busy time chunain.", "action": "Time set karain" },
         "prayer": { "title": "Aapkay routine kay leay jagah", "description": "Namaz, khanay aur doosray zaroori kaamon kay leay apnay schedule main time rakhain.", "action": "Plan banain" },
         "focus": { "title": "Focus kay saath study", "description": "Flexible Focus timer use karain, sessions log karain aur report main apni mehnat dekhain.", "action": "Timer try karain" },
-        "community": { "title": "Campus aur classrooms", "description": "Apna campus choose karain, invite say class join karain aur class announcements, resources, events aur discussions tak pohanchain.", "action": "Campus explore karain" }
+        "community": { "title": "Campus aur CR-led classrooms", "description": "Class invite say join karain aur announcements, events aur discussions dekhain. Class Representatives membership manage, student accounts create aur Google Drive, MediaFire ya MEGA kay document links share kar saktay hain.", "action": "Campus explore karain" }
       },
       "processLabel": "Kaisay chalta hae",
       "processTitle": "Teen steps, aik sukoon wala plan.",

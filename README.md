@@ -317,6 +317,14 @@ presentation; schema being deployed does not mean every demo role is provisioned
 
 ## Future improvements
 
+The next recommended stage is permissioned student interviews and task-based
+usability testing. Validate the student planner and CR classroom journeys with
+sandbox accounts, record task completion and friction, and prioritize fixes
+before adding more features. Do not use real student records or present a small
+feedback sample as representative research.
+
+Longer-term feature ideas:
+
 - Optional WhatsApp reminders.
 - Import a university timetable.
 - Shared study groups.

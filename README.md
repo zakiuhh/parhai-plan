@@ -16,7 +16,7 @@ students with their campus classes and classroom updates.
 - [Features](#features)
 - [Why not just Notion or Google Calendar?](#why-not-just-notion-or-google-calendar)
 - [Planner assumptions](#planner-assumptions)
-- [Judge demo workflow](#judge-demo-workflow)
+- [Try the demo](#try-the-demo)
 - [Advanced role workflows](#advanced-role-workflows)
 - [Tech stack](#tech-stack)
 - [Folder structure](#folder-structure)
@@ -116,7 +116,8 @@ trends, and sessions.
   confirmation dialogs instead of browser alerts.
 - **Personal notifications:** Review exam, calendar, and focus reminders
   separately from classroom updates.
-- **Demo data:** Load sample study data to explore the planner.
+- **Demo mode:** Explore sample planner data without signing in. Demo edits are
+  temporary and do not overwrite or sync with real planner data.
 
 ## Why not just Notion or Google Calendar?
 
@@ -138,39 +139,20 @@ already fits the way you study.
 - Review and adjust the generated plan when your workload or availability
   changes.
 
-## Judge demo workflow
+## Try the demo
 
-Use a dedicated sandbox account, not a personal account. The demo-data action
-replaces planner data for the signed-in account; use it only when that is safe.
-If a judge account has not been provided, use a fresh account only if live
-signup and email verification are available.
+Anyone can open the public demo from **Try the demo** on the landing page; no
+account or sign-in is required. Signed-in users can also start a temporary demo
+from **Home**.
 
-### Core student journey
+The demo includes sample subjects, a generated study plan, study activity,
+calendar, timer, and report. Use the app navigation to explore each planner page.
 
-1. Open the [live app](https://parhaiplan.vercel.app) and sign in to a sandbox
-   account. For a new account, complete profile onboarding first.
-2. On **Home**, load demo data if the account is disposable, and review upcoming
-   assessments, the next exam, and study progress.
-3. Open **Plan**. Review subjects and study blocks, then adjust study hours,
-   study window, free days, or blocked time to show how the routine responds to a
-   student's availability.
-4. Open **Calendar** to browse the assessment schedule and upcoming deadlines.
-5. Open a scheduled block's timer, or select a custom focus activity. Start,
-   pause, and resume a focus session. To demonstrate logging, let a session run
-   for at least five minutes, then choose **Finish and log** before the timer
-   ends. A linked block is marked complete when its session is logged.
-6. Open **Report** to show the newly logged session and updated study summary.
-7. Switch between English and Roman Urdu, and try the light/dark theme setting.
-
-### What to explain while presenting
-
-- The planner is a suggestion based on student-entered assessment dates,
-  difficulty, preparation needs, availability, and blocked commitments; it is
-  not a guarantee of exam readiness.
-- The focus timer is connected to the study plan so a completed, logged session
-  can update the linked block and appear in reports.
-- Planner data belongs to the signed-in account and is also cached locally for
-  resilience. Do not use real student records in a public demo.
+Demo edits are temporary and are not saved to an account, browser storage, or
+cloud sync. **Back to my data** discards the demo and restores a signed-in user's
+real planner snapshot. Guests can choose **Exit demo** to return to the landing
+page. Profile, campus, classroom, and admin pages remain unavailable during
+demo mode.
 
 ## Advanced role workflows
 

@@ -271,10 +271,10 @@ The frontend is configured for Vercel. Supabase database migrations and Edge
 Functions are deployed separately; a successful Vercel build does not apply
 Supabase changes.
 
-At the latest production check (2026-12-02):
+At the latest production check (2026-12-03):
 
 - Production migration history is aligned through
-  `20261201030000_class_resources_provider_links_only.sql`; no migrations are
+  `20261203010000_role_aware_class_invites_and_deletion.sql`; no migrations are
   pending.
 - The role hierarchy migration is applied. Website Admins are the campus-review
   authority, while Campus Admin permissions remain scoped to assigned campuses.
@@ -286,7 +286,7 @@ At the latest production check (2026-12-02):
   project; before testing admin-only screens, confirm the intended sandbox
   account is provisioned in the same environment the app is connected to.
 
-Database migration status was checked against production on 2026-12-02. Confirm
+Database migration status was checked against production on 2026-12-03. Confirm
 role assignments and email delivery with dedicated sandbox accounts before a
 presentation; schema being deployed does not mean every demo role is provisioned.
 

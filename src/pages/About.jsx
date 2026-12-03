@@ -19,7 +19,7 @@ const steps = [
   { key: 'begin', to: '/timer' },
 ]
 const campusSteps = ['campus', 'class', 'classroom']
-const questions = ['why', 'prayer', 'privacy']
+const questions = ['why', 'prayer', 'privacy', 'demo']
 const enterEase = [0.22, 0.75, 0.25, 1]
 
 function SectionLabel({ children, Icon = Star }) {

@@ -67,7 +67,7 @@
       },
       "community": {
         "title": "Campus and classrooms",
-        "description": "Join a class with an invite and follow its announcements, events, and discussions. Class Representatives can manage members, create student accounts, and share document links from Google Drive, MediaFire, or MEGA.",
+        "description": "Students join with student codes; invited CRs use CR codes. Active CRs can invite students, while assigned Campus Admins can invite CRs. Website Admins can issue either invite type and create or delete classes. Follow class announcements, events, discussions, and shared document links.",
         "action": "Join the community"
       }
     },
@@ -900,7 +900,7 @@
         "realistic": { "title": "A plan that fits your day", "description": "Set your study window, daily goal, free weekdays and blocked times for the things that matter.", "action": "Set availability" },
         "prayer": { "title": "Room for your routine", "description": "Keep prayer, meals and personal commitments in your schedule with editable time blocks.", "action": "Shape my plan" },
         "focus": { "title": "Focus you can feel", "description": "Use a flexible focus timer, log sessions and see your effort add up in your study report.", "action": "Try the timer" },
-        "community": { "title": "Campus and CR-led classrooms", "description": "Join with a class invite and follow announcements, events, and discussions. Class Representatives can manage membership, create student accounts, and share Google Drive, MediaFire, or MEGA document links.", "action": "Explore campus" }
+        "community": { "title": "Campus and CR-led classrooms", "description": "Students join with student codes, while invited CRs use CR codes. Active CRs and Website Admins can invite students; assigned Campus Admins and Website Admins can invite CRs. Website Admins can create or delete classes. Follow class updates and shared document links.", "action": "Explore campus" }
       },
       "campusEyebrow": "Campus, class, community",
       "campusTitle": "Your campus community, alongside your study plan.",
@@ -908,11 +908,11 @@
       "campusAction": "Explore campus & classes",
       "campusSteps": {
         "campus": { "title": "Choose your campus", "description": "Select an active campus from the directory, or request one that is missing." },
-        "class": { "title": "Join your class", "description": "Use a class invite to find the right group and request or complete membership." },
+        "class": { "title": "Join your class", "description": "Students redeem student invites and invited CRs redeem CR invites. Active CRs can invite students; only Campus Admins assigned to that campus or Website Admins can invite CRs." },
         "classroom": { "title": "Stay in the loop", "description": "Follow class announcements, resources, events, and discussions in your classroom." }
       },
       "campusCrEyebrow": "For Class Representatives",
-      "campusCrDescription": "CRs can manage class membership and share announcements, events, and resources with the students they represent.",
+      "campusCrDescription": "Active CRs can invite students, review join requests, manage membership, and share class updates. They cannot issue CR invites. Assigned Campus Admins can invite CRs for their campus; Website Admins can create or delete classes and issue either invite type.",
       "processLabel": "How it works",
       "processTitle": "Three steps, one calmer plan.",
       "processDescription": "Start with the dates you know. Your timetable can change as your exam season gets closer.",
@@ -923,7 +923,7 @@
       },
       "privacyLabel": "Your information",
       "privacyTitle": "Your account keeps your plan in sync.",
-      "privacyDescription": "Study data syncs through your account and is cached on this device. Profile, campus, and classroom data is managed through Supabase; clearing browser data removes the local cache, not your synced account data.",
+      "privacyDescription": "Signed-in study data syncs through your account and is cached on this device. Profile, campus, and classroom data is managed through Supabase; clearing browser data removes the local cache, not your synced account data. Demo edits are temporary and are not saved to your account, browser storage, or cloud sync.",
       "goodToKnowLabel": "Good to know",
       "goodToKnowTitle": "Make the estimates your own.",
       "goodToKnowDescription": "Study-hour estimates are starting defaults. Adjust your daily hours to fit you.",
@@ -933,7 +933,8 @@
       "faq": {
         "why": { "question": "Who is Parhai Plan for?", "answer": "It is designed with Pakistani university students and exam-season routines in mind, while staying useful for anyone who wants a calmer study plan." },
         "prayer": { "question": "Does it automatically fetch prayer times?", "answer": "No. You can add and edit blocked times yourself for prayers, meals or anything else. The planner does not use a prayer-time service." },
-        "privacy": { "question": "Can I change my plan later?", "answer": "Yes. Update your availability whenever you need. The schedule recalculates automatically, and completed blocks stay complete." }
+        "privacy": { "question": "Can I change my plan later?", "answer": "Yes. Update your availability whenever you need. The schedule recalculates automatically, and completed blocks stay complete." },
+        "demo": { "question": "Can I try Parhai Plan without signing in?", "answer": "Yes. Choose Try the demo on the landing page or visit /demo. Demo edits are temporary and are not saved to your account, browser storage, or cloud sync." }
       },
       "ctaLabel": "Start where you are",
       "ctaTitle": "Your next step is enough.",

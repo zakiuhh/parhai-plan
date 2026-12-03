@@ -99,15 +99,14 @@ trends, and sessions.
 - **Campus directory:** Choose a university campus, request a missing campus,
   and track submitted campus requests.
 - **Campus classes and membership:** Choose a campus, request to join a class,
-  or use an invite code. Active Class Representatives (CRs) manage their own
-  classes; Campus Admin permissions are scoped to assigned campuses. Campus
-  Admins manage CR access, while Website Admins have site-wide administration
-  tools.
-- **CR class management:** Update class details, review join requests, create
-  student or CR invites, add existing students, and remove class members. CRs
-  can also create student accounts for their class; the one-time temporary
-  password is shown once and must be shared privately so the student can sign in
-  and finish profile onboarding.
+  or use a role-specific invite. Students redeem student codes and CRs redeem CR
+  codes; codes are eight uppercase letters or digits. Active CRs and Website
+  Admins can invite students. Campus Admins assigned to a campus and Website
+  Admins can invite CRs. Website Admins can create and delete classes; Campus
+  Admin permissions are scoped to assigned campuses.
+- **CR class management:** Update class details, review student join requests,
+  create student invites, add existing students, and manage class members. CRs
+  can create student accounts for their class, but cannot issue CR invites.
 - **Classrooms:** CRs can publish and delete announcements, document links,
   events, and subject threads. Shared document links are limited to HTTPS links
   from Google Drive, MediaFire, or MEGA; members can read class content, reply
@@ -175,10 +174,8 @@ roles to a judge's personal account just for a demo.
    to join a test class, or redeem a student invite.
 2. Sign in as the active CR for that class. In **Manage class**, edit class
    details, review student requests, create student invites, and manage the
-   roster. A CR can create a student account or add an existing same-campus
-   student. The newly-created account's temporary password is displayed only
-   once: share it privately, never on a projector or in screenshots, and have
-   the student finish onboarding and change it after sign-in.
+   roster. CRs can invite students but cannot issue CR invites; CR invites must
+   come from an authorized campus or Website Admin.
 3. In the classroom, publish an announcement, add a class event, start a subject
    thread, and share a document using an HTTPS link from Google Drive, MediaFire,
    or MEGA. Make sure provider sharing settings allow the test student to open
@@ -191,12 +188,11 @@ roles to a judge's personal account just for a demo.
 ### Campus Admin and Website Admin workflow
 
 - Use separate sandbox accounts for elevated roles. Campus Admins can manage CR
-  access only for campuses assigned to them; CRs manage classroom operations for
-  their active class memberships.
-- Website Admins can review campus requests, create classes, and manage site-wide
-  user and campus roles. Website Admin membership is controlled by trusted
-  project owners and is not public self-service. Verify that the dedicated
-  sandbox Website Admin account is provisioned before presenting these screens.
+  access and issue CR invites only for campuses assigned to them.
+- Website Admins can create and delete classes, issue student and CR invites,
+  review campus requests, and manage site-wide roles. Elevated access is assigned
+  by trusted project owners; verify the intended sandbox account before
+  presenting admin-only screens.
 - Do not grant elevated roles to a judge's personal account or use real student
   records in a public demo.
 
@@ -233,15 +229,13 @@ src/
 Requirements: Node.js, npm, and a configured Supabase project for account,
 profile, campus, and classroom features.
 
-1. Configure `.env.local` with `VITE_SUPABASE_URL` and
-   `VITE_SUPABASE_PUBLISHABLE_KEY` (see `.env.example`). The publishable key is
-   intended for browser use; never put a service-role key in frontend variables.
-2. Use a dedicated development Supabase project. Apply the migrations in
-   timestamp order and deploy `campus-request-notification` and `manage-users`.
-   Configure `SMTP_HOSTNAME`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_FROM`, and
-   `CAMPUS_REQUEST_NOTIFY_EMAIL` as Supabase Edge Function secrets only. Never
-   put SMTP credentials or the service-role key in frontend variables. Do not
-   push migrations to production unless you intend to deploy them there.
+1. Configure the local frontend using the browser-safe Supabase settings
+   documented in `.env.example`. Never put private credentials or service-role
+   keys in frontend configuration or commit them to the repository.
+2. Use a dedicated development Supabase project. Apply migrations in timestamp
+   order and deploy the required server-side functions. Configure private
+   credentials through your provider's secure settings, not in source files.
+   Do not apply migrations to production unless you intend to deploy them there.
 3. Install dependencies from the project root:
 
    ```sh
@@ -273,22 +267,19 @@ Supabase changes.
 
 At the latest production check (2026-12-03):
 
-- Production migration history is aligned through
-  `20261203010000_role_aware_class_invites_and_deletion.sql`; no migrations are
-  pending.
-- The role hierarchy migration is applied. Website Admins are the campus-review
-  authority, while Campus Admin permissions remain scoped to assigned campuses.
-- `campus-request-notification` and `manage-users` are active Edge Functions.
-  Verify SMTP settings separately if email delivery is part of a demo; secret
-  values must remain in Supabase Edge Function secrets, never in this repository.
-- Website Admin membership is stored in `public.website_admins` and must be
-  provisioned by a trusted project owner. Role assignments are per Supabase
-  project; before testing admin-only screens, confirm the intended sandbox
-  account is provisioned in the same environment the app is connected to.
+- Production database migrations were verified as up to date, with no pending
+  migrations identified.
+- Website Admins can review campus requests and manage site-wide roles; Campus
+  Admin permissions are scoped to assigned campuses.
+- Required server-side functions are deployed. If notification emails are part
+  of a demo, verify the provider configuration separately and keep credentials
+  in provider-managed secure settings, never in this repository.
+- Elevated roles are assigned by trusted project owners. Confirm the intended
+  sandbox account is provisioned in the environment connected to the app before
+  using admin-only screens.
 
-Database migration status was checked against production on 2026-12-03. Confirm
-role assignments and email delivery with dedicated sandbox accounts before a
-presentation; schema being deployed does not mean every demo role is provisioned.
+Recheck production status before a deployment or presentation; a deployed schema
+alone does not provision elevated roles for a particular account.
 
 ## Design credits
 

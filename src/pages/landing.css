@@ -102,6 +102,9 @@
 }
 .landing-primary-cta:hover { transform: translateY(-3px); }
 .landing-primary-cta .landing-icon { width: 22px; height: 22px; }
+.landing-demo-cta { min-height: 56px; gap: 12px; padding: 13px 18px; border-color: color-mix(in srgb, var(--ink) 35%, transparent); font-size: 1rem; text-decoration: none; }
+.landing-demo-cta .landing-icon { width: 20px; height: 20px; color: var(--accent-ink); }
+.landing-hero__demo-note { margin: 11px 0 0; color: var(--ink-soft); font-size: 0.8rem; line-height: 1.5; }
 .landing-secondary-cta {
   color: var(--ink);
   font-size: 0.92rem;
@@ -575,6 +578,8 @@
   .landing-hero__description { margin-top: 19px; font-size: 0.96rem; }
   .landing-hero__actions { gap: 15px; margin-top: 23px; }
   .landing-primary-cta { min-height: 52px; padding: 11px 15px 11px 18px; font-size: 0.9rem; }
+  .landing-demo-cta { min-height: 52px; padding: 11px 14px; font-size: 0.9rem; }
+  .landing-hero__demo-note { margin-top: 9px; font-size: 0.72rem; }
   .landing-secondary-cta { font-size: 0.84rem; }
   .landing-hero__privacy { align-items: flex-start; font-size: 0.73rem; }
   .landing-hero__visual { min-height: 400px; margin-inline: -2px; }

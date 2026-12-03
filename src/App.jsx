@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { useAppState } from './AppStateContext'
 import { useAuth } from './auth/AuthContext'
 import {
@@ -9,6 +9,7 @@ import {
   ImportLegacyDataScreen,
   StateLoadErrorScreen,
 } from './auth/AuthScreen'
+import { Button } from './components/Button'
 import { ConfirmDialog } from './components/ConfirmDialog'
 import { Layout } from './components/Layout'
 import { PublicSiteLayout } from './components/PublicSiteLayout'
@@ -34,6 +35,23 @@ import { TimerPage } from './pages/Timer'
 import { LandingPage } from './pages/Landing'
 
 const supportedLanguages = new Set(['en', 'roman-urdu'])
+const demoAppPaths = new Set([
+  '/demo',
+  '/dashboard',
+  '/plan',
+  '/campus',
+  '/campus/review',
+  '/profile',
+  '/admin/users',
+  '/onboarding',
+  '/calendar',
+  '/timer',
+  '/report',
+])
+
+function isDemoAppPath(pathname) {
+  return demoAppPaths.has(pathname) || pathname.startsWith('/campus/classes/')
+}
 
 function runMorphTransition(origin, update) {
   const root = document.documentElement
@@ -61,9 +79,23 @@ function runMorphTransition(origin, update) {
   }
 }
 
+function DemoRestrictedPage({ language, onExitDemo, isGuestDemo }) {
+  return (
+    <section className="demo-restricted" aria-labelledby="demo-restricted-title">
+      <p className="eyebrow">{t('demo.restrictedEyebrow', language)}</p>
+      <h1 id="demo-restricted-title">{t('demo.restrictedTitle', language)}</h1>
+      <p>{t('demo.restrictedDescription', language)}</p>
+      <Button onClick={onExitDemo}>
+        {t(isGuestDemo ? 'demo.exitGuestDemo' : 'demo.exitDemo', language)}
+      </Button>
+    </section>
+  )
+}
+
 function App() {
   const auth = useAuth()
   const location = useLocation()
+  const navigate = useNavigate()
   const {
     prefs,
     setPrefs,
@@ -72,10 +104,11 @@ function App() {
     updateSubject,
     deleteSubject,
     logs,
-    settings,
     blocks,
     timer,
-    replaceStudyData,
+    isDemoMode,
+    startDemoMode,
+    exitDemoMode,
     loadStatus,
     ownerId,
     migrationData,
@@ -91,10 +124,12 @@ function App() {
   const [subjectDialogContext, setSubjectDialogContext] = useState('paper')
   const [editingSubject, setEditingSubject] = useState(null)
   const [subjectToDelete, setSubjectToDelete] = useState(null)
-  const [demoConfirmationOpen, setDemoConfirmationOpen] = useState(false)
   const [onboardingCompleted, setOnboardingCompleted] = useState(null)
   const preferredLanguage = migrationData?.prefs?.language ?? prefs.language
   const language = supportedLanguages.has(preferredLanguage) ? preferredLanguage : 'en'
+  const guestDemoActive = !auth.user && isDemoMode
+  const demoRouteRequested = location.pathname === '/demo'
+    || (!auth.user && isDemoAppPath(location.pathname))
   const updateTheme = useCallback((theme) => setPrefs({ theme }), [setPrefs])
   const { theme, toggleTheme } = useTheme({ theme: prefs.theme, onThemeChange: updateTheme })
   const themeModeLabel = t(theme === 'dark' ? 'header.themeModeLight' : 'header.themeModeDark', language)
@@ -127,6 +162,14 @@ function App() {
       })
     return () => { active = false }
   }, [auth.user?.id])
+
+  useEffect(() => {
+    if (!demoRouteRequested || isDemoMode) return
+    const demoCanStart = auth.user
+      ? ownerId === auth.user.id && loadStatus === 'ready' && onboardingCompleted === true
+      : ownerId === null && loadStatus === 'signed-out'
+    if (demoCanStart) startDemoMode(createDemoData(language))
+  }, [auth.user?.id, demoRouteRequested, isDemoMode, language, loadStatus, onboardingCompleted, ownerId, startDemoMode])
 
   useEffect(() => {
     document.documentElement.lang = language === 'en' ? 'en' : 'ur-Latn'
@@ -214,22 +257,29 @@ function App() {
     setSubjectToDelete(null)
   }, [deleteSubject, subjectToDelete])
 
-  const loadDemoData = useCallback(() => {
-    replaceStudyData(createDemoData(language))
-    setDemoConfirmationOpen(false)
-  }, [language, replaceStudyData])
-
-  const requestLoadDemo = useCallback(() => {
-    const hasExistingData = subjects.length > 0
-      || blocks.length > 0
-      || logs.length > 0
-      || Object.keys(settings).length > 0
-    if (hasExistingData) setDemoConfirmationOpen(true)
-    else loadDemoData()
-  }, [blocks.length, loadDemoData, logs.length, settings, subjects.length])
+  const enterDemoMode = useCallback(() => {
+    startDemoMode(createDemoData(language))
+  }, [language, startDemoMode])
+  const handleExitDemoMode = useCallback(() => {
+    closeSubjectDialog()
+    setSubjectToDelete(null)
+    exitDemoMode()
+    if (!auth.user) navigate('/', { replace: true })
+    else if (location.pathname === '/demo') navigate('/dashboard', { replace: true })
+  }, [auth.user, closeSubjectDialog, exitDemoMode, location.pathname, navigate])
+  const demoRestrictedPage = (
+    <DemoRestrictedPage
+      language={language}
+      onExitDemo={handleExitDemoMode}
+      isGuestDemo={guestDemoActive}
+    />
+  )
 
   if (auth.loading) return <AuthLoadingScreen language={language} />
-  if (!auth.user || (auth.passwordRecovery && location.pathname === '/login')) {
+  if (!auth.user && isDemoAppPath(location.pathname) && !guestDemoActive) {
+    return <AuthLoadingScreen language={language} />
+  }
+  if ((!auth.user && !guestDemoActive) || (auth.passwordRecovery && location.pathname === '/login')) {
     const publicLayoutProps = {
       language,
       onLanguageToggle: toggleLanguage,
@@ -264,8 +314,8 @@ function App() {
       </Routes>
     )
   }
-  if (location.pathname === '/login' && !auth.passwordRecovery) return <Navigate to="/dashboard" replace />
-  if (loadStatus === 'error') {
+  if (auth.user && location.pathname === '/login' && !auth.passwordRecovery) return <Navigate to="/dashboard" replace />
+  if (auth.user && loadStatus === 'error') {
     return (
       <StateLoadErrorScreen
         language={language}
@@ -275,10 +325,12 @@ function App() {
       />
     )
   }
-  if (ownerId !== auth.user.id || loadStatus === 'loading' || onboardingCompleted === null) return <AuthLoadingScreen language={language} />
-  if (!onboardingCompleted && location.pathname !== '/onboarding') return <Navigate to="/onboarding" replace />
-  if (onboardingCompleted && location.pathname === '/onboarding') return <Navigate to="/dashboard" replace />
-  if (loadStatus === 'migration') {
+  if (auth.user && (ownerId !== auth.user.id || loadStatus === 'loading' || onboardingCompleted === null)) {
+    return <AuthLoadingScreen language={language} />
+  }
+  if (auth.user && !onboardingCompleted && location.pathname !== '/onboarding') return <Navigate to="/onboarding" replace />
+  if (auth.user && onboardingCompleted && location.pathname === '/onboarding') return <Navigate to="/dashboard" replace />
+  if (auth.user && loadStatus === 'migration') {
     return (
       <ImportLegacyDataScreen
         language={language}
@@ -286,6 +338,9 @@ function App() {
         onStartFresh={() => completeMigration(false)}
       />
     )
+  }
+  if (auth.user && location.pathname === '/demo' && !isDemoMode) {
+    return <AuthLoadingScreen language={language} />
   }
 
   return (
@@ -298,6 +353,9 @@ function App() {
         headerLabels={headerLabels}
         footerLabels={footerLabels}
         chaiLabel={t('chai.break', language)}
+        isDemoMode={isDemoMode}
+        isGuestDemo={guestDemoActive}
+        onExitDemo={handleExitDemoMode}
       >
         <Routes>
           <Route
@@ -311,7 +369,27 @@ function App() {
                 timer={timer}
                 prefs={prefs}
                 setPrefs={setPrefs}
-                onLoadDemo={requestLoadDemo}
+                isDemoMode={isDemoMode}
+                onStartDemo={enterDemoMode}
+                onAddSubject={openAddSubject}
+                onEditSubject={openEditSubject}
+                onDeleteSubject={setSubjectToDelete}
+              />
+            )}
+          />
+          <Route
+            path="/demo"
+            element={(
+              <HomePage
+                language={language}
+                subjects={subjects}
+                logs={logs}
+                blocks={blocks}
+                timer={timer}
+                prefs={prefs}
+                setPrefs={setPrefs}
+                isDemoMode={isDemoMode}
+                onStartDemo={enterDemoMode}
                 onAddSubject={openAddSubject}
                 onEditSubject={openEditSubject}
                 onDeleteSubject={setSubjectToDelete}
@@ -329,7 +407,8 @@ function App() {
                 timer={timer}
                 prefs={prefs}
                 setPrefs={setPrefs}
-                onLoadDemo={requestLoadDemo}
+                isDemoMode={isDemoMode}
+                onStartDemo={enterDemoMode}
                 onAddSubject={openAddSubject}
                 onEditSubject={openEditSubject}
                 onDeleteSubject={setSubjectToDelete}
@@ -337,12 +416,12 @@ function App() {
             )}
           />
           <Route path="/plan" element={<PlanPage language={language} />} />
-          <Route path="/campus" element={<Navigate to="/profile#campus-settings" replace />} />
-          <Route path="/campus/classes/:classId" element={<ClassroomPage language={language} />} />
-          <Route path="/campus/review" element={<CampusReviewPage language={language} />} />
-          <Route path="/profile" element={<ProfilePage language={language} syncStatus={syncStatus} onRetrySync={retrySync} onSignOut={signOut} />} />
-          <Route path="/admin/users" element={<AdminUsersPage language={language} />} />
-          <Route path="/onboarding" element={<OnboardingPage language={language} onComplete={() => setOnboardingCompleted(true)} />} />
+          <Route path="/campus" element={isDemoMode ? demoRestrictedPage : <Navigate to="/profile#campus-settings" replace />} />
+          <Route path="/campus/classes/:classId" element={isDemoMode ? demoRestrictedPage : <ClassroomPage language={language} />} />
+          <Route path="/campus/review" element={isDemoMode ? demoRestrictedPage : <CampusReviewPage language={language} />} />
+          <Route path="/profile" element={isDemoMode ? demoRestrictedPage : <ProfilePage language={language} syncStatus={syncStatus} onRetrySync={retrySync} onSignOut={signOut} />} />
+          <Route path="/admin/users" element={isDemoMode ? demoRestrictedPage : <AdminUsersPage language={language} />} />
+          <Route path="/onboarding" element={isDemoMode ? demoRestrictedPage : <OnboardingPage language={language} onComplete={() => setOnboardingCompleted(true)} />} />
           <Route
             path="/calendar"
             element={(
@@ -369,15 +448,6 @@ function App() {
         language={language}
         onSave={saveSubject}
         onClose={closeSubjectDialog}
-      />
-      <ConfirmDialog
-        open={demoConfirmationOpen}
-        title={t('demo.confirmTitle', language)}
-        message={t('demo.confirmMessage', language)}
-        confirmLabel={t('demo.confirmAction', language)}
-        cancelLabel={t('dialog.cancel', language)}
-        onConfirm={loadDemoData}
-        onCancel={() => setDemoConfirmationOpen(false)}
       />
       <ConfirmDialog
         open={Boolean(subjectToDelete)}

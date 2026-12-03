@@ -116,8 +116,9 @@ export function HomePage({
   timer,
   prefs = {},
   setPrefs,
+  isDemoMode = false,
   onAddSubject,
-  onLoadDemo,
+  onStartDemo,
   onEditSubject,
   onDeleteSubject,
 }) {
@@ -142,7 +143,12 @@ export function HomePage({
               <p className="eyebrow">{t('home.eyebrow', language)}</p>
               <h1>{t('home.subjectsTitle', language)}</h1>
             </div>
-            <Button onClick={onAddSubject}>{t('home.addAnother', language)}</Button>
+            <div className="subject-overview__heading-actions">
+              {!isDemoMode ? (
+                <Button onClick={onStartDemo} variant="outline">{t('demo.enterDemo', language)}</Button>
+              ) : null}
+              <Button onClick={onAddSubject}>{t('home.addAnother', language)}</Button>
+            </div>
           </div>
           {nextPaper ? (
             <p className="subject-overview__summary">
@@ -216,7 +222,9 @@ export function HomePage({
             <p className="empty-dashboard__description">{t('home.emptyDescription', language)}</p>
             <div className="empty-dashboard__actions">
               <Button onClick={onAddSubject}>{t('home.addFirstPaper', language)}</Button>
-              <Button variant="outline" onClick={onLoadDemo}>{t('home.loadDemo', language)}</Button>
+              {!isDemoMode ? (
+                <Button variant="outline" onClick={onStartDemo}>{t('demo.enterDemo', language)}</Button>
+              ) : null}
             </div>
           </motion.div>
           <motion.div

@@ -188,10 +188,15 @@ export function LandingPage({ language }) {
                 <span>{t('landing.getStarted', language)}</span>
                 <ArrowCircleRight aria-hidden="true" className="landing-icon" />
               </Link>
+              <Link className="button button--outline landing-demo-cta" to="/demo">
+                <span>{t('landing.tryDemo', language)}</span>
+                <ArrowCircleRight aria-hidden="true" className="landing-icon" />
+              </Link>
               <a className="landing-secondary-cta" href="#features">
                 {t('landing.explore', language)}
               </a>
             </div>
+            <p className="landing-hero__demo-note">{t('landing.demoNote', language)}</p>
             <p className="landing-hero__privacy">
               <Lock aria-hidden="true" className="landing-icon" />
               <span>{t('landing.privacy', language)}</span>

@@ -26,6 +26,21 @@ export function createDemoData(language = 'en') {
     { label: `Khana · ${sampleTime}`, start: '13:00', duration: 45 },
     { label: `Maghrib · ${sampleTime}`, start: '18:15', duration: 20 },
   ].map((slot) => ({ ...slot, id: createId('slot'), enabled: true, isSample: true }))
+  const completedBlockId = createId('block')
+  const blocks = [{
+    id: completedBlockId,
+    date: today,
+    start: '09:00',
+    end: '09:30',
+    subjectId: subjects[0].id,
+    kind: 'study',
+    done: true,
+  }]
+  const logs = [
+    { id: createId('log'), date: addDays(today, -2), minutes: 35, source: 'timer', subjectId: subjects[0].id },
+    { id: createId('log'), date: addDays(today, -1), minutes: 25, source: 'timer', subjectId: subjects[1].id },
+    { id: createId('log'), date: today, minutes: 30, source: 'timer', subjectId: subjects[0].id },
+  ]
 
   return {
     subjects,
@@ -36,7 +51,7 @@ export function createDemoData(language = 'en') {
       freeWeekdays: [],
       blockedSlots,
     },
-    blocks: [],
-    logs: [],
+    blocks,
+    logs,
   }
 }

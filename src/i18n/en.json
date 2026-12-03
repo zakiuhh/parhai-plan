@@ -14,6 +14,8 @@
     "titleSecond": "made doable.",
     "description": "Turn exam dates into a realistic day-by-day study plan, with room for hard papers, blocked time, and breaks.",
     "getStarted": "Build my study plan",
+    "tryDemo": "Try the demo",
+    "demoNote": "No sign-in needed. Demo edits disappear when you exit.",
     "explore": "Explore the planner",
     "privacy": "Your planner is saved privately to your account.",
     "previewLabel": "A peek inside your planner",
@@ -526,7 +528,6 @@
       }
     },
     "addFirstPaper": "Add your first paper",
-    "loadDemo": "Load demo data",
     "makePlan": "Make my plan",
     "oneDay": "One day at a time",
     "breaks": "Breaks belong in the plan",
@@ -607,9 +608,14 @@
     "focusSession": "Focus session"
   },
   "demo": {
-    "confirmTitle": "Load demo data?",
-    "confirmMessage": "This replaces your current subjects, plan settings, blocks and study logs with sample data. Your language and theme will stay the same.",
-    "confirmAction": "Replace with demo data",
+    "bannerTitle": "Demo mode is on",
+    "bannerDescription": "Sample data is active. Demo edits stay temporary and separate from your planner.",
+    "enterDemo": "Try the demo",
+    "exitDemo": "Back to my data",
+    "exitGuestDemo": "Exit demo",
+    "restrictedEyebrow": "Demo mode",
+    "restrictedTitle": "This page uses your live account data",
+    "restrictedDescription": "Account, campus, classroom, and admin pages are not part of this planner demo.",
     "sampleTime": "sample time",
     "subjectNames": {
       "programming": "Programming Fundamentals",

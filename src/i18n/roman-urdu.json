@@ -14,6 +14,8 @@
     "titleSecond": "ko asaan banao.",
     "description":"Rozana ka Study plan banao, jismain breaks, daily routine etc hon.",
     "getStarted": "Mera study plan banain",
+    "tryDemo": "Demo try karain",
+    "demoNote": "Sign in ki zaroorat nahi. Demo ki tabdeeliyan bahar nikalnay par khatam ho jayengi.",
     "explore": "Planner dekhain",
     "privacy": "Aapka Planner aapkay pass he rahay ga.",
     "previewLabel": "Thora sa Planner dekhnay doo",
@@ -526,7 +528,6 @@
       }
     },
     "addFirstPaper": "Pehla paper add karo",
-    "loadDemo": "Demo data load karo",
     "makePlan": "Mera plan banao",
     "oneDay": "Aik din, aik step.",
     "breaks": "Break bhi plan ka hissa hae",
@@ -607,9 +608,14 @@
     "focusSession": "Focus session"
   },
   "demo": {
-    "confirmTitle": "Demo data load karain?",
-    "confirmMessage": "Isay say aapkay current subjects, plan settings, blocks aur study logs sample data say replace ho jayain gay. Language aur theme waisay he rahain gay.",
-    "confirmAction": "Demo data say replace karain",
+    "bannerTitle": "Demo mode chal raha hae",
+    "bannerDescription": "Sample data chal raha hae. Demo ki tabdeeliyan temporary hain aur aapke planner se alag rehti hain.",
+    "enterDemo": "Demo dekhain",
+    "exitDemo": "Mere data par wapas jayen",
+    "exitGuestDemo": "Demo se bahar jayen",
+    "restrictedEyebrow": "Demo mode",
+    "restrictedTitle": "Yeh page aapke asli account ka data use karta hae",
+    "restrictedDescription": "Account, campus, classroom aur admin pages is planner demo ka hissa nahi hain.",
     "sampleTime": "sample time",
     "subjectNames": {
       "programming": "Programming Fundamentals",

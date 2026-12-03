@@ -103,6 +103,7 @@ export function AppStateProvider({ children }) {
   const { user } = useAuth()
   const userId = user?.id ?? null
   const [storedState, setStoredState] = useState(initialState)
+  const [demoSession, setDemoSession] = useState(null)
   const [loadStatus, setLoadStatus] = useState('loading')
   const [ownerId, setOwnerId] = useState(null)
   const [migrationData, setMigrationData] = useState(null)
@@ -113,10 +114,13 @@ export function AppStateProvider({ children }) {
   const removeLegacyAfterSync = useRef(false)
   const syncQueue = useRef(Promise.resolve())
   const latestSnapshot = useRef(null)
-  const state = useMemo(() => normalizeState(storedState), [storedState])
+  const activeDemoSession = demoSession?.ownerId === userId ? demoSession : null
+  const isDemoMode = Boolean(activeDemoSession)
+  const state = useMemo(() => normalizeState(activeDemoSession?.state ?? storedState), [activeDemoSession, storedState])
 
   useEffect(() => {
     let cancelled = false
+    setDemoSession((current) => (current?.ownerId === userId ? current : null))
 
     if (!userId) {
       setStoredState(initialState)
@@ -215,7 +219,7 @@ export function AppStateProvider({ children }) {
   }, [retryCount, userId])
 
   useEffect(() => {
-    if (!userId || ownerId !== userId || loadStatus !== 'ready') return undefined
+    if (isDemoMode || !userId || ownerId !== userId || loadStatus !== 'ready') return undefined
 
     let cancelled = false
     const snapshot = state
@@ -256,7 +260,7 @@ export function AppStateProvider({ children }) {
       cancelled = true
       window.clearTimeout(timeout)
     }
-  }, [loadStatus, ownerId, state, syncAttempt, userId])
+  }, [isDemoMode, loadStatus, ownerId, state, syncAttempt, userId])
 
   const completeMigration = useCallback((shouldImport) => {
     if (!userId || ownerId !== userId || loadStatus !== 'migration') return
@@ -271,15 +275,42 @@ export function AppStateProvider({ children }) {
   const retryLoad = useCallback(() => setRetryCount((count) => count + 1), [])
   const retrySync = useCallback(() => setSyncAttempt((count) => count + 1), [])
 
+  const startDemoMode = useCallback((demoData) => {
+    const accountIsReady = userId && ownerId === userId && loadStatus === 'ready'
+    const guestIsReady = !userId && ownerId === null && loadStatus === 'signed-out'
+    if ((!accountIsReady && !guestIsReady) || isDemoMode) return false
+    const realPrefs = normalizeState(storedState).prefs
+    const demoState = normalizeState({ ...demoData, prefs: realPrefs, timer: null })
+    setDemoSession({ ownerId: userId, state: demoState })
+    return true
+  }, [isDemoMode, loadStatus, ownerId, storedState, userId])
+
+  const exitDemoMode = useCallback(() => {
+    setDemoSession((current) => (current?.ownerId === userId ? null : current))
+  }, [userId])
+
+  const updateActiveState = useCallback((updater) => {
+    if (!isDemoMode) {
+      setStoredState(updater)
+      return
+    }
+
+    setDemoSession((current) => {
+      if (current?.ownerId !== userId) return current
+      const nextState = updater(current.state)
+      return nextState === current.state ? current : { ...current, state: nextState }
+    })
+  }, [isDemoMode, userId])
+
   const addSubject = useCallback((subject) => {
-    setStoredState((current) => {
+    updateActiveState((current) => {
       const normalized = normalizeState(current)
       return { ...normalized, subjects: [...normalized.subjects, subject] }
     })
-  }, [])
+  }, [updateActiveState])
 
   const updateSubject = useCallback((id, changes) => {
-    setStoredState((current) => {
+    updateActiveState((current) => {
       const normalized = normalizeState(current)
       return {
         ...normalized,
@@ -288,10 +319,10 @@ export function AppStateProvider({ children }) {
         )),
       }
     })
-  }, [])
+  }, [updateActiveState])
 
   const deleteSubject = useCallback((id) => {
-    setStoredState((current) => {
+    updateActiveState((current) => {
       const normalized = normalizeState(current)
       return {
         ...normalized,
@@ -300,28 +331,28 @@ export function AppStateProvider({ children }) {
         logs: normalized.logs.filter((log) => log.subjectId !== id),
       }
     })
-  }, [])
+  }, [updateActiveState])
 
   const setSettings = useCallback((nextSettings) => {
-    setStoredState((current) => {
+    updateActiveState((current) => {
       const normalized = normalizeState(current)
       const settings = typeof nextSettings === 'function'
         ? nextSettings(normalized.settings)
         : nextSettings
       return { ...normalized, settings: isRecord(settings) ? settings : normalized.settings }
     })
-  }, [])
+  }, [updateActiveState])
 
   const setBlocks = useCallback((nextBlocks) => {
-    setStoredState((current) => {
+    updateActiveState((current) => {
       const normalized = normalizeState(current)
       const blocks = typeof nextBlocks === 'function' ? nextBlocks(normalized.blocks) : nextBlocks
       return { ...normalized, blocks: Array.isArray(blocks) ? blocks : normalized.blocks }
     })
-  }, [])
+  }, [updateActiveState])
 
   const replaceStudyData = useCallback((nextData) => {
-    setStoredState((current) => {
+    updateActiveState((current) => {
       const normalized = normalizeState(current)
       return {
         ...normalized,
@@ -332,21 +363,26 @@ export function AppStateProvider({ children }) {
         timer: null,
       }
     })
-  }, [])
+  }, [updateActiveState])
 
   const setTimer = useCallback((nextTimer) => {
-    setStoredState((current) => {
+    updateActiveState((current) => {
       const normalized = normalizeState(current)
       const timer = typeof nextTimer === 'function' ? nextTimer(normalized.timer) : nextTimer
       return { ...normalized, timer: isRecord(timer) ? timer : null }
     })
-  }, [])
+  }, [updateActiveState])
 
   const pauseTimerForInterruption = useCallback(async ({ syncCloud = false } = {}) => {
     const pausedTimer = pauseRunningTimer(state.timer)
     if (!pausedTimer) return false
 
     const nextState = normalizeState({ ...state, timer: pausedTimer })
+    if (isDemoMode) {
+      updateActiveState(() => nextState)
+      return true
+    }
+
     const cacheKey = userId ? userStorageKey(userId) : STORAGE_KEY
     latestSnapshot.current = nextState
     setStoredState(nextState)
@@ -370,15 +406,15 @@ export function AppStateProvider({ children }) {
     }
 
     return true
-  }, [loadStatus, ownerId, state, userId])
+  }, [isDemoMode, loadStatus, ownerId, state, updateActiveState, userId])
 
   const resumeInterruptedTimer = useCallback(() => {
-    setStoredState((current) => {
+    updateActiveState((current) => {
       const normalized = normalizeState(current)
       const resumedTimer = resumeTimerAfterInterruption(normalized.timer)
       return resumedTimer ? { ...normalized, timer: resumedTimer } : current
     })
-  }, [])
+  }, [updateActiveState])
 
   useEffect(() => {
     const handleVisibilityChange = () => {
@@ -401,31 +437,34 @@ export function AppStateProvider({ children }) {
   }, [loadStatus, ownerId, resumeInterruptedTimer, state.timer, userId])
 
   const addLog = useCallback((entry) => {
-    setStoredState((current) => {
+    updateActiveState((current) => {
       const normalized = normalizeState(current)
       return { ...normalized, logs: [...normalized.logs, entry] }
     })
-  }, [])
+  }, [updateActiveState])
 
   const removeLog = useCallback((id) => {
-    setStoredState((current) => {
+    updateActiveState((current) => {
       const normalized = normalizeState(current)
       return { ...normalized, logs: normalized.logs.filter((log) => log.id !== id) }
     })
-  }, [])
+  }, [updateActiveState])
 
   const setPrefs = useCallback((nextPrefs) => {
-    setStoredState((current) => {
+    updateActiveState((current) => {
       const normalized = normalizeState(current)
       const prefs = typeof nextPrefs === 'function'
         ? nextPrefs(normalized.prefs)
         : nextPrefs
       return { ...normalized, prefs: isRecord(prefs) ? { ...normalized.prefs, ...prefs } : normalized.prefs }
     })
-  }, [])
+  }, [updateActiveState])
 
   const value = useMemo(() => ({
     ...state,
+    isDemoMode,
+    startDemoMode,
+    exitDemoMode,
     loadStatus,
     ownerId,
     migrationData,
@@ -447,6 +486,9 @@ export function AppStateProvider({ children }) {
     retrySync,
   }), [
     state,
+    isDemoMode,
+    startDemoMode,
+    exitDemoMode,
     loadStatus,
     ownerId,
     migrationData,

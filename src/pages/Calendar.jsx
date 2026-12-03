@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { m as motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import { ArrowCircleLeft, ArrowCircleRight, Calendar as CalendarIcon, Clock, Filter, Search } from '@doodle-icons/react'
 import { Button } from '../components/Button'
+import { CustomSelect } from '../components/CustomSelect'
 import { ArrowUpRightIcon } from '../components/Icons'
 import { t } from '../i18n'
 import { addDays, formatDate, parseLocalDate, todayLocal } from '../utils/dates'
@@ -180,11 +181,17 @@ export function CalendarPage({ language, subjects, onAddSubject, onEditSubject, 
           </div>
           <div className="calendar-toolbar__filter">
             <Filter size={19} color="currentColor" aria-hidden="true" />
-            <label className="visually-hidden" htmlFor="calendar-type-filter">{t('pages.calendar.typeFilter', language)}</label>
-            <select id="calendar-type-filter" value={typeFilter} onChange={(event) => setTypeFilter(event.target.value)}>
-              <option value="all">{t('pages.calendar.allTypes', language)}</option>
-              {availableTypes.map((type) => <option key={type} value={type}>{getTypeLabel(type, language)}</option>)}
-            </select>
+            <CustomSelect
+              ariaLabel={t('pages.calendar.typeFilter', language)}
+              className="calendar-toolbar__type-select"
+              id="calendar-type-filter"
+              onChange={setTypeFilter}
+              options={[
+                { value: 'all', label: t('pages.calendar.allTypes', language) },
+                ...availableTypes.map((type) => ({ value: type, label: getTypeLabel(type, language) })),
+              ]}
+              value={typeFilter}
+            />
           </div>
           <div className="calendar-view-switch" role="group" aria-label={t('pages.calendar.calendarLabel', language)}>
             <button className={view === 'month' ? 'is-active' : ''} type="button" aria-pressed={view === 'month'} onClick={() => setView('month')}>

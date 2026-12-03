@@ -36,6 +36,11 @@ export function CustomSelect({
     return () => document.removeEventListener('pointerdown', closeOnOutsidePointer)
   }, [open])
 
+  useEffect(() => {
+    setOpen(false)
+    setActiveIndex(selectedIndex)
+  }, [selectedIndex, value])
+
   useEffect(() => () => window.clearTimeout(typeaheadTimeoutRef.current), [])
 
   useEffect(() => {

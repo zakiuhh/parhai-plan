@@ -18,6 +18,7 @@ const steps = [
   { key: 'shape', to: '/plan' },
   { key: 'begin', to: '/timer' },
 ]
+const campusSteps = ['campus', 'class', 'classroom']
 const questions = ['why', 'prayer', 'privacy']
 const enterEase = [0.22, 0.75, 0.25, 1]
 
@@ -76,6 +77,7 @@ export function AboutPage({ language }) {
       <motion.nav className="about-jump-nav" aria-label={t('pages.about.jumpLabel', language)} {...reveal(reduceMotion, 0.08)}>
         <a href="#about-purpose">{t('pages.about.jumpPurpose', language)}</a>
         <a href="#about-tools">{t('pages.about.jumpFeatures', language)}</a>
+        <a href="#about-campus-classes">{t('pages.about.jumpCampusClasses', language)}</a>
         <a href="#about-process">{t('pages.about.jumpProcess', language)}</a>
         <a href="#about-privacy">{t('pages.about.jumpPrivacy', language)}</a>
         <a href="#about-good-to-know">{t('pages.about.jumpGoodToKnow', language)}</a>
@@ -140,6 +142,42 @@ export function AboutPage({ language }) {
           ))}
         </div>
       </section>
+
+      <motion.section
+        className="about-campus"
+        id="about-campus-classes"
+        aria-labelledby="about-campus-title"
+        {...reveal(reduceMotion)}
+      >
+        <div className="about-campus__intro">
+          <SectionLabel Icon={Bookmark}>{t('pages.about.campusEyebrow', language)}</SectionLabel>
+          <h2 id="about-campus-title">{t('pages.about.campusTitle', language)}</h2>
+          <p>{t('pages.about.campusDescription', language)}</p>
+          <Link className="button button--dark" to="/profile#profile-campus">
+            {t('pages.about.campusAction', language)} <ArrowUpRightIcon />
+          </Link>
+        </div>
+        <div className="about-campus__journey">
+          <ol className="about-campus__steps">
+            {campusSteps.map((step, index) => (
+              <li className="about-campus__step" key={step}>
+                <span className="about-campus__number" aria-hidden="true">0{index + 1}</span>
+                <div>
+                  <h3>{t(`pages.about.campusSteps.${step}.title`, language)}</h3>
+                  <p>{t(`pages.about.campusSteps.${step}.description`, language)}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+          <aside className="about-campus__cr-note">
+            <span className="about-campus__cr-mark" aria-hidden="true">CR</span>
+            <div>
+              <p className="about-section-label">{t('pages.about.campusCrEyebrow', language)}</p>
+              <p>{t('pages.about.campusCrDescription', language)}</p>
+            </div>
+          </aside>
+        </div>
+      </motion.section>
 
       <section className="about-section about-process" id="about-process" aria-labelledby="about-process-title">
         <motion.div className="about-section__heading" {...reveal(reduceMotion)}>

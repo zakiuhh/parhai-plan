@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useAuth } from '../auth/AuthContext'
 import { Button } from '../components/Button'
+import { ConfirmDialog } from '../components/ConfirmDialog'
 import { t } from '../i18n'
 import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 
 function messageForError(error, language) {
+  if (error?.message === 'INVITE_REJECTED') return t('campus.classes.inviteInvalid', language)
   console.error('Campus class action failed:', error)
   const missingStageThreeSchema = ['42P01', 'PGRST202', 'PGRST204', 'PGRST205'].includes(error?.code)
     || /relation .* does not exist|could not find .* (table|function).*schema cache/i.test(error?.message ?? '')
@@ -24,6 +26,7 @@ export function CampusClasses({ campusId, language, compact = false }) {
   const [description, setDescription] = useState('')
   const [inviteCode, setInviteCode] = useState('')
   const [createdInvites, setCreatedInvites] = useState({})
+  const [classToDelete, setClassToDelete] = useState(null)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
@@ -135,11 +138,30 @@ export function CampusClasses({ campusId, language, compact = false }) {
   }
 
 
+  const deleteClass = (classRow) => runAction(async () => {
+    const { data: resources, error: resourceError } = await supabase
+      .from('class_resources')
+      .select('storage_path')
+      .eq('class_id', classRow.id)
+    if (resourceError) throw resourceError
+
+    const storagePaths = (resources ?? []).map((resource) => resource.storage_path).filter(Boolean)
+    if (storagePaths.length) {
+      const { error: storageError } = await supabase.storage.from('class-documents').remove(storagePaths)
+      if (storageError) throw storageError
+    }
+
+    const { error } = await supabase.rpc('delete_campus_class', { p_class_id: classRow.id })
+    if (error) throw error
+    setClassToDelete(null)
+  }, 'campus.classes.classDeleted')
+
   const acceptInvite = (event) => {
     event.preventDefault()
     runAction(async () => {
-      const { error } = await supabase.rpc('join_class_with_invite', { p_invite_code: inviteCode.trim() })
+      const { data, error } = await supabase.rpc('join_class_with_invite', { p_invite_code: inviteCode.trim() })
       if (error) throw error
+      if (!data) throw new Error('INVITE_REJECTED')
       setInviteCode('')
     }, 'campus.classes.inviteJoined')
   }
@@ -204,11 +226,15 @@ export function CampusClasses({ campusId, language, compact = false }) {
             <label className="campus-field">
               <span>{t('campus.classes.inviteCodeLabel', language)}</span>
               <input
+                autoCapitalize="characters"
                 autoComplete="off"
-                onChange={(event) => setInviteCode(event.target.value)}
+                maxLength={36}
+                onChange={(event) => setInviteCode(event.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 36))}
                 placeholder={t('campus.classes.inviteCodePlaceholder', language)}
+                spellCheck={false}
                 value={inviteCode}
               />
+              <span className="campus-field__hint">{t('campus.classes.inviteCodeDescription', language)}</span>
             </label>
             <Button disabled={saving || !inviteCode.trim()} type="submit">
               {saving ? t('campus.classes.joining', language) : t('campus.classes.joinWithInvite', language)}
@@ -243,9 +269,8 @@ export function CampusClasses({ campusId, language, compact = false }) {
           {classes.map((classRow) => {
             const membership = membershipByClass.get(classRow.id)
             const roster = managerRosters[classRow.id] ?? []
-            const isClassManager = isWebsiteAdmin || (!isCampusAdmin && (
-              membership?.role === 'cr' && membership?.status === 'active'
-            ))
+            const isActiveCr = membership?.role === 'cr' && membership?.status === 'active'
+            const isClassManager = isWebsiteAdmin || isActiveCr
             const canManageClass = isCampusAdmin || isClassManager
             const pending = roster.filter((member) => member.status === 'pending')
             const active = roster.filter((member) => member.status === 'active')
@@ -290,6 +315,11 @@ export function CampusClasses({ campusId, language, compact = false }) {
                           {isCampusAdmin ? (
                             <Button disabled={saving} onClick={() => makeInvite(classRow.id, 'cr')} type="button" variant="outline">
                               {t('campus.classes.createCrInvite', language)}
+                            </Button>
+                          ) : null}
+                          {isWebsiteAdmin ? (
+                            <Button disabled={saving} onClick={() => setClassToDelete(classRow)} type="button" variant="outline">
+                              {t('campus.classes.deleteClass', language)}
                             </Button>
                           ) : null}
                         </div>
@@ -351,6 +381,17 @@ export function CampusClasses({ campusId, language, compact = false }) {
           })}
         </ul>
       ) : <p className="campus-empty">{t(isWebsiteAdmin ? 'campus.classes.adminEmpty' : isCampusAdmin ? 'campus.classes.empty' : 'campus.classes.noJoinedClasses', language)}</p>}
+      <ConfirmDialog
+        open={Boolean(classToDelete)}
+        title={t('campus.classes.deleteClassTitle', language)}
+        message={t('campus.classes.deleteClassWarning', language)}
+        confirmLabel={t('campus.classes.deleteClass', language)}
+        cancelLabel={t('dialog.cancel', language)}
+        confirmDisabled={saving}
+        closeOnConfirm={false}
+        onConfirm={() => classToDelete && deleteClass(classToDelete)}
+        onCancel={() => setClassToDelete(null)}
+      />
     </section>
   )
 }

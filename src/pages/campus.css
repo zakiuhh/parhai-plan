@@ -233,7 +233,6 @@
   }
 }
 
-.campus-review-link,
 .campus-review-back {
   display: inline-flex;
   align-self: flex-start;
@@ -241,6 +240,26 @@
   font-weight: 650;
   text-underline-offset: 4px;
 }
+
+.campus-review-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 20px;
+  padding: clamp(18px, 3vw, 26px);
+  border: 1.5px solid var(--line);
+  border-radius: 22px 18px 24px 16px;
+  background: color-mix(in srgb, var(--pastel-mint) 55%, var(--surface));
+}
+
+.campus-review-panel--notice {
+  background: color-mix(in srgb, var(--pastel-butter) 62%, var(--surface));
+}
+
+.campus-review-panel .eyebrow { margin: 0 0 7px; }
+.campus-review-panel h2 { margin: 0 0 6px; font-size: clamp(1.25rem, 3vw, 1.7rem); }
+.campus-review-panel p:last-child { max-width: 620px; margin: 0; color: var(--ink-soft); line-height: 1.6; }
+.campus-review-panel .button { flex: 0 0 auto; }
 
 .campus-review-page { max-width: 1040px; }
 .campus-review-list { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; }
@@ -262,6 +281,8 @@
 .campus-review-notice p { color: var(--ink-soft); }
 
 @media (max-width: 640px) {
+  .campus-review-panel { grid-template-columns: 1fr; align-items: start; }
+  .campus-review-panel .button { justify-self: start; }
   .campus-review-item__heading { align-items: flex-start; flex-direction: column; }
   .campus-review-form { grid-template-columns: 1fr; }
   .campus-review-form .campus-field--wide,

@@ -838,14 +838,54 @@
 .about-contact__links a:hover { background: var(--pastel-butter); transform: translateY(-2px); }
 .about-contact__links a:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 36%, transparent); outline-offset: 3px; }
 
+.about-campus {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  align-items: stretch;
+  gap: clamp(24px, 5vw, 58px);
+  scroll-margin-top: 24px;
+}
+.about-campus__intro {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 14px;
+  padding: clamp(24px, 4.5vw, 42px);
+  border: 1.5px solid var(--line);
+  border-radius: 28px 20px 30px 18px;
+  background: color-mix(in srgb, var(--pastel-sky) 55%, var(--surface));
+}
+.about-campus__intro .about-section-label { margin-bottom: 2px; }
+.about-campus__intro h2 { max-width: 15ch; margin: 0; font-size: clamp(1.9rem, 4.4vw, 3rem); line-height: 1.04; }
+.about-campus__intro > p { max-width: 38ch; margin: 0; color: var(--ink-soft); font-size: 0.94rem; line-height: 1.7; }
+.about-campus__intro .button { display: inline-flex; align-items: center; gap: 8px; margin-top: 5px; }
+.about-campus__intro .button .icon { width: 19px; height: 19px; }
+.about-campus__journey { display: grid; align-content: center; gap: 24px; min-width: 0; }
+.about-campus__steps { position: relative; display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+.about-campus__steps::before { position: absolute; top: 22px; bottom: 34px; left: 21px; border-left: 1px dashed color-mix(in srgb, var(--line) 80%, transparent); content: ''; }
+.about-campus__step { position: relative; display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: start; gap: 16px; padding: 0 0 22px; }
+.about-campus__step:last-child { padding-bottom: 0; }
+.about-campus__number { z-index: 1; display: grid; width: 44px; height: 44px; place-items: center; border: 1px solid var(--line); border-radius: 50%; background: var(--pastel-peach); font-family: var(--font-label); font-size: 0.76rem; font-weight: 800; }
+.about-campus__step:nth-child(2) .about-campus__number { background: var(--pastel-mint); }
+.about-campus__step:nth-child(3) .about-campus__number { background: var(--pastel-butter); }
+.about-campus__step h3 { margin: 2px 0 5px; font-size: 1.14rem; }
+.about-campus__step p { max-width: 48ch; margin: 0; color: var(--ink-soft); font-size: 0.87rem; line-height: 1.65; }
+.about-campus__cr-note { display: grid; grid-template-columns: 42px minmax(0, 1fr); align-items: start; gap: 14px; margin-left: 60px; padding-top: 20px; border-top: 1px solid color-mix(in srgb, var(--line) 55%, transparent); }
+.about-campus__cr-mark { display: grid; width: 40px; height: 40px; place-items: center; border: 1px solid var(--line); border-radius: 14px 11px 15px 10px; background: var(--pastel-butter); font-family: var(--font-label); font-size: 0.72rem; font-weight: 800; }
+.about-campus__cr-note .about-section-label { margin: 0 0 5px; }
+.about-campus__cr-note div > p:last-child { max-width: 52ch; margin: 0; color: var(--ink-soft); font-size: 0.84rem; line-height: 1.6; }
+
 @media (max-width: 900px) {
   .about-feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 720px) {
   .about-story { grid-template-columns: 1fr; }
+  .about-campus { grid-template-columns: 1fr; }
   .about-info-grid { grid-template-columns: 1fr; }
   .about-note { max-width: 440px; }
+  .about-campus__intro { min-height: unset; }
+  .about-campus__cr-note { margin-left: 0; }
   .about-steps { grid-template-columns: 1fr; }
   .about-step { min-height: unset; grid-template-columns: auto minmax(0, 1fr); align-items: start; }
   .about-step__number { grid-row: span 2; }

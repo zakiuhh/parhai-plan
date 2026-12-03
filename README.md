@@ -300,8 +300,9 @@ At the latest production check (2026-12-02):
   Verify SMTP settings separately if email delivery is part of a demo; secret
   values must remain in Supabase Edge Function secrets, never in this repository.
 - Website Admin membership is stored in `public.website_admins` and must be
-  provisioned by a trusted project owner. Confirm the intended sandbox admin
-  account is assigned before relying on admin-only screens in a live demo.
+  provisioned by a trusted project owner. Role assignments are per Supabase
+  project; before testing admin-only screens, confirm the intended sandbox
+  account is provisioned in the same environment the app is connected to.
 
 Database migration status was checked against production on 2026-12-02. Confirm
 role assignments and email delivery with dedicated sandbox accounts before a

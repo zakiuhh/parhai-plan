@@ -16,18 +16,41 @@ function getErrorMessage(error) {
 }
 
 function CampusReviewLink({ language }) {
-  const [isReviewer, setIsReviewer] = useState(false)
+  const [reviewAccess, setReviewAccess] = useState('checking')
 
   useEffect(() => {
     let active = true
-    supabase?.rpc('is_campus_reviewer').then(({ data, error }) => {
-      if (active && !error) setIsReviewer(data === true)
-    }).catch(() => {})
+    if (!supabase) return undefined
+
+    Promise.all([
+      supabase.rpc('is_campus_reviewer'),
+      supabase.rpc('is_website_admin'),
+    ]).then(([reviewResult, adminResult]) => {
+      if (!active) return
+      if (reviewResult.data === true) setReviewAccess('allowed')
+      else if (adminResult.data === true) setReviewAccess('needs-setup')
+      else setReviewAccess('hidden')
+    }).catch(() => {
+      if (active) setReviewAccess('hidden')
+    })
+
     return () => { active = false }
   }, [])
 
-  if (!isReviewer) return null
-  return <Link className="campus-review-link" to="/campus/review">{t('campus.openReviewQueue', language)}</Link>
+  if (reviewAccess === 'checking' || reviewAccess === 'hidden') return null
+
+  return (
+    <aside className={`campus-review-panel${reviewAccess === 'needs-setup' ? ' campus-review-panel--notice' : ''}`}>
+      <div>
+        <p className="eyebrow">{t('campus.reviewEyebrow', language)}</p>
+        <h2>{t(reviewAccess === 'allowed' ? 'campus.reviewPanelTitle' : 'campus.reviewAccessSetupTitle', language)}</h2>
+        <p>{t(reviewAccess === 'allowed' ? 'campus.reviewPanelDescription' : 'campus.reviewAccessSetupDescription', language)}</p>
+      </div>
+      {reviewAccess === 'allowed' ? (
+        <Link className="button button--outline" to="/campus/review">{t('campus.openReviewQueue', language)}</Link>
+      ) : null}
+    </aside>
+  )
 }
 
 export function CampusPage({ language, embedded = false }) {
@@ -63,6 +86,7 @@ export function CampusPage({ language, embedded = false }) {
         supabase
           .from('campus_requests')
           .select('id, university_name, campus_name, city, status, created_at')
+          .eq('requested_by', user.id)
           .order('created_at', { ascending: false }),
       ])
 
@@ -189,10 +213,10 @@ export function CampusPage({ language, embedded = false }) {
           <p className="eyebrow">{t('campus.eyebrow', language)}</p>
           <h1>{t('campus.title', language)}</h1>
           <p>{t('campus.description', language)}</p>
-          <CampusReviewLink language={language} />
         </header>
       ) : null}
 
+      <CampusReviewLink language={language} />
       {!embedded ? <CampusJourney step={savedCampusId && savedCampusId === campusId ? 2 : 1} language={language} /> : null}
 
       {errorMessage ? <p className="campus-message campus-message--error" role="alert">{errorMessage}</p> : null}
@@ -298,7 +322,7 @@ export function CampusPage({ language, embedded = false }) {
 
       <details className="campus-secondary-options">
         <summary>{t('campus.secondaryOptions', language)}</summary>
-        {embedded ? <CampusReviewLink language={language} /> : null}
+
         <div className="campus-request-panel" id="campus-request-panel">
         {!requestFormOpen ? (
           <Button
